@@ -54,7 +54,7 @@ td button.c{min-width:58px;background:var(--accl);border-color:transparent}
 label{display:flex;flex-direction:column;gap:3px;color:var(--mut);font-size:12px}label input,label select{color:var(--ink);font-size:14px}
 .w2{grid-column:span 2}h3{margin:16px 0 8px;font-size:14px}h3:first-child{margin-top:0}
 dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:18px;min-width:380px;max-width:640px;width:90%}
-dialog::backdrop{background:#0008}dialog h2{margin:0 0 12px;font-size:16px}
+dialog::backdrop{background:#0008}#cm div.cmsep{height:2px;padding:0;margin:4px 6px;border-radius:2px;background:var(--line);cursor:default}#cm div.cmsep:hover{background:var(--line)}#sbUpd{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px}#sbUpd[hidden]{display:none}#sbUpd .sbu-b{width:110px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}#sbUpd .sbu-b i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .3s}#sbUpd.rdy{cursor:pointer;color:var(--acct);padding:0 10px;line-height:20px;border:1px solid var(--acc);border-radius:999px;background:var(--accl)}#sbUpd.rdy:hover{filter:brightness(.97)}dialog.wnd{max-width:560px}.wn{max-height:56vh;overflow:auto;line-height:1.5;font-size:14px;padding-right:4px}.wn h1,.wn h2,.wn h3,.wn h4{font-size:14.5px;margin:14px 0 4px}.wn>:first-child{margin-top:0}.wn ul,.wn ol{margin:4px 0 8px;padding-left:20px}.wn li{margin:3px 0}.wn p{margin:6px 0}.wn code{background:var(--bg);padding:1px 5px;border-radius:4px}.upf #upWn{margin-left:10px;font-size:12.5px}.don-top{display:flex;gap:12px;align-items:flex-start}.don-heart{font-size:30px;line-height:1;color:#e0457b}.don p{margin:8px 0}.don-qr{display:grid;place-items:center;margin:14px 0 6px}.don-qr img{max-width:min(300px,100%);max-height:420px;border-radius:14px;background:#fff;padding:10px;box-shadow:0 2px 10px #0003}.don-qr .ph{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;max-width:340px}.don-cap{text-align:center} dialog.cfm{max-width:460px} .ap h4.hrs{display:flex;align-items:center;justify-content:space-between;gap:8px}.ap h4.hrs .rsb{font-size:12px;font-weight:500;padding:3px 10px} fieldset.gfs{border:0;padding:0;margin:0;min-width:0}fieldset.gfs[disabled]{opacity:.5}.ap.glk{border-color:var(--acc)} dialog h2{margin:0 0 12px;font-size:16px}
 .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .upf{margin-right:auto;display:flex;gap:10px;align-items:center;min-width:0;text-align:left;font-size:12.5px}.upf button{flex:none}.upf span span{display:block}
 .ubar{height:8px;margin-top:14px;border-radius:4px;background:var(--line);overflow:hidden}.ubar i{display:block;width:40%;height:100%;border-radius:4px;background:var(--acc);animation:ubar 1.2s ease-in-out infinite}@keyframes ubar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
@@ -111,7 +111,8 @@ body[data-gl=off] tr.gb td,body[data-gl=off] .list div.gb{border-top:0}
 body[data-grid=on] .wrap th,body[data-grid=on] .wrap td{border-right:1px solid var(--gc);border-bottom-color:var(--gc)}
 .wrap tr.hr td,.wrap td.hc,.wrap th.hc{background:color-mix(in srgb,var(--acc) 11%,var(--panel))!important}
 .wrap tr.hr td.hc{background:color-mix(in srgb,var(--acc) 22%,var(--panel))!important}
-.wrap td.cur{box-shadow:inset 0 0 0 2px var(--acc)}.wrap:focus{outline:none}.wrap td{scroll-margin:70px 0 0 230px}
+.wrap td.cur{box-shadow:inset 0 0 0 2px var(--acc)}
+.wrap tr.hr .wh .nm{font-weight:800!important;font-size:1.12em;color:var(--acct)}   /* active learner: name is bigger, bolder and accent-colored */.wrap:focus{outline:none}.wrap td{scroll-margin:70px 0 0 230px}
 .sc input{width:54px;text-align:center}
 #jt{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:7px 16px;border-radius:18px;font-size:13px;z-index:200;box-shadow:0 6px 20px #0004;max-width:min(92vw,680px);text-align:center;line-height:1.35}
 @keyframes uhl{0%,65%{box-shadow:0 0 0 3px var(--acc);background-color:var(--accl)}100%{box-shadow:0 0 0 3px transparent}}.uhl{animation:uhl 2.7s ease-out;position:relative;z-index:2;border-radius:4px}#jt[hidden]{display:none}
@@ -332,7 +333,7 @@ html #hMenu button:disabled{opacity:.4}
  <button id="bTl" data-i="tools" title="Tools" aria-label="Tools"></button><button id="bHu" data-i="heads" title="Heads up" aria-label="Heads up"></button><button id="bPrn" data-i="print" title="Print (Ctrl+P)" aria-label="Print"></button><button id="bUn" data-i="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button><button id="bRe" data-i="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button><button id="bSet" data-i="gear" title="Settings" aria-label="Settings"></button>
 </header>
 <main id="m"></main>
-<footer id="sbar"><span id="cnt" class="chips"></span><span class="sp"></span><span id="sbHint" class="mut"></span></footer>
+<footer id="sbar"><span id="cnt" class="chips"></span><span id="sbUpd" role="status" hidden></span><span class="sp"></span><span id="sbHint" class="mut"></span></footer>
 <script>
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const TERMS=['Term 1','Term 2','Term 3','Final'];
@@ -361,7 +362,7 @@ if(GF){
 S=S||{sy:'',sec:'',subjects:[],students:[],grades:{}};
 let lastJ=null;const U=[],Rr=[];
 let view='sheet',term=0,sel=null,sv='table',dv='card',q='',sj=null,dr=null;
-const DEF={pass:75,stepTerm:true,stepFinal:true,stepGen:true,dec:0,decTerm:0,decFinal:0,decGen:0,fTerm:'sum(s*w)/sum(w)',fFinal:'avg(t)',fGen:'avg(g)',failStyle:'both',failColor:'#c4281c',avgRow:{show:true,mode:'avg',blank:'exclude',fail:'include'},zebra:false,dens:'cozy',gl:true,grid:true,gridOp:50,fs:13,
+const DEF={pass:75,stepTerm:true,stepFinal:true,stepGen:true,dec:0,decTerm:0,decFinal:0,decGen:0,fTerm:'sum(s*w)/sum(w)',fFinal:'avg(t)',fGen:'avg(g)',failStyle:'both',failColor:'#c4281c',avgRow:{show:true,mode:'avg',blank:'exclude',fail:'include'},zebra:false,dens:'cozy',gl:true,grid:true,gridOp:100,fs:13,
  hon:{on:true,noFail:true,minSub:'',rules:[{l:'With Highest Honors',min:98,max:100,c:'#d4a017'},{l:'With High Honors',min:95,max:97,c:'#8e9aa6'},{l:'With Honors',min:90,max:94,c:'#b0703c'}]}};
 S.sort??='mf';S.cls??={};S.cfg=Object.assign(structuredClone(DEF),S.cfg||{});migrate();lastJ=JSON.stringify(S);
 const save=()=>{const j=JSON.stringify(S);if(lastJ!==null&&j!==lastJ){U.push(lastJ);if(U.length>60)U.shift();Rr.length=0}lastJ=j;persist();secDeco();hist()};
@@ -401,9 +402,39 @@ async function updRestart(d){
  await new Promise(r=>setTimeout(r,2000));
  let ok=false;try{ok=await GU.install()}catch(e){}
  if(!ok){d.querySelector('h2').textContent='Update not started';d.querySelector('#mb').innerHTML='<p style="margin:0">The update could not start now. It will install by itself the next time you close the app.</p>';d.querySelector('.ft').hidden=false;d.querySelector('#mo').hidden=true;d.querySelector('#mx').textContent='OK'}}
+// Status bar (bottom): shows "Downloading update 88%" while the update downloads quietly, then "Update ready · Restart".
+function updBar(){const e=document.getElementById('sbUpd');if(!e)return;const st=UPD.state;
+ if(st==='downloading'){const p=Math.max(0,Math.min(100,Math.round(+UPD.percent||0)));e.hidden=false;e.className='';e.onclick=e.onkeydown=null;e.removeAttribute('tabindex');e.removeAttribute('aria-label');
+  e.title='Downloading Gradesheet '+(UPD.version||'')+' in the background';e.innerHTML=`<span>Downloading update ${p}%</span><span class="sbu-b"><i style="width:${p}%"></i></span>`}
+ else if(st==='ready'){e.hidden=false;e.className='rdy';e.tabIndex=0;e.title='Restart to finish updating';e.innerHTML=`Update ${esc(UPD.version||'')} ready · <b>Restart</b>`;
+  e.onclick=()=>updAsk(true);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();updAsk(true)}}}
+ else e.hidden=true}
+// "What's new": the GitHub release notes, shown once after the app has updated. Notes are HTML from GitHub, so they are cleaned first.
+function cleanNotes(raw){raw=String(raw||'');
+ if(!/<(p|ul|ol|li|h[1-6]|div|br)\b/i.test(raw)){let out='',inList=false;                                // plain text / markdown-ish fallback
+  for(const ln of raw.split(/\r?\n/)){const t=ln.trim(),li=/^[-*•]\s+(.*)/.exec(t),hd=/^#{1,4}\s+(.*)/.exec(t);
+   if(li){if(!inList){out+='<ul>';inList=true}out+='<li>'+esc(li[1])+'</li>';continue}
+   if(inList){out+='</ul>';inList=false}
+   if(hd)out+='<h3>'+esc(hd[1])+'</h3>';else if(t)out+='<p>'+esc(t)+'</p>'}
+  return out+(inList?'</ul>':'')}
+ const doc=new DOMParser().parseFromString('<body>'+raw+'</body>','text/html');
+ const OK=new Set(['H1','H2','H3','H4','P','UL','OL','LI','B','STRONG','I','EM','CODE','BR','HR','BLOCKQUOTE','PRE','DEL','S','SPAN','DIV']),DROP=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','TEMPLATE','NOSCRIPT','IMG','SVG','FORM','INPUT','BUTTON','LINK','META']);
+ const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3)continue;if(c.nodeType!==1){c.remove();continue}
+  if(DROP.has(c.tagName.toUpperCase())){c.remove();continue}
+  walk(c);if(OK.has(c.tagName)){for(const a of [...c.attributes])c.removeAttribute(a.name)}else c.replaceWith(...c.childNodes)}};   // links etc. keep their text only
+ walk(doc.body);return doc.body.innerHTML.trim()}
+function showWhatsNew(w,then){
+ const d=modal(`What’s new in Gradesheet ${esc(w.version||'')}`,`<p class="mut" style="margin:0 0 10px">Gradesheet was updated. Here is what changed.</p><div class="wn">${cleanNotes(w.notes)||'<p class="mut">No details were written for this version.</p>'}</div>`,null);
+ d.classList.add('wnd');const x=d.querySelector('#mx');x.textContent='Got it';x.classList.add('p');
+ d.addEventListener('close',()=>{try{GU.notesSeen()}catch(e){}if(then)setTimeout(then,200)});setTimeout(()=>x.focus());return d}
+// Donate tab: the GCash QR is read from assets/gcash-qr.png (like the logos). Or paste a data: URL here to build it into the app.
+const GCASH_QR='';let GCQR;
+async function donQr(b){if(GCQR===undefined){GCQR=GCASH_QR;if(!GCQR&&window.gsPrint&&gsPrint.logo){try{GCQR=await gsPrint.logo('gcash-qr')||''}catch(e){GCQR=''}}}
+ const box=b.querySelector('#qrBox');if(!box||!box.isConnected)return;
+ box.innerHTML=GCQR?`<img src="${GCQR}" alt="GCash QR code for donations">`:`<div class="ph"><b>GCash QR code</b><div class="mut" style="margin-top:4px">Save your QR image as <b>gcash-qr.png</b> in the app’s assets folder and it will appear here.</div></div>`}
 if(GU){
- GU.info().then(i=>{UPD_CUR=i.current||'';UPD=i;if(updUi)updUi();if(i.state==='ready')setTimeout(()=>updAsk(),2500)}).catch(()=>{});
- GU.onStatus(s=>{UPD=s;if(updUi)updUi();
+ GU.info().then(i=>{UPD_CUR=i.current||'';UPD=i;updBar();if(updUi)updUi();if(i.state==='ready')setTimeout(()=>updAsk(),2500)}).catch(()=>{});
+ GU.onStatus(s=>{UPD=s;updBar();if(updUi)updUi();
   if(s.state==='ready')updAsk();
   else if(updManual&&(s.state==='none'||s.state==='error')){updManual=false;flash(updText(),3500)}})}
 
@@ -881,6 +912,7 @@ function settings(t0){
  {const w=document.createElement('div');w.className='upf';
   w.innerHTML=`${GU?'<button id="upBtn">Check for updates</button>':''}<span><b>${UPD_CUR?'Version '+esc(UPD_CUR):''}</b><span class="mut" id="upSt" role="status"></span></span>`;
   d.querySelector('.ft').prepend(w);
+  if(GU&&GU.whatsNew)GU.whatsNew().then(n=>{if(n&&n.notes&&w.isConnected){const a=document.createElement('a');a.href='#';a.id='upWn';a.textContent='What’s new';a.onclick=e=>{e.preventDefault();showWhatsNew(n)};w.append(a)}}).catch(()=>{});
   const ub=w.querySelector('#upBtn'),st=w.querySelector('#upSt');
   if(ub){const sync=()=>{if(!ub.isConnected){updUi=null;return}st.textContent=updText();ub.textContent=UPD.state==='ready'?'Restart and update':'Check for updates';ub.disabled=UPD.state==='checking'||UPD.state==='downloading'};updUi=sync;sync();
    ub.onclick=async()=>{if(UPD.state==='ready'){updAsk(true);return}updManual=true;try{const r=await GU.check();if(r&&r.state==='unavailable'){UPD=r;sync();flash(updText(),3500);updManual=false}}catch(e){}}}}
@@ -898,7 +930,7 @@ function settings(t0){
    return `<div class="sbc"><div class="row"><span class="num">${i+1}</span><input class="n" data-sn="${i}" value="${esc(x.name)}" placeholder="Subject name"><input class="sh" data-ss="${i}" value="${esc(x.short)}" placeholder="${esc(sug(x.name))||'Short'}" maxlength="10" title="Short name (blank = use the full name)" aria-label="Short name">
     <button data-u="${i}" ${i?'':'disabled'} title="Move up">${ic('up')}</button><button data-dn="${i}" ${i<SB.length-1?'':'disabled'} title="Move down">${ic('down')}</button>
     <button data-cp="${i}">Components (${(x.comps||[]).length}) ${ic(o?'up':'down')}</button><button class="d" data-x="${i}" title="Remove subject">${ic('trash')}</button></div>
-    <div class="row"><input class="n" data-sth="${i}" value="${esc(x.teacher||'')}" placeholder="Subject teacher (used on grade request slips)" style="flex:1;font-size:12.5px"></div>
+    <div class="row" style="margin-top:8px"><input class="n" data-sth="${i}" value="${esc(x.teacher||'')}" placeholder="Subject teacher (used on grade request slips)" style="flex:1;font-size:12.5px"></div>
     ${o?`<div class="sub"><div class="row"><span class="mut">Subject grade is the</span><div class="tabs seg">${[['avg','Average'],['w','Weighted %'],['sum','Sum']].map(([k,l])=>`<button data-cb="${i}|${k}" class="${m===k?'on':''}">${l}</button>`).join('')}</div></div>
     <p class="mut" style="margin:2px 0 8px">${m==='w'?'Each component counts by its percentage weight (uses the formula under Grading).':m==='avg'?'The plain average of the component scores that have been entered.':'The component scores added together. Set each component’s maximum points; a score is capped at its maximum.'}</p>
     ${(x.comps||[]).map((c,j)=>`<div class="row"><input class="n" data-cn="${i}|${j}" value="${esc(c.name)}" placeholder="Component, e.g. Music"><input class="sh" data-cs="${i}|${j}" value="${esc(c.short)}" placeholder="${esc(sug(c.name))||'Short'}" maxlength="10" title="Short name (blank = use the full name)" aria-label="Short name">
@@ -911,7 +943,7 @@ function settings(t0){
   q('[data-u]').forEach(x=>x.onclick=()=>{const i=+x.dataset.u;[SB[i-1],SB[i]]=[SB[i],SB[i-1]];draw()});
   q('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;[SB[i+1],SB[i]]=[SB[i],SB[i+1]];draw()});
   q('[data-cp]').forEach(x=>x.onclick=()=>{const id=SB[x.dataset.cp].id;OP.has(id)?OP.delete(id):OP.add(id);draw()});
-  q('[data-x]').forEach(x=>x.onclick=()=>{if(confirm('Remove this subject? Its grades are deleted when you press Save.')){SB.splice(x.dataset.x,1);draw()}});
+  q('[data-x]').forEach(x=>x.onclick=async()=>{const i=+x.dataset.x,sb=SB[i];if(await confirmDlg('Remove this subject?',`<p style="margin:0 0 8px">Remove <b>${esc(sb.name||'this subject')}</b> from the class?</p><p class="mut" style="margin:0">Its grades are deleted when you press Save in Settings.</p>`,'Remove subject',true)){SB.splice(i,1);draw()}});
   q('[data-cb]').forEach(x=>x.onclick=()=>{const[i,k]=P(x.dataset.cb),o=SB[i];o.comb=k;if(k==='w'&&o.comps?.length&&!o.comps.some(c=>+c.w>0)){const e=wzR(100/o.comps.length);o.comps.forEach(c=>c.w=e)}draw()});
   q('[data-cn]').forEach(i=>i.oninput=()=>{const[a,c]=P(i.dataset.cn),o=SB[a].comps[c];o.name=i.value;const sh=i.parentElement.querySelector('[data-cs]');if(!o.sT){o.short=sug(i.value);sh.value=o.short}sh.placeholder=sug(i.value)||'Short'});
   q('[data-cs]').forEach(i=>i.oninput=()=>{const[a,c]=P(i.dataset.cs),o=SB[a].comps[c];o.short=i.value.trim();o.sT=true});
@@ -919,7 +951,9 @@ function settings(t0){
   q('[data-cx]').forEach(x=>x.onclick=()=>{const[a,c]=P(x.dataset.cx);SB[a].comps.splice(c,1);draw()});
   q('[data-ca]').forEach(x=>x.onclick=()=>{const o=SB[x.dataset.ca];(o.comps??=[]).push({id:uid(),name:'',short:'',sT:false,w:0});draw();b.querySelector(`[data-cn="${x.dataset.ca}|${o.comps.length-1}"]`)?.focus()});
   const as=b.querySelector('#aS');if(as)as.onclick=()=>{SB.push({id:uid(),name:'',short:'',sT:false,comb:'avg',comps:[]});draw();b.querySelector(`[data-sn="${SB.length-1}"]`)?.focus()}};
- const sec=(t,x)=>`<section class="ap"><h4>${t}</h4>${x}</section>`;
+ const rsb=rk=>rk?`<button class="rsb" data-rs="${rk}" title="Put this section back to the app's default settings">Restore default</button>`:'';
+ const sec=(t,x,rk)=>`<section class="ap"><h4${rk?' class="hrs"':''}>${t}${rsb(rk)}</h4>${x}</section>`;
+ let gOpen=false;   // Grading tab is read-only until unlocked (file password if one is set, otherwise a confirmation)
  const fileCard=()=>sec('Class file',`<p class="mut" style="margin-top:0">Your class is saved automatically, as you work, to this file. You can keep it anywhere (a USB drive or a cloud folder) and open it from there. Double-clicking a .gradesheet file also opens it here.</p>
   <div class="row" style="margin:0 0 8px"><input class="n" id="fPath" readonly value="${esc(FS.path||'')}" style="flex:1" title="${esc(FS.path||'')}"></div>
   <div class="row"><button id="fRv">Show in folder</button><button id="fSA">Save as…</button><button id="fOp">Open another file…</button><button id="fNw">New class file…</button></div>
@@ -969,8 +1003,17 @@ const DX={o:'students',bk:false};
    else{for(const k of Object.keys(S))delete S[k];Object.assign(S,{sy:'',sec:'',subjects:[],students:[],grades:{},sort:'mf',cls:{},cfg:structuredClone(DEF)});migrate()}
    dr=null;sel=null;cur=null;save();applyCfg();d.querySelector('#mx').click();render();
    flash(o==='grades'?'All grades deleted':o==='students'?'All learners and grades deleted':'Everything deleted — the setup guide opens next',3000);if(o==='all')setTimeout(wizard,600)}};
+ const gBanner=()=>{if(gOpen)return '';
+  return S.cls.lock
+   ?`<div class="ap glk"><b>${ic('lock')} Grading is locked</b><p class="mut" style="margin:4px 0 8px">These rules change how every learner's grades are worked out. Enter the file password to edit them.</p><div class="row" style="margin:0"><input type="password" id="gPw" class="n" placeholder="File password" autocomplete="off"><button class="p" id="gUn">Unlock</button></div><div class="err" id="gMsg" style="min-height:1.3em;margin-top:4px"></div></div>`
+   :`<div class="ap glk"><div class="row" style="margin:0;justify-content:space-between;flex-wrap:wrap"><span><b>${ic('lock')} Grading is locked</b><span class="mut"> — these rules change every learner's grades. No file password is set, so you can unlock after a confirmation.</span></span><button class="p" id="gUn">Unlock to edit…</button></div></div>`};
+ const rsF=(k,sk,dk)=>{C[k]=DEF[k];C[sk]=DEF[sk];C[dk]=DEF[dk];SM[k]=SAMP[k]};
+ const RS={grades:()=>{C.pass=DEF.pass;C.dec=DEF.dec},fTerm:()=>rsF('fTerm','stepTerm','decTerm'),fFinal:()=>rsF('fFinal','stepFinal','decFinal'),fGen:()=>rsF('fGen','stepGen','decGen'),
+  honOn:()=>{C.hon.on=DEF.hon.on},honRules:()=>{C.hon.rules=structuredClone(DEF.hon.rules)},honElig:()=>{C.hon.noFail=DEF.hon.noFail;C.hon.minSub=DEF.hon.minSub},
+  theme:()=>{th='auto';col='amber';try{localStorage.setItem('gs-theme',th);localStorage.setItem('gs-color',col)}catch(e){}applyTh()},
+  text:()=>{C.fs=DEF.fs},layout:()=>{for(const k of['dens','zebra','gl','grid','gridOp'])C[k]=DEF[k]},fail:()=>{C.failStyle=DEF.failStyle;C.failColor=DEF.failColor}};
  const draw=()=>{const b=d.querySelector('#mb'),H=C.hon;
-  let h=`<div class="stk"><div class="tabs seg" style="width:max-content">${[['c','Class'],['s','Subjects'],['g','Grading'],['h','Distinctions'],['a','Appearance'],['b','Backup'],['x','Delete data']].map(([k,l])=>`<button data-tb="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div></div>`;
+  let h=`<div class="stk"><div class="tabs seg" style="width:max-content">${[['c','Class'],['s','Subjects'],['g','Grading'],['h','Distinctions'],['a','Appearance'],['b','Backup'],['d','Donate'],['x','Delete data']].map(([k,l])=>`<button data-tb="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div></div>`;
   if(tab==='c'){const kf=(k,l,c='',ph='')=>`<label class="${c}">${l}<input data-k2="${k}" value="${esc(K[k])}" placeholder="${ph}"></label>`,
    same=K.lock&&S.cls.lock&&K.lock.hash===S.cls.lock.hash,
    lgBox=(k,l,hint)=>`<div class="lgb"><div class="lgp">${K[k]?`<img src="${K[k]}" alt="">`:'<span class="mut">No logo</span>'}</div><div><b>${l}</b><div class="mut" style="margin:2px 0 8px">${hint}</div><div class="row" style="margin:0"><button data-lgpick="${k}">${ic('upload')}${K[k]?'Replace…':'Choose image…'}</button><button class="d" data-lgx="${k}" ${K[k]?'':'disabled'}>Remove</button><input type="file" accept="image/*" data-lgf="${k}" hidden></div></div></div>`;
@@ -981,9 +1024,16 @@ const DX={o:'students',bk:false};
    <div class="row" style="margin-top:8px"><button id="pwSet">Set password</button><button class="d" id="pwDel" ${K.lock?'':'disabled'}>Remove password</button><span id="pwMsg" class="err"></span></div>`)}
   if(tab==='s')h+=subjHtml();
   if(tab==='b')h+=backupHtml();
+  if(tab==='d')h+=`<section class="ap don"><div class="don-top"><div class="don-heart" aria-hidden="true">♥</div><div><b style="font-size:15.5px">Gradesheet is free, and it is staying free.</b><div class="mut" style="margin-top:2px">No ads, no locked features, no subscription.</div></div></div>
+   <p>Hello, and thank you for using Gradesheet! It was built to take some of the paperwork off your evenings and weekends, so you have more time for your learners and for yourself.</p>
+   <p>If it has saved you time and you would like to help keep it going, a donation of any amount is warmly appreciated. It supports the hours that go into updates, fixes and new features. Even a small amount makes a real difference.</p>
+   <p class="mut">Can’t give right now? That is completely fine. Using the app, sharing it with a fellow teacher and sending your suggestions already help a lot.</p>
+   <div class="don-qr" id="qrBox"><span class="mut">Loading…</span></div>
+   <div class="don-cap"><b>Scan with GCash</b><div class="mut">Open GCash → <b>Scan QR</b>, or save this image and upload it from your gallery.</div></div>
+   <p style="text-align:center;margin:12px 0 0"><b>Maraming salamat po!</b></p></section>`;
   if(tab==='x')h+=deleteHtml();
-  if(tab==='g')h+=sec('Grades',`<div class="fg"><label>Passing grade (below = failed)<input type="number" min="0" max="100" data-c="pass" value="${C.pass}"></label>
-   <label>Decimal places shown (final display only)<select data-c="dec">${opt([[5,'5'],[4,'4'],[3,'3'],[2,'2'],[1,'1'],[0,'Whole number']],C.dec)}</select></label></div>`)+`<p class="mut" style="margin:0 0 10px">Operators + − * / ^ ( ) and comparisons. Functions: sum avg min max count round floor ceil abs if(cond,a,b). Lists multiply item by item, so s*w is each score × its weight. Each formula has a sample box so a committee can check the arithmetic.</p>`
+  if(tab==='g')h+=gBanner()+`<fieldset class="gfs" ${gOpen?'':'disabled'}>`+sec('Grades',`<div class="fg"><label>Passing grade (below = failed)<input type="number" min="0" max="100" data-c="pass" value="${C.pass}"></label>
+   <label>Decimal places shown (final display only)<select data-c="dec">${opt([[5,'5'],[4,'4'],[3,'3'],[2,'2'],[1,'1'],[0,'Whole number']],C.dec)}</select></label></div>`,'grades')+`<p class="mut" style="margin:0 0 10px">Operators + − * / ^ ( ) and comparisons. Functions: sum avg min max count round floor ceil abs if(cond,a,b). Lists multiply item by item, so s*w is each score × its weight. Each formula has a sample box so a committee can check the arithmetic.</p>`
    +[['fTerm','stepTerm','decTerm','Term grade of a subject with components (subjects set to Weighted)','s = scores entered, w = their weights  (sample: scores | weights)'],['fFinal','stepFinal','decFinal','Subject final grade','t = term grades available, n = how many, t1 t2 t3'],['fGen','stepGen','decGen','General average','g = subject grades available, n']].map(([k,sk,dk,l,t])=>
    sec(esc(l),`<p class="mut" style="margin:0 0 8px">${t}</p>
     <input class="mono" style="width:100%" data-f="${k}" value="${esc(C[k])}">
@@ -991,22 +1041,21 @@ const DX={o:'students',bk:false};
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
      <label class="r" style="font-size:13px;color:var(--ink)"><input type="checkbox" data-c="${sk}" ${C[sk]!==false?'checked':''}> Use rounding for this step</label>
      <span data-decrow="${sk}" ${C[sk]!==false?'':'hidden'} style="display:flex;align-items:center;gap:6px;font-size:13px">Keep <select data-c="${dk}">${opt([[5,'5'],[4,'4'],[3,'3'],[2,'2'],[1,'1'],[0,'Whole number']],C[dk])}</select> decimal digits</span>
-    </div>`)).join('')
-   +`<button id="rf" style="margin-top:4px">Reset formulas to default</button> <span id="rfm" class="ok" role="status" style="margin-left:8px"></span>`;
-  if(tab==='h')h+=sec('Distinction display',`<div class="fg fa"><label class="r"><input type="checkbox" data-hc="on" ${H.on?'checked':''}> Show academic distinction in the gradesheet (based on that tab's general average)</label></div>`)
+    </div>`,k)).join('')+'</fieldset>';
+  if(tab==='h')h+=sec('Distinction display',`<div class="fg fa"><label class="r"><input type="checkbox" data-hc="on" ${H.on?'checked':''}> Show academic distinction in the gradesheet (based on that tab's general average)</label></div>`,'honOn')
    +sec('Levels (grade range and color)',H.rules.map((r,i)=>`<div class="row"><input class="n" data-hl="${i}|l" value="${esc(r.l)}"><input class="w" type="number" data-hl="${i}|min" value="${r.min}"> – <input class="w" type="number" data-hl="${i}|max" value="${r.max}"><input type="color" data-hl="${i}|c" value="${r.c}"><button class="d" data-hx="${i}">${ic('x')}</button></div>`).join('')
-   +`<div class="row" style="margin-top:8px"><button id="ar">${ic('plus')}Add level</button><button id="rd">Load DepEd defaults</button></div>`)
-   +sec('Eligibility',`<div class="fg fa"><label class="r"><input type="checkbox" data-hc="noFail" ${H.noFail?'checked':''}> No failing grade in any subject</label><label>Minimum grade in every subject (blank = none)<input type="number" data-hc="minSub" value="${H.minSub}"></label></div>`)
+   +`<div class="row" style="margin-top:8px"><button id="ar">${ic('plus')}Add level</button><button id="rd">Load DepEd defaults</button></div>`,'honRules')
+   +sec('Eligibility',`<div class="fg fa"><label class="r"><input type="checkbox" data-hc="noFail" ${H.noFail?'checked':''}> No failing grade in any subject</label><label>Minimum grade in every subject (blank = none)<input type="number" data-hc="minSub" value="${H.minSub}"></label></div>`,'honElig')
    +`<p class="mut">Defaults follow DepEd Order No. 36, s. 2016 (With Honors 90–94, With High Honors 95–97, With Highest Honors 98–100; no failing grade). Check the latest DepEd issuance before printing certificates.</p>`;
-  if(tab==='a')h+=`<section class="ap"><h4>Theme</h4><div class="tabs seg" style="width:max-content">${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-th="${k}" class="${th===k?'on':''}">${l}</button>`).join('')}</div><p class="mut" style="margin:8px 0 0">Applies right away. Automatic follows your device's light/dark setting.</p>
+  if(tab==='a')h+=`<section class="ap"><h4 class="hrs">Theme${rsb('theme')}</h4><div class="tabs seg" style="width:max-content">${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-th="${k}" class="${th===k?'on':''}">${l}</button>`).join('')}</div><p class="mut" style="margin:8px 0 0">Applies right away. Automatic follows your device's light/dark setting.</p>
    <div class="mut" style="margin:14px 0 6px">Color</div><div class="row" style="gap:8px;margin:0">${COLS.map(([k,l,c])=>`<button data-col="${k}" class="swt ${col===k?'on':''}" style="--c:${c}"><i></i>${l}</button>`).join('')}</div></section>
-  <section class="ap"><h4>Text size</h4><div class="fg fa"><label><span>Table text size: <b><span id="fsv">${C.fs}</span> px</b></span><input type="range" min="11" max="24" step="1" data-c="fs" value="${C.fs}" oninput="document.getElementById('fsv').textContent=this.value;document.getElementById('fsp').style.fontSize=this.value+'px'"></label>
+  <section class="ap"><h4 class="hrs">Text size${rsb('text')}</h4><div class="fg fa"><label><span>Table text size: <b><span id="fsv">${C.fs}</span> px</b></span><input type="range" min="11" max="24" step="1" data-c="fs" value="${C.fs}" oninput="document.getElementById('fsv').textContent=this.value;document.getElementById('fsp').style.fontSize=this.value+'px'"></label>
    <div class="w2 row" style="margin:0;padding:10px 0 8px;gap:8px"><span class="mut">Quick pick:</span><button data-fs="13">Standard</button><button data-fs="16">Large</button><button data-fs="20">Extra large</button></div>
    <div class="w2 card" id="fsp" style="font-size:${C.fs}px;padding:6px 12px;margin-top:2px"><b>1</b>&nbsp; Cruz, Juan A. &nbsp;&nbsp; 88 &nbsp; 92 &nbsp; 85 &nbsp; <b>88</b> <span class="mut">(preview: Gradesheet and Student data tables)</span></div></div></section>
-  <section class="ap"><h4>Table layout</h4><div class="fg fa"><label>Row density<select data-c="dens">${opt([['cozy','Comfortable'],['compact','Compact']],C.dens)}</select></label>   <label class="r"><input type="checkbox" data-c="zebra" ${C.zebra?'checked':''}> Striped rows</label><label class="r"><input type="checkbox" data-c="gl" ${C.gl?'checked':''}> Thick line between male and female</label><label class="r"><input type="checkbox" data-c="grid" ${C.grid?'checked':''}> Excel-style grid lines in tables</label><label><span>Grid line strength: <b>${C.gridOp}</b>%</span><input type="range" min="0" max="100" step="5" data-c="gridOp" value="${C.gridOp}" oninput="this.previousElementSibling.querySelector('b').textContent=this.value"></label></div></section>
-  <section class="ap"><h4>Failing grades</h4><div class="fg fa">   <label>Failing grade highlight<select data-c="failStyle">${opt([['both','Color + background'],['text','Text color only'],['bg','Background only'],['off','None']],C.failStyle)}</select></label>
+  <section class="ap"><h4 class="hrs">Table layout${rsb('layout')}</h4><div class="fg fa"><label>Row density<select data-c="dens">${opt([['cozy','Comfortable'],['compact','Compact']],C.dens)}</select></label>   <label class="r"><input type="checkbox" data-c="zebra" ${C.zebra?'checked':''}> Striped rows</label><label class="r"><input type="checkbox" data-c="gl" ${C.gl?'checked':''}> Thick line between male and female</label><label class="r"><input type="checkbox" data-c="grid" ${C.grid?'checked':''}> Excel-style grid lines in tables</label><label><span>Grid line strength: <b>${C.gridOp}</b>%</span><input type="range" min="0" max="100" step="5" data-c="gridOp" value="${C.gridOp}" oninput="this.previousElementSibling.querySelector('b').textContent=this.value"></label></div></section>
+  <section class="ap"><h4 class="hrs">Failing grades${rsb('fail')}</h4><div class="fg fa">   <label>Failing grade highlight<select data-c="failStyle">${opt([['both','Color + background'],['text','Text color only'],['bg','Background only'],['off','None']],C.failStyle)}</select></label>
    <label>Highlight color<input type="color" data-c="failColor" value="${C.failColor}"></label></div></section>`;
-  b.innerHTML=h;{const im=tab==='b'||tab==='x';d.querySelector('#mx').textContent=im?'Close':'Cancel';d.querySelector('#mo').hidden=im}const q=a=>b.querySelectorAll(a);
+  b.innerHTML=h;{const im=tab==='b'||tab==='x'||tab==='d';d.querySelector('#mx').textContent=im?'Close':'Cancel';d.querySelector('#mo').hidden=im}const q=a=>b.querySelectorAll(a);
   q('[data-tb]').forEach(x=>x.onclick=()=>{tab=x.dataset.tb;draw()});
   q('[data-k2]').forEach(i=>i.oninput=()=>{K[i.dataset.k2]=i.value;const e=b.querySelector('#advPrev');if(e)e.textContent=advFmt(K)||'(fill in your name above)'});
   q('[data-k2c]').forEach(i=>i.onchange=()=>{K[i.dataset.k2c]=i.checked;draw()});
@@ -1034,7 +1083,13 @@ const DX={o:'students',bk:false};
   q('[data-hx]').forEach(x=>x.onclick=()=>{H.rules.splice(x.dataset.hx,1);draw()});
   const ar=b.querySelector('#ar');if(ar)ar.onclick=()=>{H.rules.push({l:'New level',min:0,max:0,c:'#888888'});draw()};
   const rdb=b.querySelector('#rd');if(rdb)rdb.onclick=()=>{Object.assign(H,structuredClone(DEF.hon));draw()};
-  if(tab==='s')wireSubj(b);if(tab==='b')wireBackup(b);if(tab==='x')wireDelete(b);
+  q('[data-rs]').forEach(x=>x.onclick=()=>{const k=x.dataset.rs;RS[k]();draw();flash(k==='theme'?'Theme restored to default':'Restored to default. Press Save to keep the change.',2400)});
+  {const gu=b.querySelector('#gUn');if(gu){
+   if(S.cls.lock){const pw=b.querySelector('#gPw'),m=b.querySelector('#gMsg');
+    const go=async()=>{m.textContent='';gu.disabled=true;try{if(await verifyLock(pw.value)){gOpen=true;draw();return}m.textContent='That password is not correct.';pw.select()}catch(e){m.textContent='Could not check the password.'}gu.disabled=false;pw.focus()};
+    gu.onclick=go;pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
+   else gu.onclick=async()=>{if(await confirmDlg('Unlock the grading settings?','<p style="margin:0 0 8px">The passing grade, formulas and rounding decide every learner\u2019s grades. A wrong change here can alter all of them.</p><p class="mut" style="margin:0">They stay unlocked until you close Settings. To require a password instead, set a file password under Class \u2192 File lock password.</p>','Unlock')){gOpen=true;draw()}}}}
+  if(tab==='s')wireSubj(b);if(tab==='b')wireBackup(b);if(tab==='x')wireDelete(b);if(tab==='d')donQr(b);
   upd()};
  draw()}
 
@@ -1050,6 +1105,11 @@ function modal(title,body,ok,okText='Save'){
  if(ok)d.querySelector('#mo').onclick=()=>{if(ok(d)!==false)close()};
  return d;
 }
+// Promise-based confirmation in a real modal (replaces the native confirm()). Resolves true on the OK button, false on Cancel / Esc.
+function confirmDlg(title,body,okText='Continue',danger){return new Promise(res=>{let yes=false;
+ const d=modal(title,body,()=>{yes=true;res(true)},okText);d.classList.add('cfm');
+ const ok=d.querySelector('#mo');if(danger){ok.classList.remove('p');ok.classList.add('d')}
+ d.addEventListener('close',()=>{if(!yes)res(false)});setTimeout(()=>ok.focus())})}
 const val=(d,id)=>d.querySelector('#'+id).value.trim();
 
 // ---- views ----
@@ -1548,8 +1608,14 @@ $('#tS').onclick=()=>{view='sheet';cur=null;$('#m').innerHTML='';render()};$('#t
 $('#bSet').onclick=()=>settings();
 function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileJson(1)],{type:'application/json'}));a.download=`gradesheet-${[S.gl,S.sec,S.sy].filter(Boolean).join('-').replace(/[^\w.-]+/g,'_')||'class'}-backup-${new Date().toISOString().slice(0,10)}.gradesheet`;a.click();try{localStorage.setItem('gs-lastdl',Date.now())}catch(e){}}
 const dataCount=()=>{let g=0;for(const a in S.grades)for(const b in S.grades[a])for(const t in S.grades[a][b])for(const c in S.grades[a][b][t]){const v=S.grades[a][b][t][c];if(v!==''&&v!=null)g++}return{n:S.students.length,g}};
-function restoreFile(f,done){if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.students||!o.subjects)throw 0;
- const dc=dataCount();if(!(dc.n||dc.g||S.subjects.length)||confirm(`This app already has data: ${dc.n} learner(s), ${dc.g} grade(s), ${S.subjects.length} subject(s).\n\nRestoring REPLACES all of it with the backup (${o.students.length} learner(s)). Ctrl+Z works only until the app is closed.\n\nDownload a backup of the current data first if you are unsure. Continue?`)){S=o;if(S.ui){if(GF)FILE_UI=S.ui;delete S.ui}S.sort??='mf';S.cls??={};S.cfg=Object.assign(structuredClone(DEF),S.cfg||{});migrate();dr=null;save();applyCfg();render();if(done)done()}}catch(x){alert('That file is not a valid gradesheet backup.')}})}
+function restoreFile(f,done){if(!f)return;f.text().then(async t=>{let o;
+ try{o=JSON.parse(t);if(!o.students||!o.subjects)throw 0}catch(x){alert('That file is not a valid gradesheet backup.');return}
+ const dc=dataCount();
+ if(dc.n||dc.g||S.subjects.length){
+  const ok=await confirmDlg('Replace everything with this backup?',`<p style="margin:0 0 8px">This app already has data: <b>${dc.n}</b> learner(s), <b>${dc.g}</b> grade(s), <b>${S.subjects.length}</b> subject(s).</p><p style="margin:0 0 8px">Restoring <b>replaces all of it</b> with the backup (${o.students.length} learner(s)). Ctrl+Z works only until the app is closed.</p><p class="mut" style="margin:0">Download a backup of the current data first if you are unsure.</p>`,'Restore backup',true);
+  if(!ok)return}
+ try{S=o;if(S.ui){if(GF)FILE_UI=S.ui;delete S.ui}S.sort??='mf';S.cls??={};S.cfg=Object.assign(structuredClone(DEF),S.cfg||{});migrate();dr=null;save();applyCfg();render();if(done)done()}
+ catch(x){alert('That file is not a valid gradesheet backup.')}})}
 
 // ---- automatic backup into a folder (the app's built-in Chromium File System Access API). Device setting, not part of the data file. ----
 const AB={cfg:{},h:null,need:false,err:'',redraw:null};try{AB.cfg=JSON.parse(localStorage.getItem('gs-ab')||'{}')||{}}catch(e){}
@@ -1587,14 +1653,14 @@ const cm=document.createElement('div');cm.id='cm';cm.hidden=true;document.body.a
 document.addEventListener('contextmenu',e=>{const t=e.target.closest('[data-ctx]'),w=e.target.closest('.wrap'),ta=view==='att'?e.target.closest('tr.ar[data-aid]'):null;if(!t&&!ta&&!(w&&view==='sheet'))return;e.preventDefault();
  let s=null,items='';
  if(ta){s=S.students.find(x=>x.id===ta.dataset.aid);
-  if(s)items=`<div data-a="astat">${ic('chart')}Attendance statistics…</div><div data-a="arec">${ic('edit')}Attendance record…</div><div data-a="prof">${ic('person')}View profile</div>`}
+  if(s)items=`<div data-a="astat">${ic('chart')}Attendance statistics…</div><div data-a="arec">${ic('edit')}Attendance record…</div><div data-a="prep">${ic('print')}Parent report…</div><div data-a="prof">${ic('person')}View profile</div>`}
  if(t){s=S.students.find(x=>x.id===t.dataset.ctx);
-  items=`<div data-a="gstat">${ic('chart')}Grade statistics…</div><div data-a="prof">${ic('person')}View profile</div><div data-a="edit">${ic('edit')}Edit name</div>`+(s.status==='out'?`<div data-a="re">${ic('plus')}Re-enroll</div>`:`<div data-a="out" class="d">${ic('x')}Unenroll…</div>`)}
- if(w&&view==='sheet'){if(items)items+=`<div style="height:1px;background:var(--line);margin:4px 2px"></div>`;items+=`<div data-a="avgrow">${ic('table')}Average / total row…</div>`}
+  items=`<div data-a="gstat">${ic('chart')}Grade statistics…</div><div data-a="prep">${ic('print')}Parent report…</div><div data-a="prof">${ic('person')}View profile</div><div data-a="edit">${ic('edit')}Edit name</div>`+(s.status==='out'?`<div data-a="re">${ic('plus')}Re-enroll</div>`:`<div data-a="out" class="d">${ic('x')}Unenroll…</div>`)}
+ if(w&&view==='sheet'){if(items)items+=`<div class="cmsep"></div>`;items+=`<div data-a="avgrow">${ic('table')}Average / total row…</div>`}
  cm.innerHTML=items;cm.hidden=false;{const w=cm.offsetWidth,h=cm.offsetHeight;cm.style.left=Math.max(4,Math.min(e.clientX,innerWidth-w-4))+'px';cm.style.top=Math.max(4,e.clientY+h>innerHeight-4?e.clientY-h:e.clientY)+'px'}
  cm.onclick=ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;cm.hidden=true;if(!a)return;
   if(a==='avgrow')avgRowModal();
-  else if(a==='gstat')gradeStats(s.id);else if(a==='astat')attStats(s.id);else if(a==='arec')atLearnerDlg(s.id);
+  else if(a==='gstat')gradeStats(s.id);else if(a==='astat')attStats(s.id);else if(a==='arec')atLearnerDlg(s.id);else if(a==='prep')parentReport(s.id);
   else if(a==='out')unenroll(s.id);else if(a==='re')reenroll(s.id);else if(a==='edit')studentModal(s.id);
   else if(a==='prof'){sel=s.id;dv='card';view='data';render()}}});
 document.addEventListener('click',()=>cm.hidden=true);document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.hidden=true});
@@ -3102,16 +3168,18 @@ function fileStartup(){
  d.querySelector('#fsN').onclick=async()=>{err('');const r=await GF.create(legacy?fileBase():'');if(r&&r.error)err(r.error)};
  const bk=d.querySelector('#fsB');if(bk)bk.onclick=()=>GF.backups()}
 if(GF&&NOSAVE)setTimeout(fileStartup,50);
-else if(wzNeeded())setTimeout(wizard,450);else if(S.students.length&&huOn())setTimeout(()=>headsUp(true),600);
+else if(wzNeeded())setTimeout(wizard,450);else{const hu=()=>{if(S.students.length&&huOn())setTimeout(()=>headsUp(true),600)};   // After an update: What's new first, then Heads up
+ if(GU&&GU.whatsNew)setTimeout(()=>GU.whatsNew().then(w=>{if(w&&w.notes&&!w.seen)showWhatsNew(w,hu);else hu()}).catch(hu),500);else hu()}
 // ================= LEARNER STATISTICS: grades + attendance (right-click a learner) =================
 (function(){
 const css=`
 dialog.lsm{max-width:980px;width:94%;max-height:92vh;overflow:auto}
 .lsn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.lsn .sp{flex:1}.lsn select{min-width:240px;max-width:100%}
 .lsn button[disabled]{opacity:.4;cursor:default}
+.lsmode{margin-bottom:10px}.lsmode .tabs{width:max-content}
 .lsk{margin-bottom:12px}.lsk .atk b{font-size:22px}
 .lsk .atk.good b{color:#217346}
-.lsg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-bottom:12px}
+.lsg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
 .lsg.two{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
 @media(max-width:760px){.lsg,.lsg.two{grid-template-columns:minmax(0,1fr)}}
 .lsc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);min-width:0}
@@ -3132,8 +3200,8 @@ const sty=document.createElement('style');sty.textContent=css;document.head.appe
 
 const lsList=()=>{const g=x=>x.gender==='M'?0:1;return S.students.filter(s=>s.status!=='out').sort((a,b)=>g(a)-g(b)||nmc(a,b)).concat(S.students.filter(s=>s.status==='out').sort(nmc))};
 const lsOpts=(list,id)=>list.map((s,i)=>`<option value="${s.id}"${s.id===id?' selected':''}>${i+1}. ${esc(name(s))}${s.status==='out'?' (unenrolled)':''}</option>`).join('');
-const lsNav=(list,id,t,labels)=>{const i=list.findIndex(s=>s.id===id);
- return `<div class="lsn"><button class="lsPrev" title="Previous learner (←)" aria-label="Previous learner"${i<=0?' disabled':''}>◀</button><select class="lsS" aria-label="Learner">${lsOpts(list,id)}</select><button class="lsNext" title="Next learner (→)" aria-label="Next learner"${i>=list.length-1?' disabled':''}>▶</button><span class="sp"></span><div class="tabs seg">${labels.map((l,k)=>`<button data-p="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div></div>`};
+const lsNav=(list,id,t,labels,mode)=>{const i=list.findIndex(s=>s.id===id);
+ return `<div class="lsmode"><div class="tabs seg">${[['g','Grade statistics'],['a','Attendance statistics']].map(([k,l])=>`<button data-m="${k}" class="${k===mode?'on':''}">${l}</button>`).join('')}</div></div><div class="lsn"><button class="lsPrev" title="Previous learner (←)" aria-label="Previous learner"${i<=0?' disabled':''}>◀</button><select class="lsS" aria-label="Learner">${lsOpts(list,id)}</select><button class="lsNext" title="Next learner (→)" aria-label="Next learner"${i>=list.length-1?' disabled':''}>▶</button><span class="sp"></span><div class="tabs seg">${labels.map((l,k)=>`<button data-p="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div></div>`};
 const lsKp=(v,l,s,c)=>`<div class="atk${c?' '+c:''}"><b>${v}</b><span>${l}</span><small>${s||''}</small></div>`;
 const lsSg=(v,d)=>v==null?'':(v>0.0001?'+':v<-0.0001?'−':'')+Math.abs(v).toFixed(d==null?S.cfg.dec:d);
 const lsShort=s=>{s=String(s||'');return s.length>9?s.slice(0,8)+'…':s};
@@ -3172,7 +3240,10 @@ function lsWire(dlg,list,getId,setId,setT){
  dlg.querySelector('.lsPrev').onclick=()=>go(list.findIndex(s=>s.id===getId())-1);
  dlg.querySelector('.lsNext').onclick=()=>go(list.findIndex(s=>s.id===getId())+1);
  dlg.querySelector('.lsS').onchange=e=>setId(e.target.value);
- dlg.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setT(+b.dataset.p))}
+ dlg.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setT(+b.dataset.p));
+ dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(b.classList.contains('on'))return;
+  if(m==='g'&&!S.subjects.length){alert('Set up your subjects first (Settings → Subjects).');return}
+  const id=getId(),t=m==='a'?GS.t:AS.t;dlg.close();dlg.remove();(m==='a'?attStats:gradeStats)(id,t)})}
 function lsKeys(dlg,list,getId,setId){dlg.addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
  const i=list.findIndex(s=>s.id===getId());if(e.key==='ArrowLeft'&&i>0){e.preventDefault();setId(list[i-1].id)}else if(e.key==='ArrowRight'&&i<list.length-1){e.preventDefault();setId(list[i+1].id)}})}
 
@@ -3188,7 +3259,7 @@ window.gradeStats=function(id0,t0){
  const enr=()=>S.students.filter(s=>s.status!=='out');
  const cg=k=>K['g'+k]||(K['g'+k]=enr().map(s=>genAvg(s.id,k)).filter(v=>v!=null));
  const cs=(sub,k)=>{const key=sub.id+'|'+k;return K[key]||(K[key]=enr().map(s=>subGrade(s.id,sub,k)).filter(v=>v!=null))};
- const dlg=modal('Grade statistics','',null);dlg.classList.add('lsm');dlg.querySelector('#mx').textContent='Close';
+ const dlg=modal('Learner statistics','',null);dlg.classList.add('lsm');dlg.querySelector('#mx').textContent='Close';
  const draw=()=>{
   const s=S.students.find(x=>x.id===id),out=s.status==='out',P=+S.cfg.pass,subs=S.subjects;GS.t=t;
   const gen=genAvg(id,t),cl=cg(t),cav=avg(cl),rank=gen!=null&&!out?lsRank(cl,gen):null,
@@ -3197,7 +3268,7 @@ window.gradeStats=function(id0,t0){
    have=rows.filter(r=>r.v!=null),vals=have.map(r=>r.v),hi=have.length?have.reduce((a,b)=>b.v>a.v?b:a):null,lo=have.length?have.reduce((a,b)=>b.v<a.v?b:a):null,
    fails=have.filter(r=>r.v<P),near=have.filter(r=>r.v>=P&&r.v<P+3),miss=rows.filter(r=>r.v==null),above=have.filter(r=>r.ca!=null&&r.v>r.ca).length,
    gd=lsDelta(tg,t),hon=gen!=null&&!out?distinct(id,t):null,dl=t===3?'over the year':'since Term '+t;
-  let h=lsNav(list,id,t,GP);
+  let h=lsNav(list,id,t,GP,'g');
   h+=`<div style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px;flex-wrap:wrap"><b style="font-size:15px">${esc(name(s))}</b><span class="bd ${s.gender}">${s.gender}</span>${s.lrn?`<span class="mut">LRN ${esc(s.lrn)}</span>`:''}${out?'<span class="chip mut">Unenrolled — ranks not shown</span>':''}${hon?dbadge(hon):''}</div>`;
   if(gen==null){h+=`<div class="card">No grades recorded for ${t===3?'this school year':GP[t]} yet.</div>`;dlg.querySelector('#mb').innerHTML=h;lsWire(dlg,list,()=>id,x=>{id=x;draw()},x=>{t=x;draw()});return}
   h+=`<div class="atks lsk">`
@@ -3279,10 +3350,10 @@ window.termDatesDlg=function(done){
 window.attStats=function(id0,t0){
  const list=lsList();if(!list.length)return;
  let id=list.some(s=>s.id===id0)?id0:list[0].id,t=t0==null?AS.t:t0;
- const dlg=modal('Attendance statistics','',null);dlg.classList.add('lsm');dlg.querySelector('#mx').textContent='Close';
+ const dlg=modal('Learner statistics','',null);dlg.classList.add('lsm');dlg.querySelector('#mx').textContent='Close';
  const draw=()=>{
   const s=S.students.find(x=>x.id===id);AS.t=t;const R=asCalc(s,t),nA=R.abs.length,nL=R.lat.length,nC=R.cut.length,rg=asRange(t);
-  let h=lsNav(list,id,t,AP);
+  let h=lsNav(list,id,t,AP,'a');
   h+=`<div style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px;flex-wrap:wrap"><b style="font-size:15px">${esc(name(s))}</b><span class="bd ${s.gender}">${s.gender}</span>${s.lrn?`<span class="mut">LRN ${esc(s.lrn)}</span>`:''}${atBadge(s,atDefYm())}<span class="mut">${asLD(rg[0])} – ${asLD(rg[1])}</span><span class="sp" style="flex:1"></span><button id="asTd">${ic('cal')}Term dates…</button></div>`;
   if(!asSet()&&t<3)h+=`<div class="ban" style="margin-bottom:10px">Term dates haven’t been set yet, so these dates are estimates and the term numbers may be off. <b>Click Term dates…</b> to enter the real first and last day of each term.</div>`;
   if(!R.act){h+=`<div class="card">No school days to count in ${t===3?'the school year':AP[t]} yet: the period has not started, or this learner was not enrolled in it.</div>`}
@@ -3324,6 +3395,192 @@ window.attStats=function(id0,t0){
   dlg.querySelector('#asTd').onclick=()=>window.termDatesDlg(draw)};
  lsKeys(dlg,list,()=>id,x=>{id=x;draw()});draw();
 };
+
+// ============================================================ PARENT REPORT
+// One learner, print-ready: grades, how each grade was computed, attendance and (optionally) the record of grade changes.
+// For parent-teacher conferences and grade disputes. Opens from the right-click menu of a learner's name.
+const PRT={rem:{},o:{chart:1,brk:1,att:1,cls:1,rank:0,hist:0}};
+try{const j=JSON.parse(kvGet('gs-parent')||'{}');if(j&&j.o)Object.assign(PRT.o,j.o)}catch(e){}
+const prtSave=()=>{try{kvSet('gs-parent',JSON.stringify({o:PRT.o}))}catch(e){}};
+const PC={ink:'#1f2933',mut:'#6b7785',line:'#dde2e8',good:'#1D9E75',warn:'#E59A1C',bad:'#D64545'};
+
+// vertical bars (inline SVG with plain hex colours so it prints the same everywhere). items: {l,v,c,t,col}
+function prtV(items,o){o=o||{};const n=items.length,W=o.w||300,H=o.h||170,L=28,Tp=16,B=24,ph=H-Tp-B,slot=(W-L-6)/Math.max(n,1),bw=Math.min(46,slot*.58),y=v=>Tp+ph*(1-Math.min(100,Math.max(0,v))/100);let g='';
+ for(const k of[0,25,50,75,100])g+=`<line x1="${L}" x2="${W-4}" y1="${y(k)}" y2="${y(k)}" stroke="${PC.line}"/><text x="${L-4}" y="${y(k)+3}" text-anchor="end" font-size="8" fill="${PC.mut}">${k}</text>`;
+ if(o.pass!=null)g+=`<line x1="${L}" x2="${W-4}" y1="${y(o.pass)}" y2="${y(o.pass)}" stroke="${PC.bad}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+ items.forEach((d,i)=>{const cx=L+slot*i+slot/2;
+  if(d.v!=null)g+=`<rect x="${cx-bw/2}" y="${y(d.v)}" width="${bw}" height="${Math.max(1.5,y(0)-y(d.v))}" rx="2" fill="${d.col}"/><text x="${cx}" y="${y(d.v)-3}" text-anchor="middle" font-size="9" font-weight="700" fill="${d.col}">${esc(d.t)}</text>`;
+  else g+=`<text x="${cx}" y="${y(0)-4}" text-anchor="middle" font-size="8" fill="${PC.mut}">no data</text>`;
+  if(d.c!=null)g+=`<line x1="${cx-bw/2-3}" x2="${cx+bw/2+3}" y1="${y(d.c)}" y2="${y(d.c)}" stroke="${PC.ink}" stroke-width="2"/>`;
+  g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="9" fill="${PC.ink}">${esc(d.l)}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="Segoe UI,Arial,sans-serif">${g}</svg>`}
+// horizontal bars, one row per subject
+function prtH(items,o){o=o||{};const n=items.length,W=520,rh=21,bh=11,Tp=14,LX=104,BW=330,H=Tp+n*rh+4,x=v=>LX+BW*Math.min(100,Math.max(0,v))/100;let g='';
+ for(const k of[0,25,50,75,100])g+=`<line x1="${x(k)}" x2="${x(k)}" y1="${Tp-3}" y2="${H-2}" stroke="${PC.line}"/><text x="${x(k)}" y="${Tp-5}" text-anchor="middle" font-size="8" fill="${PC.mut}">${k}</text>`;
+ if(o.pass!=null)g+=`<line x1="${x(o.pass)}" x2="${x(o.pass)}" y1="${Tp-3}" y2="${H-2}" stroke="${PC.bad}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+ items.forEach((d,i)=>{const cy=Tp+i*rh+rh/2;
+  g+=`<text x="${LX-6}" y="${cy+3}" text-anchor="end" font-size="9" fill="${PC.ink}">${esc(d.l)}</text>`;
+  if(d.v!=null)g+=`<rect x="${LX}" y="${cy-bh/2}" width="${Math.max(1.5,x(d.v)-LX)}" height="${bh}" rx="2" fill="${d.col}"/><text x="${x(d.v)+5}" y="${cy+3}" font-size="9" font-weight="700" fill="${d.col}">${esc(d.t)}</text>`;
+  else g+=`<text x="${LX+4}" y="${cy+3}" font-size="8" fill="${PC.mut}">no grade yet</text>`;
+  if(d.c!=null)g+=`<line x1="${x(d.c)}" x2="${x(d.c)}" y1="${cy-bh/2-2}" y2="${cy+bh/2+2}" stroke="${PC.ink}" stroke-width="2"/>`});
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="Segoe UI,Arial,sans-serif">${g}</svg>`}
+
+function prtHtml(id,t,o,rem){
+ const s=S.students.find(x=>x.id===id);if(!s)return '';
+ const P=+S.cfg.pass,F=S.cfg,subs=S.subjects,enr=S.students.filter(x=>x.status!=='out'),out=s.status==='out',C=S.cls||{},[pw,ph]=PR_PAPER[PP.paper]||PR_PAPER.long,
+  per=t===3?'Entire year':TERMS[t],TT=t===3?[0,1,2,3]:Array.from({length:t+1},(_,i)=>i),first=esc(s.first||''),
+  colr=v=>v==null?PC.mut:v<P?PC.bad:v<P+3?PC.warn:PC.good,
+  gcell=v=>v==null?'<span class="m">–</span>':v<P?`<b class="f">${fmt(v)}</b>`:fmt(v),
+  res=v=>v==null?'<span class="m">–</span>':v<P?'<span class="chip bad">Below passing</span>':'<span class="chip ok">Passed</span>',
+  cg=k=>enr.map(x=>genAvg(x.id,k)).filter(v=>v!=null),
+  rows=subs.map(sub=>{const tt=[0,1,2,3].map(k=>subGrade(id,sub,k)),all=enr.map(x=>subGrade(x.id,sub,t)).filter(v=>v!=null);return{sub,tt,v:tt[t],ca:avg(all)}}),
+  tg=[0,1,2,3].map(k=>genAvg(id,k)),gen=tg[t],cl=cg(t),cav=avg(cl),rank=gen!=null&&!out?lsRank(cl,gen):null,
+  have=rows.filter(r=>r.v!=null),fails=have.filter(r=>r.v<P),miss=rows.filter(r=>r.v==null),
+  hi=have.length>1?have.reduce((a,b)=>b.v>a.v?b:a):null,lo=have.length>1?have.reduce((a,b)=>b.v<a.v?b:a):null,
+  gd=lsDelta(tg,t),hon=gen!=null&&!out?distinct(id,t):null,R=o.att?asCalc(s,t):null,
+  today=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+ // ---- plain-language key points
+ const pts=[];
+ if(gen!=null){pts.push(`General average for <b>${per}</b>: <b>${fmt(gen)}</b> (${descOf(gen)}), which ${gen>=P?'meets':'is below'} the passing grade of ${P}.${hon?` Academic distinction: <b>${esc(hon.l)}</b>.`:''}`);
+  if(o.cls&&cav!=null&&cl.length>1)pts.push(`The class average is ${fmt(cav)}; ${first} is ${Math.abs(gen-cav)<0.005?'at the class average':`<b>${lsSg(Math.abs(gen-cav)).replace('+','')} point${Math.abs(Math.abs(gen-cav)-1)<0.005?'':'s'} ${gen>=cav?'above':'below'}</b> it`}.`);
+  if(o.rank&&rank!=null)pts.push(`Class standing: <b>${lsOrd(rank)}</b> of ${cl.length} learners.`);
+  if(fails.length)pts.push(`<b class="f">Below the passing grade:</b> ${fails.map(r=>esc(r.sub.name)+' ('+fmt(r.v)+')').join(', ')}.`);else if(have.length)pts.push('Passed every graded subject.');
+  if(hi&&lo&&hi.sub!==lo.sub)pts.push(`Strongest in <b>${esc(hi.sub.name)}</b> (${fmt(hi.v)}); lowest in <b>${esc(lo.sub.name)}</b> (${fmt(lo.v)}).`);
+  if(gd!=null&&t>0&&Math.abs(gd)>=0.005)pts.push(t===3?`General average ${gd>0?'rose':'dropped'} by ${lsSg(Math.abs(gd)).replace('+','')} from Term 1 to the latest term.`:`General average ${gd>0?'rose':'dropped'} by ${lsSg(Math.abs(gd)).replace('+','')} compared with Term ${t}.`);
+  if(miss.length)pts.push(`No grade yet in: ${miss.map(r=>esc(r.sub.name)).join(', ')}.`)}
+ else pts.push(`No grades have been recorded for ${t===3?'this school year':per} yet.`);
+ if(R&&R.act)pts.push(`Attendance: present on <b>${R.act-R.abs.length} of ${R.act}</b> school days (<b>${R.rate.toFixed(1)}%</b>); ${R.abs.length} absent, ${R.lat.length+R.cut.length} late or cutting classes.`);
+ // ---- summary cards
+ const card=(v,l,sub,c)=>`<div class="card"><div class="cl">${l}</div><div class="cv" style="color:${c||PC.ink}">${v}</div><div class="cs">${sub||''}</div></div>`;
+ const cards=[card(gen==null?'–':fmt(gen),t===3?'Final general average':'General average',gen==null?'':descOf(gen)+(hon?' · '+esc(hon.l):''),colr(gen)),
+  card(have.length?`${have.length-fails.length}<span class="of"> / ${have.length}</span>`:'–','Subjects passed',fails.length?`${fails.length} below ${P}`:(have.length?'every graded subject':''),fails.length?PC.bad:PC.good)];
+ if(o.cls&&cav!=null)cards.push(card(fmt(cav),'Class average',gen!=null?`${first}: ${lsSg(gen-cav)}`:'',PC.ink));
+ if(o.rank&&rank!=null)cards.push(card(lsOrd(rank),'Class standing',`of ${cl.length} learners`,PC.ink));
+ if(R&&R.act)cards.push(card(R.rate.toFixed(1)+'%','Attendance rate',`${R.abs.length} absent · ${R.lat.length+R.cut.length} late`,R.rate<90?PC.bad:R.rate<95?PC.warn:PC.good));
+ // ---- grades table
+ const gt=rows.length?`<table class="gt"><thead><tr><th class="l">Subject</th>${TT.map(k=>`<th class="r${k===t?' sl':''}">${k<3?'Term '+(k+1):'Final'}</th>`).join('')}${o.cls?'<th class="r">Class avg</th>':''}<th class="l">Descriptor</th><th class="l">Result</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.sub.name)}</td>${TT.map(k=>`<td class="r${k===t?' sl':''}">${gcell(r.tt[k])}</td>`).join('')}${o.cls?`<td class="r">${r.ca==null?'':fmt(r.ca)}</td>`:''}<td>${r.v==null?'':descOf(r.v)}</td><td>${res(r.v)}</td></tr>`).join('')}</tbody><tfoot><tr><td>General average</td>${TT.map(k=>`<td class="r${k===t?' sl':''}">${gcell(tg[k])}</td>`).join('')}${o.cls?`<td class="r">${cav==null?'':fmt(cav)}</td>`:''}<td>${gen==null?'':descOf(gen)}</td><td>${res(gen)}</td></tr></tfoot></table>`:'<div class="empty">No subjects have been set up.</div>';
+ // ---- charts
+ let charts='';
+ if(o.chart&&have.length){
+  const ti=[0,1,2,3].map(k=>({l:k<3?'Term '+(k+1):'Final',v:tg[k],c:o.cls?avg(cg(k)):null,t:tg[k]==null?'':fmt(tg[k]),col:colr(tg[k])})),
+   si=rows.map(r=>({l:(sn(r.sub)||r.sub.name||'').slice(0,16),v:r.v,c:o.cls?r.ca:null,t:r.v==null?'':fmt(r.v),col:colr(r.v)}));
+  charts=`<div class="sec"><h2>Grades at a glance</h2><div class="two"><div><div class="ct">General average by term</div>${prtV(ti,{pass:P})}</div><div><div class="ct">Subject grades · ${per}</div>${prtH(si,{pass:P})}</div></div>
+   <div class="legend"><span><i style="background:${PC.good}"></i>passing</span><span><i style="background:${PC.warn}"></i>within 3 points of passing</span><span><i style="background:${PC.bad}"></i>below passing</span>${o.cls?'<span><i style="background:'+PC.ink+';height:3px;vertical-align:3px"></i>class average</span>':''}<span>dashed line = passing grade (${P})</span></div></div>`}
+ // ---- how grades are computed + score breakdown
+ let brk='';
+ if(o.brk&&subs.length){
+  const rdT=(sk,dk)=>F[sk]!==false?((+F[dk]||0)?`${+F[dk]} decimal place${+F[dk]===1?'':'s'}`:'whole numbers'):'not rounded',cd=f=>`<code>${esc(f)}</code>`,
+   how=`<ul class="how"><li><b>Passing grade:</b> ${P}.</li><li><b>Term grade</b> (subjects graded by components): ${F.fTerm==='sum(s*w)/sum(w)'?'the weighted average of the component scores entered, each counted by its weight':'formula '+cd(F.fTerm)}; ${rdT('stepTerm','decTerm')}.</li><li><b>Final grade of a subject:</b> ${F.fFinal==='avg(t)'?'the average of the Term 1, Term 2 and Term 3 grades':'formula '+cd(F.fFinal)}; ${rdT('stepFinal','decFinal')}.</li><li><b>General average:</b> ${F.fGen==='avg(g)'?'the average of all subject grades':'formula '+cd(F.fGen)}; ${rdT('stepGen','decGen')}.</li><li>A component with no score yet is left out of the computation; it is not counted as zero.</li></ul>`,
+   mth=sub=>{const m=sub.comb||'w';return !(sub.comps||[]).length?'Grade entered directly by the teacher':m==='w'?'Weighted: each component counts by its percentage':m==='avg'?'Average of the component scores that were entered':'Total of the component scores (each has a maximum in points)'},
+   cell=v=>v===''||v==null?'<span class="m">–</span>':esc(String(v)),
+   tabs=subs.map(sub=>{const cs=sub.comps||[],m=sub.comb||'w',sc=(k,c)=>S.grades[id]?.[sub.id]?.[k]?.[c];
+    const body=cs.length?cs.map(c=>`<tr><td>${esc(c.name||cn(c))}</td><td class="r m">${m==='avg'?'':m==='sum'?'max '+(+c.w)+' pts':(+c.w)+'%'}</td>${TT.map(k=>k===3?'<td></td>':`<td class="r">${cell(sc(k,c.id))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="2">Grade entered</td>${TT.map(k=>k===3?'<td></td>':`<td class="r">${cell(sc(k,'v'))}</td>`).join('')}</tr>`;
+    return `<table class="bt"><thead><tr><th class="l" colspan="2">${esc(sub.name)}<small>${mth(sub)}</small></th>${TT.map(k=>`<th class="r">${k<3?'Term '+(k+1):'Final'}</th>`).join('')}</tr></thead><tbody>${body}<tr class="tot"><td colspan="2">Subject grade</td>${TT.map(k=>`<td class="r">${gcell(subGrade(id,sub,k))}</td>`).join('')}</tr></tbody></table>`}).join('');
+  brk=`<div><h2>How each grade was computed</h2><div class="sec">${how}</div><div class="bts">${tabs}</div></div>`}
+ // ---- attendance
+ let att='';
+ if(o.att){
+  if(!R.act)att=`<div><h2>Attendance</h2><div class="empty">No school days to count in ${t===3?'the school year':per} yet: the period has not started, or ${first} was not enrolled in it.</div></div>`;
+  else{
+   const mi=R.mo.filter(m=>m.act>0),rt=m=>asPct(m.A,m.act),
+    ai=mi.map(m=>({l:m.m.n.slice(0,3),v:rt(m),c:o.cls?asPct(m.cA,m.cAct):null,t:rt(m).toFixed(0)+'%',col:rt(m)<90?PC.bad:rt(m)<95?PC.warn:PC.good})),
+    mt=`<table class="gt"><thead><tr><th class="l">Month</th><th class="r">School days</th><th class="r">Absent</th><th class="r">Late</th><th class="r">Cutting</th><th class="r">Rate</th>${o.cls?'<th class="r">Class rate</th>':''}</tr></thead><tbody>${mi.map(m=>`<tr><td>${m.m.n} ${m.m.y}</td><td class="r">${m.act}</td><td class="r">${m.A||'–'}</td><td class="r">${m.L||'–'}</td><td class="r">${m.C||'–'}</td><td class="r"><b>${rt(m).toFixed(1)}%</b></td>${o.cls?`<td class="r">${m.cAct?asPct(m.cA,m.cAct).toFixed(1)+'%':''}</td>`:''}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="r">${R.act}</td><td class="r">${R.abs.length}</td><td class="r">${R.lat.length}</td><td class="r">${R.cut.length}</td><td class="r">${R.rate.toFixed(1)}%</td>${o.cls?`<td class="r">${R.cRate==null?'':R.cRate.toFixed(1)+'%'}</td>`:''}</tr></tfoot></table>`,
+    byM={};for(const r of R.runs){const k=r[0].slice(0,7);(byM[k]=byM[k]||[]).push(r)}
+   let dh='';for(const m of R.mons){const rs=byM[m.ym];if(!rs)continue;dh+=`<div class="mh">${m.n} ${m.y} · ${rs.reduce((a,r)=>a+r.length,0)} day${rs.reduce((a,r)=>a+r.length,0)===1?'':'s'}</div><div>${rs.map(r=>r.length===1?`<span class="dc a">${asD(r[0])}</span>`:`<span class="dc a">${asD(r[0])} – ${asD(r[r.length-1])} · ${r.length} days</span>`).join('')}</div>`}
+   const lc=[...R.lat.map(d=>[d,'late']),...R.cut.map(d=>[d,'cutting'])].sort((a,b)=>a[0].localeCompare(b[0]));
+   att=`<div><h2>Attendance · ${per}</h2><div class="sec"><div class="two">${mi.length?`<div><div class="ct">Attendance rate by month</div>${prtV(ai,{w:300,h:160})}</div>`:''}<div>${mt}</div></div></div>
+    <div class="sec"><div class="ct">Dates absent <span class="m">${R.abs.length} school day${R.abs.length===1?'':'s'}${R.runs.length&&R.runs.length<R.abs.length?` in ${R.runs.length} stretches`:''}</span></div>${dh||'<div class="empty">No absences recorded in this period.</div>'}</div>
+    ${lc.length?`<div class="sec"><div class="ct">Late and cutting classes <span class="m">counted as present</span></div>${lc.map(([d,k])=>`<span class="dc ${k==='late'?'l':'c'}">${asD(d)} · ${k}</span>`).join('')}</div>`:''}
+    <div class="note">Counts every school day from the first day of the period up to today; days without classes are left out. A day with no mark counts as present, and late or cutting classes count as present, as in the SF2.${!asSet()&&t<3?' Term dates have not been set, so the term’s dates are estimates.':''} Period: ${asLD(asRange(t)[0])} – ${asLD(asRange(t)[1])}.</div></div>`}}
+ // ---- record of grade changes
+ let hist='';
+ if(o.hist){
+  const H=(S.hist||[]).filter(x=>x.s===id&&x.o!==''&&x.o!=null&&(t===3||x.t===t)).sort((a,b)=>a.d-b.d),fd=ms=>new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+  hist=`<div><h2>Record of grade changes</h2>${H.length?`<table class="gt"><thead><tr><th class="l">Date</th><th class="l">Subject</th><th class="l">Term</th><th class="l">Score</th><th class="r">Changed</th><th class="l">Reason</th></tr></thead><tbody>${H.map(x=>{const sb=subs.find(a=>a.id===x.u),c=sb&&(sb.comps||[]).find(a=>a.id===x.k);return `<tr><td>${fd(x.d)}</td><td>${esc(sb?sn(sb):(x.sj||'(removed subject)'))}</td><td>${x.t>=0&&x.t<3?'Term '+(x.t+1):''}</td><td>${esc(x.cp||(c?cn(c):''))}</td><td class="r">${esc(String(x.o))} → <b>${esc(String(x.n))}</b></td><td>${x.p?'<i class="m">reason not given</i>':esc(x.r||'')||'<span class="m">–</span>'}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">No score was changed after it was first entered, in ${t===3?'this school year':per}.</div>`}
+   <div class="note">Lists scores that were changed after being entered. Changes made within a few minutes of first typing a score are treated as part of entering it and are not listed.</div></div>`}
+ const css=`@page{size:${pw}in ${ph}in;margin:.55in .6in}
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#e9ecf0;color:${PC.ink};font:10pt/1.4 "Segoe UI",Arial,sans-serif}
+.page{max-width:${pw}in;margin:14px auto;background:#fff;padding:.55in .6in;box-shadow:0 2px 14px rgba(0,0,0,.15)}
+.hint{max-width:${pw}in;margin:10px auto 0;font-size:11px;color:#556;text-align:center}
+.hd{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:10px;text-align:center}.hd img{max-width:68px;max-height:68px;object-fit:contain}.hd .s1{font-size:8.5pt;line-height:1.25}.hd .sch{font-weight:700;font-size:11pt;margin-top:2px}
+.tt{text-align:center;font-weight:700;font-size:15pt;letter-spacing:.04em;margin-top:10px;border-top:2.5px solid ${PC.ink};padding-top:8px}.tts{text-align:center;color:${PC.mut};margin-bottom:10px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;border:1px solid ${PC.line};border-radius:8px;padding:8px 12px;background:#fafbfc}.who div{display:flex;gap:8px}.who b{min-width:92px;color:${PC.mut};font-weight:600;font-size:9pt}.who span{font-weight:600}
+h2{font-size:9.5pt;text-transform:uppercase;letter-spacing:.07em;color:${PC.mut};margin:18px 0 7px;padding-bottom:3px;border-bottom:1px solid ${PC.line};break-after:avoid}
+.sec{break-inside:avoid}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-top:12px}
+.card{border:1px solid ${PC.line};border-radius:8px;padding:7px 10px}.cl{font-size:8pt;text-transform:uppercase;letter-spacing:.05em;color:${PC.mut}}.cv{font-size:22pt;font-weight:700;line-height:1.15}.cv .of{font-size:11pt;color:${PC.mut};font-weight:500}.cs{font-size:8.5pt;color:${PC.mut}}
+.pts{background:#f6f8fa;border:1px solid ${PC.line};border-radius:8px;padding:8px 14px 8px 28px;margin:12px 0 0;break-inside:avoid}.pts li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}th{background:#f1f4f7;font-size:8pt;text-transform:uppercase;letter-spacing:.04em;color:${PC.mut};padding:4px 7px;border-bottom:1px solid ${PC.line}}td{padding:4px 7px;border-bottom:1px solid #edf0f3;vertical-align:top}tr{break-inside:avoid}
+.l{text-align:left}.r{text-align:right}th.l,th.r{font-weight:600}.sl{background:#fff6e0!important}tfoot td,.tot td{font-weight:700;background:#f8fafb}.f{color:${PC.bad}}.m{color:${PC.mut}}
+.gt th:not(.r){text-align:left}.gt th.r{text-align:right}
+.chip{display:inline-block;font-size:8pt;padding:0 8px;border-radius:9px;white-space:nowrap}.chip.ok{background:#e3f5ee;color:${PC.good}}.chip.bad{background:#fdeaea;color:${PC.bad}}
+.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.ct{font-weight:600;font-size:9.5pt;margin:2px 0 4px}
+.legend{font-size:8.5pt;color:${PC.mut};margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.how{margin:2px 0 10px;padding-left:18px}.how li{margin:2px 0}code{background:#f1f4f7;padding:0 4px;border-radius:3px;font-family:Consolas,monospace;font-size:9pt}
+.bts{columns:2;column-gap:14px}.bt{margin:0 0 10px;break-inside:avoid;border:1px solid ${PC.line}}.bt th small{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-size:8pt}
+.mh{font-weight:700;font-size:8.5pt;color:${PC.mut};margin:6px 0 2px;text-transform:uppercase;letter-spacing:.03em}.dc{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid ${PC.line};font-size:8.5pt;margin:2px 4px 2px 0;white-space:nowrap}.dc.a{border-color:#d6454566;background:#d6454514;color:${PC.bad}}.dc.l{border-color:#e59a1c88;background:#e59a1c18}.dc.c{border-color:#8a5fd088;background:#8a5fd018}
+.note{font-size:8.5pt;color:${PC.mut};margin-top:6px}.empty{color:${PC.mut};font-style:italic;padding:5px 0}
+.remarks{min-height:84px;border:1px solid ${PC.line};border-radius:8px;padding:8px 12px;white-space:pre-wrap;outline:none}.remarks:empty:before{content:attr(data-ph);color:#a3adb8}.remarks:focus{border-color:#3470b8;box-shadow:0 0 0 2px #3470b833}
+.sig{display:flex;gap:40px;margin-top:32px}.sig div{flex:1;border-top:1px solid ${PC.ink};padding-top:3px;font-size:9pt;color:${PC.mut};text-align:center}.sig b{display:block;color:${PC.ink};font-size:9.5pt}
+.foot{margin-top:14px;font-size:8pt;color:#8a95a1;text-align:center}
+@media(max-width:620px){.two,.who{grid-template-columns:1fr}.bts{columns:1}}
+@media print{body{background:#fff}.page{margin:0;padding:0;max-width:none;box-shadow:none}.hint{display:none}.remarks{border-color:#c9d0d8}.remarks:empty:before{content:''}.remarks:focus{box-shadow:none;border-color:#c9d0d8}}`;
+ const im=k=>PR_LG[k]?`<img src="${PR_LG[k]}" alt="">`:'';
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Parent report – ${esc(name(s))}</title><style>${css}</style></head><body>
+<div class="hint">Preview — close to what will print. Click the “Teacher’s remarks” box to type before you print or save.</div>
+<div class="page">
+<div class="hd"><div>${im('d')}</div><div><div class="s1">Republic of the Philippines</div><div class="s1">Department of Education</div><div class="s1">${esc(C.region||PP.region||'Region V')}</div><div class="sch">${esc((C.school||'').toUpperCase())}</div>${C.address?`<div class="s1">${esc(C.address)}</div>`:''}</div><div>${im('s')}</div></div>
+<div class="tt">LEARNER PROGRESS REPORT</div><div class="tts">${esc(per)} · SY ${esc(S.sy||'')}</div>
+<div class="who"><div><b>Learner</b><span>${esc(name(s))}</span></div><div><b>LRN</b><span>${esc(s.lrn||'')}</span></div><div><b>Grade &amp; section</b><span>${esc([S.gl&&(/^\d+$/.test(S.gl)?'Grade '+S.gl:S.gl),S.sec].filter(Boolean).join(' – '))}</span></div><div><b>Sex</b><span>${s.gender==='M'?'Male':'Female'}${out?' · unenrolled':''}</span></div><div><b>Class adviser</b><span>${esc(C.adviser||'')}</span></div><div><b>Prepared on</b><span>${esc(today)}</span></div></div>
+<div class="cards">${cards.join('')}</div>
+<ul class="pts">${pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+<div><h2>Grades · ${esc(per)}</h2>${gt}<div class="note">${PR_LEG()}</div></div>
+${charts}${brk}${att}${hist}
+<div class="sec"><h2>Teacher’s remarks</h2><div id="pr-remarks" class="remarks" contenteditable="true" data-ph="Click here to type your remarks or the agreed next steps…">${esc(rem||'')}</div>
+<div class="sig"><div><b>${esc(C.adviser||'')}</b>${esc(C.adviserDesig||'Class adviser')}</div><div><b>&nbsp;</b>Parent / Guardian — signature over printed name and date</div></div></div>
+<div class="foot">Generated by Gradesheet · ${esc(today)}</div>
+</div></body></html>`}
+
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+dialog.prt .prl{flex:0 0 330px;min-width:0}dialog.prt .prv{flex:1 1 auto}.prt .lsn select{min-width:0;flex:1}
+.prtk{display:flex;flex-direction:row;gap:9px;align-items:flex-start;padding:6px 2px;cursor:pointer}.prtk input{margin-top:3px;flex:none}.prtk small{display:block;font-size:12px}
+.prt .prh{margin:12px 0 4px;font-weight:600;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:1100px){dialog.prt .prv{display:flex}dialog.prt .prl{flex:0 0 300px}}`}));
+
+window.parentReport=async function(id0){
+ const list=lsList();if(!list.length)return;
+ await prLogo();
+ let id=list.some(s=>s.id===id0)?id0:list[0].id,t=Math.max(0,Math.min(3,+term||0)),sid=null;
+ const d=modal('Parent report','',null);d.classList.add('setd','prd','prt');d.querySelector('#mx').textContent='Close';
+ const mb=d.querySelector('#mb'),ft=d.querySelector('.ft'),wr=document.createElement('div'),lp=document.createElement('div'),pv=document.createElement('div');
+ wr.className='prw';lp.className='prl';pv.className='prv';
+ pv.innerHTML='<div class="pl"><b>Preview</b> <span class="mut">· click the “Teacher’s remarks” box in the preview to type before you print or save</span></div><iframe title="Parent report preview"></iframe>';
+ d.insertBefore(wr,ft);lp.append(mb);wr.append(lp,pv);
+ const fr=pv.querySelector('iframe');
+ const cap=()=>{try{const e=fr.contentDocument.getElementById('pr-remarks');if(e&&sid)PRT.rem[sid]=e.innerText.replace(/\s+$/,'')}catch(e){}};
+ const show=()=>{cap();const s=S.students.find(x=>x.id===id);d.querySelector('h2').textContent='Parent report — '+name(s);fr.srcdoc=prtHtml(id,t,PRT.o,PRT.rem[id]||'');sid=id};
+ const opt=(k,l,sub)=>`<label class="prtk"><input type="checkbox" data-o="${k}" ${PRT.o[k]?'checked':''}><span><b>${l}</b>${sub?`<small class="mut">${sub}</small>`:''}</span></label>`;
+ const go=i=>{if(i>=0&&i<list.length){id=list[i].id;draw()}};
+ const draw=()=>{const i=list.findIndex(s=>s.id===id);
+  mb.innerHTML=`<div class="lsn"><button class="lsPrev" title="Previous learner (←)" aria-label="Previous learner"${i<=0?' disabled':''}>◀</button><select class="lsS" aria-label="Learner">${lsOpts(list,id)}</select><button class="lsNext" title="Next learner (→)" aria-label="Next learner"${i>=list.length-1?' disabled':''}>▶</button></div>
+   <div class="prh">Period</div><div class="tabs seg" style="width:max-content;max-width:100%;flex-wrap:wrap">${GP.map((l,k)=>`<button data-p="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div>
+   <div class="prh">Include</div>
+   ${opt('chart','Charts','General average by term and subject grades')}${opt('brk','How each grade was computed','Scores per component, weights and the formulas used')}${opt('att','Attendance','Monthly rate and the dates absent')}${opt('cls','Class average comparison','Shows how the class did, without names')}${opt('rank','Class standing (rank)','Hidden by default; turn on only if the parent asks')}${opt('hist','Record of grade changes','Scores that were edited after they were first entered')}
+   <div class="prh">Paper</div><select data-paper style="width:100%">${[['long','Long bond 8.5 × 13 in'],['legal','Legal 8.5 × 14 in'],['letter','Letter 8.5 × 11 in'],['a4','A4']].map(([v,l])=>`<option value="${v}"${PP.paper===v?' selected':''}>${l}</option>`).join('')}</select>
+   <p class="mut" style="margin:12px 0 0">Everything shown comes from the class file. Remarks you type in the preview are kept while this window is open.</p>`;
+  mb.querySelector('.lsPrev').onclick=()=>{cap();go(i-1)};mb.querySelector('.lsNext').onclick=()=>{cap();go(i+1)};
+  mb.querySelector('.lsS').onchange=e=>{cap();id=e.target.value;draw()};
+  mb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{t=+b.dataset.p;draw()});
+  mb.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{PRT.o[c.dataset.o]=c.checked?1:0;prtSave();show()});
+  mb.querySelector('[data-paper]').onchange=e=>{PP.paper=e.target.value;prSaveP();show()};
+  show()};
+ const run=async mode=>{cap();const s=S.students.find(x=>x.id===id),doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
+   fn=('ParentReport-'+s.last+'-'+s.first+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
+  if(window.gsPrint){const r=await gsPrint.run(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>${esc(name(s))} · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&r.error)alert('Print failed: '+r.error)}
+  else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
+ for(const[bid,txt,m]of[['prSv','Save as PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.onclick=()=>run(m);ft.append(b)}
+ lsKeys(d,list,()=>id,x=>{cap();id=x;draw()});
+ draw()};
 })();
 
 // ===== top bar overflow: when the window is too narrow, the last icon buttons move into a » menu =====

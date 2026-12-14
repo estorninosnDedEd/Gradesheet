@@ -39,6 +39,8 @@ contextBridge.exposeInMainWorld('gsUpdate', {
   check: () => ipcRenderer.invoke('gs:upd:check'),
   install: () => ipcRenderer.invoke('gs:upd:install'),               // silent install + restart (only when state is 'ready')
   onStatus: (cb) => ipcRenderer.on('gs:upd', (_e, s) => cb(s)),
+  whatsNew: () => ipcRenderer.invoke('gs:upd:whatsnew'),             // { version, notes (HTML), seen } for the running version, or null
+  notesSeen: () => ipcRenderer.invoke('gs:upd:seen'),
 });
 
 contextBridge.exposeInMainWorld('gsEnv', { isElectron: true, version: ipcRenderer.sendSync('gs:ver') });

@@ -107,6 +107,17 @@ ipcMain.on('gs:theme', (_e, t, c) => {
 // runs the installer silently (no installer window) and reopens the app. If the teacher picks "Later", the update is
 // installed silently anyway the next time the app is closed. Only active in the installed app, never in `npm start`.
 let autoUpdater = null, upd = { state: 'idle' };
+// Release notes: the text written on the GitHub release is saved when the update finishes downloading, then shown once as
+// "What's new" the first time the new version opens. Kept in userData so it survives the silent restart.
+const NOTES_FILE = () => path.join(app.getPath('userData'), 'release-notes.json');
+function notesToHtml(n) {
+  if (!n) return '';
+  if (Array.isArray(n)) return n.map(x => `<h3>Version ${String(x.version || '').replace(/[<>&]/g, '')}</h3>${x.note || ''}`).join('');
+  return String(n);
+}
+function notesSave(version, notes) {
+  try { if (notes) fs.writeFileSync(NOTES_FILE(), JSON.stringify({ version, notes, seen: false })); } catch (e) {}
+}
 function updPush(s) { upd = s; if (win && !win.isDestroyed()) win.webContents.send('gs:upd', upd); }
 function updCheck() {
   if (!autoUpdater || upd.state === 'downloading' || upd.state === 'ready') return;
@@ -118,17 +129,26 @@ function setupUpdater() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.logger = null;
+  autoUpdater.fullChangelog = true;                                     // if versions were skipped, keep the notes of all of them
   autoUpdater.on('checking-for-update', () => updPush({ state: 'checking' }));
   autoUpdater.on('update-available', i => updPush({ state: 'downloading', version: i.version, percent: 0 }));
   autoUpdater.on('download-progress', p => updPush({ state: 'downloading', version: upd.version, percent: Math.round(p.percent) }));
   autoUpdater.on('update-not-available', () => updPush({ state: 'none' }));
-  autoUpdater.on('update-downloaded', i => updPush({ state: 'ready', version: i.version }));
+  autoUpdater.on('update-downloaded', i => { notesSave(i.version, notesToHtml(i.releaseNotes)); updPush({ state: 'ready', version: i.version }); });
   autoUpdater.on('error', e => { if (upd.state !== 'ready') updPush({ state: 'error', message: String((e && e.message) || e).slice(0, 200) }); });
   updCheck();
   setInterval(updCheck, 4 * 60 * 60 * 1000);                            // and every 4 hours while the app stays open
 }
 ipcMain.on('gs:ver', e => { e.returnValue = app.getVersion(); });     // app version = "version" in package.json
 ipcMain.handle('gs:upd:info', () => ({ current: app.getVersion(), packaged: app.isPackaged, ...upd }));
+ipcMain.handle('gs:upd:whatsnew', () => {                                // notes of the version that is running now (null if none)
+  try { const j = JSON.parse(fs.readFileSync(NOTES_FILE(), 'utf8')); if (j && j.version === app.getVersion() && j.notes) return j; } catch (e) {}
+  return null;
+});
+ipcMain.handle('gs:upd:seen', () => {
+  try { const j = JSON.parse(fs.readFileSync(NOTES_FILE(), 'utf8')); j.seen = true; fs.writeFileSync(NOTES_FILE(), JSON.stringify(j)); } catch (e) {}
+  return true;
+});
 ipcMain.handle('gs:upd:check', () => {
   if (!autoUpdater) return { state: 'unavailable' };
   updCheck(); return upd;
@@ -172,7 +192,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // Logos: drop deped-seal.png, deped-wordmark.png and school-logo.png (or .jpg/.svg/.webp) in <app>/assets or <userData>/assets.
 // (deped-logo.* is still read as the seal when there is no deped-seal.*)
 ipcMain.handle('gs:logo', (_e, which) => {
-  const base = ['deped-seal', 'deped-wordmark', 'deped-logo', 'school-logo'].includes(which) ? which : 'school-logo';   // whitelist: only these files are readable
+  const base = ['deped-seal', 'deped-wordmark', 'deped-logo', 'school-logo', 'gcash-qr'].includes(which) ? which : 'school-logo';   // whitelist: only these files are readable
   const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
   for (const dir of [path.join(app.getPath('userData'), 'assets'), path.join(__dirname, 'assets')])
     for (const ext of Object.keys(mime)) {
