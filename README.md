@@ -100,7 +100,9 @@ Gradesheet is free, with no ads and no locked features. If it has saved you time
 
 ## Feedback
 
-Found a bug or have an idea? Please [open an issue](../../issues).
+Have an idea or a suggestion? Please fill out the [feedback form](https://docs.google.com/forms/d/e/1FAIpQLSf260aibVswlOwcoUL8tQZ_klfFHe0X6UzL_zi3yQ-SmA_MsQ/viewform). It takes about a minute and needs no account. You can also send feedback from inside the app, in *Settings*, next to the version number.
+
+Found a bug? You can also [open an issue](../../issues).
 
 ## Disclaimer
 
