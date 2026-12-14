@@ -17,7 +17,7 @@
     "win": {
       "target": "nsis",
       "icon": "icon.ico",
-      "artifactName": "Gradesheet-Setup-${version}.${ext}"
+      "artifactName": "Gradesheet-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
