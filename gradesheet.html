@@ -2875,7 +2875,9 @@ function toolsDlg(){
  const iss=dataIssues().length,iv=ivAll().filter(x=>!x.e.done).length,
  T=[['paste','Paste grades from Excel','Copy grades from a subject teacher’s file and match them to your learners, with a preview.',''],
   ['docs','Letters, lists &amp; reports','Parent notice letter, card distribution sheet, honor roll, class profile, intervention report and the record of grade changes. Opens in Print.',''],
-  ['slip','Grade request slips','For each subject, the learners whose grades are still missing. Opens in Print.',''],
+  ['batch','Parent reports for the class','One PDF with a parent report for every learner you pick, with remarks filled in from your bank. Opens a preview.',''],
+   ['rem','Remarks bank','Edit the ready-made comments used to suggest a remark for each learner, in English and Filipino.',''],
+   ['slip','Grade request slips','For each subject, the learners whose grades are still missing. Opens in Print.',''],
   ['cert','Honors certificates','Certificates of recognition for learners with an academic distinction. Opens in Print.',''],
   ['promo','End-of-year promotion summary','Promoted, retained and proficiency counts by sex, plus a learner record. Opens in Print.',''],
   ['chk','Data check','Missing or duplicate LRNs, odd birth dates and out-of-range grades.',iss?iss+' to review':'all clear'],
@@ -2883,7 +2885,7 @@ function toolsDlg(){
   ['hist','Grade change history','See every grade change and its reason, put an old value back, or print the record.',''],
   ['year','Start a new school year','Save last year as a backup, then reset the class for the next one.','']],
  d=tlDlg('Tools',`<div class="hu-g" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${T.map(([k,t,x,b])=>`<button class="tlc" data-tl="${k}"><h4>${t}${b?` <span class="hu-pill" style="--sc:var(--acc)">${b}</span>`:''}</h4><div class="mut">${x}</div></button>`).join('')}</div>`,null,'',true);
- d.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(!b)return;d.querySelector('#mx').click();setTimeout(()=>({paste:pasteDlg,docs:()=>openDoc(PP.dc.k),slip:slipTool,cert:()=>openDoc('cert'),promo:()=>openDoc('promo'),chk:dataDlg,intv:()=>intvDlg(),hist:histDlg,year:yearDlg}[b.dataset.tl])(),0)})}
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(!b)return;d.querySelector('#mx').click();setTimeout(()=>({paste:pasteDlg,docs:()=>openDoc(PP.dc.k),batch:()=>batchReport(),rem:()=>remarksBank(),slip:slipTool,cert:()=>openDoc('cert'),promo:()=>openDoc('promo'),chk:dataDlg,intv:()=>intvDlg(),hist:histDlg,year:yearDlg}[b.dataset.tl])(),0)})}
 $('#bTl').onclick=toolsDlg;
 // ==== TOOLS-END ====
 // ==== DOCS-BEGIN ====
@@ -3417,9 +3419,10 @@ window.attStats=function(id0,t0){
 // ============================================================ PARENT REPORT
 // One learner, print-ready: grades, how each grade was computed, attendance and (optionally) the record of grade changes.
 // For parent-teacher conferences and grade disputes. Opens from the right-click menu of a learner's name.
-const PRT={rem:{},o:{chart:1,brk:1,att:1,cls:1,rank:0,hist:0}};
-try{const j=JSON.parse(kvGet('gs-parent')||'{}');if(j&&j.o)Object.assign(PRT.o,j.o)}catch(e){}
-const prtSave=()=>{try{kvSet('gs-parent',JSON.stringify({o:PRT.o}))}catch(e){}};
+const PRT={rem:{},o:{chart:1,brk:1,att:1,cls:1,rank:0,hist:0},b:{fill:1,lang:'en'}};
+try{const j=JSON.parse(kvGet('gs-parent')||'{}');if(j&&j.o)Object.assign(PRT.o,j.o);if(j&&j.b)Object.assign(PRT.b,j.b)}catch(e){}
+const prtSave=()=>{try{kvSet('gs-parent',JSON.stringify({o:PRT.o,b:PRT.b}))}catch(e){}};
+const prtOpt=(k,l,sub)=>`<label class="prtk"><input type="checkbox" data-o="${k}" ${PRT.o[k]?'checked':''}><span><b>${l}</b>${sub?`<small class="mut">${sub}</small>`:''}</span></label>`;
 const PC={ink:'#1f2933',mut:'#6b7785',line:'#dde2e8',good:'#1D9E75',warn:'#E59A1C',bad:'#D64545'};
 
 // vertical bars (inline SVG with plain hex colours so it prints the same everywhere). items: {l,v,c,t,col}
@@ -3443,15 +3446,42 @@ function prtH(items,o){o=o||{};const n=items.length,W=520,rh=21,bh=11,Tp=14,LX=1
   if(d.c!=null)g+=`<line x1="${x(d.c)}" x2="${x(d.c)}" y1="${cy-bh/2-2}" y2="${cy+bh/2+2}" stroke="${PC.ink}" stroke-width="2"/>`});
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="Segoe UI,Arial,sans-serif">${g}</svg>`}
 
-function prtHtml(id,t,o,rem){
+const prtCss=()=>{const [pw,ph]=PR_PAPER[PP.paper]||PR_PAPER.long;return `@page{size:${pw}in ${ph}in;margin:.55in .6in}
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#e9ecf0;color:${PC.ink};font:10pt/1.4 "Segoe UI",Arial,sans-serif}
+.page{max-width:${pw}in;margin:14px auto;background:#fff;padding:.55in .6in;box-shadow:0 2px 14px rgba(0,0,0,.15)}
+.hint{max-width:${pw}in;margin:10px auto 0;font-size:11px;color:#556;text-align:center}
+.hd{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:10px;text-align:center}.hd img{max-width:68px;max-height:68px;object-fit:contain}.hd .s1{font-size:8.5pt;line-height:1.25}.hd .sch{font-weight:700;font-size:11pt;margin-top:2px}
+.tt{text-align:center;font-weight:700;font-size:15pt;letter-spacing:.04em;margin-top:10px;border-top:2.5px solid ${PC.ink};padding-top:8px}.tts{text-align:center;color:${PC.mut};margin-bottom:10px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;border:1px solid ${PC.line};border-radius:8px;padding:8px 12px;background:#fafbfc}.who div{display:flex;gap:8px}.who b{min-width:92px;color:${PC.mut};font-weight:600;font-size:9pt}.who span{font-weight:600}
+h2{font-size:9.5pt;text-transform:uppercase;letter-spacing:.07em;color:${PC.mut};margin:18px 0 7px;padding-bottom:3px;border-bottom:1px solid ${PC.line};break-after:avoid}
+.sec{break-inside:avoid}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-top:12px}
+.card{border:1px solid ${PC.line};border-radius:8px;padding:7px 10px}.cl{font-size:8pt;text-transform:uppercase;letter-spacing:.05em;color:${PC.mut}}.cv{font-size:22pt;font-weight:700;line-height:1.15}.cv .of{font-size:11pt;color:${PC.mut};font-weight:500}.cs{font-size:8.5pt;color:${PC.mut}}
+.pts{background:#f6f8fa;border:1px solid ${PC.line};border-radius:8px;padding:8px 14px 8px 28px;margin:12px 0 0;break-inside:avoid}.pts li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}th{background:#f1f4f7;font-size:8pt;text-transform:uppercase;letter-spacing:.04em;color:${PC.mut};padding:4px 7px;border-bottom:1px solid ${PC.line}}td{padding:4px 7px;border-bottom:1px solid #edf0f3;vertical-align:top}tr{break-inside:avoid}
+.l{text-align:left}.r{text-align:right}th.l,th.r{font-weight:600}.sl{background:#fff6e0!important}tfoot td,.tot td{font-weight:700;background:#f8fafb}.f{color:${PC.bad}}.m{color:${PC.mut}}
+.gt th:not(.r){text-align:left}.gt th.r{text-align:right}
+.chip{display:inline-block;font-size:8pt;padding:0 8px;border-radius:9px;white-space:nowrap}.chip.ok{background:#e3f5ee;color:${PC.good}}.chip.bad{background:#fdeaea;color:${PC.bad}}
+.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.ct{font-weight:600;font-size:9.5pt;margin:2px 0 4px}
+.legend{font-size:8.5pt;color:${PC.mut};margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.how{margin:2px 0 10px;padding-left:18px}.how li{margin:2px 0}code{background:#f1f4f7;padding:0 4px;border-radius:3px;font-family:Consolas,monospace;font-size:9pt}
+.bts{columns:2;column-gap:14px}.bt{margin:0 0 10px;break-inside:avoid;border:1px solid ${PC.line}}.bt th.r{white-space:nowrap}.bt th small{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-size:8pt}
+.mh{font-weight:700;font-size:8.5pt;color:${PC.mut};margin:6px 0 2px;text-transform:uppercase;letter-spacing:.03em}.dc{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid ${PC.line};font-size:8.5pt;margin:2px 4px 2px 0;white-space:nowrap}.dc.a{border-color:#d6454566;background:#d6454514;color:${PC.bad}}.dc.l{border-color:#e59a1c88;background:#e59a1c18}.dc.c{border-color:#8a5fd088;background:#8a5fd018}
+.note{font-size:8.5pt;color:${PC.mut};margin-top:6px}.empty{color:${PC.mut};font-style:italic;padding:5px 0}
+.remarks{min-height:84px;border:1px solid ${PC.line};border-radius:8px;padding:8px 12px;white-space:pre-wrap;outline:none}.remarks:empty:before{content:attr(data-ph);color:#a3adb8}.remarks:focus{border-color:#3470b8;box-shadow:0 0 0 2px #3470b833}
+.sig{display:flex;gap:40px;margin-top:32px}.sig div{flex:1;border-top:1px solid ${PC.ink};padding-top:3px;font-size:9pt;color:${PC.mut};text-align:center}.sig b{display:block;color:${PC.ink};font-size:9.5pt}
+.foot{margin-top:14px;font-size:8pt;color:#8a95a1;text-align:center}
+@media(max-width:620px){.two,.who{grid-template-columns:1fr}.bts{columns:1}}
+@media print{body{background:#fff}.page{margin:0;padding:0;max-width:none;box-shadow:none;break-after:page}.page:last-of-type{break-after:auto}.hint{display:none}.remarks{border-color:#c9d0d8}.remarks:empty:before{content:''}.remarks:focus{box-shadow:none;border-color:#c9d0d8}}`};
+function prtHtml(id,t,o,rem,only){
  const s=S.students.find(x=>x.id===id);if(!s)return '';
  const P=+S.cfg.pass,F=S.cfg,subs=S.subjects,enr=S.students.filter(x=>x.status!=='out'),out=s.status==='out',C=S.cls||{},[pw,ph]=PR_PAPER[PP.paper]||PR_PAPER.long,
   per=t===3?'Entire year':TERMS[t],TT=t===3?[0,1,2,3]:Array.from({length:t+1},(_,i)=>i),first=esc(s.first||''),
   colr=v=>v==null?PC.mut:v<P?PC.bad:v<P+3?PC.warn:PC.good,
   gcell=v=>v==null?'<span class="m">–</span>':v<P?`<b class="f">${fmt(v)}</b>`:fmt(v),
   res=v=>v==null?'<span class="m">–</span>':v<P?'<span class="chip bad">Below passing</span>':'<span class="chip ok">Passed</span>',
-  cg=k=>enr.map(x=>genAvg(x.id,k)).filter(v=>v!=null),
-  rows=subs.map(sub=>{const tt=[0,1,2,3].map(k=>subGrade(id,sub,k)),all=enr.map(x=>subGrade(x.id,sub,t)).filter(v=>v!=null);return{sub,tt,v:tt[t],ca:avg(all)}}),
+  cg=k=>mm('cg'+k,()=>enr.map(x=>genAvg(x.id,k)).filter(v=>v!=null)),
+  rows=subs.map(sub=>{const tt=[0,1,2,3].map(k=>subGrade(id,sub,k));return{sub,tt,v:tt[t],ca:mm('ca'+sub.id+'|'+t,()=>avg(enr.map(x=>subGrade(x.id,sub,t)).filter(v=>v!=null)))}}),
   tg=[0,1,2,3].map(k=>genAvg(id,k)),gen=tg[t],cl=cg(t),cav=avg(cl),rank=gen!=null&&!out?lsRank(cl,gen):null,
   have=rows.filter(r=>r.v!=null),fails=have.filter(r=>r.v<P),miss=rows.filter(r=>r.v==null),
   hi=have.length>1?have.reduce((a,b)=>b.v>a.v?b:a):null,lo=have.length>1?have.reduce((a,b)=>b.v<a.v?b:a):null,
@@ -3488,13 +3518,14 @@ function prtHtml(id,t,o,rem){
  let brk='';
  if(o.brk&&subs.length){
   const rdT=(sk,dk)=>F[sk]!==false?((+F[dk]||0)?`${+F[dk]} decimal place${+F[dk]===1?'':'s'}`:'whole numbers'):'not rounded',cd=f=>`<code>${esc(f)}</code>`,
-   how=`<ul class="how"><li><b>Passing grade:</b> ${P}.</li><li><b>Term grade</b> (subjects graded by components): ${F.fTerm==='sum(s*w)/sum(w)'?'the weighted average of the component scores entered, each counted by its weight':'formula '+cd(F.fTerm)}; ${rdT('stepTerm','decTerm')}.</li><li><b>Final grade of a subject:</b> ${F.fFinal==='avg(t)'?'the average of the Term 1, Term 2 and Term 3 grades':'formula '+cd(F.fFinal)}; ${rdT('stepFinal','decFinal')}.</li><li><b>General average:</b> ${F.fGen==='avg(g)'?'the average of all subject grades':'formula '+cd(F.fGen)}; ${rdT('stepGen','decGen')}.</li><li>A component with no score yet is left out of the computation; it is not counted as zero.</li></ul>`,
+   cs0=subs.filter(x=>(x.comps||[]).length),dr=subs.filter(x=>!(x.comps||[]).length),
+   how=`<ul class="how"><li><b>Passing grade:</b> ${P}.</li>${cs0.length?`<li><b>Term grade</b> (subjects graded by components): ${F.fTerm==='sum(s*w)/sum(w)'?'the weighted average of the component scores entered, each counted by its weight':'formula '+cd(F.fTerm)}; ${rdT('stepTerm','decTerm')}.</li>`:''}${dr.length?`<li><b>Entered directly:</b> ${dr.map(x=>esc(x.name)).join(', ')}. The grade shown for each term is the one the teacher entered.</li>`:''}<li><b>Final grade of a subject:</b> ${F.fFinal==='avg(t)'?'the average of the Term 1, Term 2 and Term 3 grades':'formula '+cd(F.fFinal)}; ${rdT('stepFinal','decFinal')}.</li><li><b>General average:</b> ${F.fGen==='avg(g)'?'the average of all subject grades':'formula '+cd(F.fGen)}; ${rdT('stepGen','decGen')}.</li><li>A component with no score yet is left out of the computation; it is not counted as zero.</li></ul>`,
    mth=sub=>{const m=sub.comb||'w';return !(sub.comps||[]).length?'Grade entered directly by the teacher':m==='w'?'Weighted: each component counts by its percentage':m==='avg'?'Average of the component scores that were entered':'Total of the component scores (each has a maximum in points)'},
    cell=v=>v===''||v==null?'<span class="m">–</span>':esc(String(v)),
-   tabs=subs.map(sub=>{const cs=sub.comps||[],m=sub.comb||'w',sc=(k,c)=>S.grades[id]?.[sub.id]?.[k]?.[c];
+   tabs=cs0.map(sub=>{const cs=sub.comps||[],m=sub.comb||'w',sc=(k,c)=>S.grades[id]?.[sub.id]?.[k]?.[c];
     const body=cs.length?cs.map(c=>`<tr><td>${esc(c.name||cn(c))}</td><td class="r m">${m==='avg'?'':m==='sum'?'max '+(+c.w)+' pts':(+c.w)+'%'}</td>${TT.map(k=>k===3?'<td></td>':`<td class="r">${cell(sc(k,c.id))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="2">Grade entered</td>${TT.map(k=>k===3?'<td></td>':`<td class="r">${cell(sc(k,'v'))}</td>`).join('')}</tr>`;
     return `<table class="bt"><thead><tr><th class="l" colspan="2">${esc(sub.name)}<small>${mth(sub)}</small></th>${TT.map(k=>`<th class="r">${k<3?'Term '+(k+1):'Final'}</th>`).join('')}</tr></thead><tbody>${body}<tr class="tot"><td colspan="2">Subject grade</td>${TT.map(k=>`<td class="r">${gcell(subGrade(id,sub,k))}</td>`).join('')}</tr></tbody></table>`}).join('');
-  brk=`<div><h2>How each grade was computed</h2><div class="sec">${how}</div><div class="bts">${tabs}</div></div>`}
+  brk=`<div><h2>How each grade was computed</h2><div class="sec">${how}</div>${tabs?`<div class="bts">${tabs}</div>`:''}</div>`}
  // ---- attendance
  let att='';
  if(o.att){
@@ -3516,37 +3547,8 @@ function prtHtml(id,t,o,rem){
   const H=(S.hist||[]).filter(x=>x.s===id&&x.o!==''&&x.o!=null&&(t===3||x.t===t)).sort((a,b)=>a.d-b.d),fd=ms=>new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
   hist=`<div><h2>Record of grade changes</h2>${H.length?`<table class="gt"><thead><tr><th class="l">Date</th><th class="l">Subject</th><th class="l">Term</th><th class="l">Score</th><th class="r">Changed</th><th class="l">Reason</th></tr></thead><tbody>${H.map(x=>{const sb=subs.find(a=>a.id===x.u),c=sb&&(sb.comps||[]).find(a=>a.id===x.k);return `<tr><td>${fd(x.d)}</td><td>${esc(sb?sn(sb):(x.sj||'(removed subject)'))}</td><td>${x.t>=0&&x.t<3?'Term '+(x.t+1):''}</td><td>${esc(x.cp||(c?cn(c):''))}</td><td class="r">${esc(String(x.o))} → <b>${esc(String(x.n))}</b></td><td>${x.p?'<i class="m">reason not given</i>':esc(x.r||'')||'<span class="m">–</span>'}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">No score was changed after it was first entered, in ${t===3?'this school year':per}.</div>`}
    <div class="note">Lists scores that were changed after being entered. Changes made within a few minutes of first typing a score are treated as part of entering it and are not listed.</div></div>`}
- const css=`@page{size:${pw}in ${ph}in;margin:.55in .6in}
-*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:#e9ecf0;color:${PC.ink};font:10pt/1.4 "Segoe UI",Arial,sans-serif}
-.page{max-width:${pw}in;margin:14px auto;background:#fff;padding:.55in .6in;box-shadow:0 2px 14px rgba(0,0,0,.15)}
-.hint{max-width:${pw}in;margin:10px auto 0;font-size:11px;color:#556;text-align:center}
-.hd{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:10px;text-align:center}.hd img{max-width:68px;max-height:68px;object-fit:contain}.hd .s1{font-size:8.5pt;line-height:1.25}.hd .sch{font-weight:700;font-size:11pt;margin-top:2px}
-.tt{text-align:center;font-weight:700;font-size:15pt;letter-spacing:.04em;margin-top:10px;border-top:2.5px solid ${PC.ink};padding-top:8px}.tts{text-align:center;color:${PC.mut};margin-bottom:10px}
-.who{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;border:1px solid ${PC.line};border-radius:8px;padding:8px 12px;background:#fafbfc}.who div{display:flex;gap:8px}.who b{min-width:92px;color:${PC.mut};font-weight:600;font-size:9pt}.who span{font-weight:600}
-h2{font-size:9.5pt;text-transform:uppercase;letter-spacing:.07em;color:${PC.mut};margin:18px 0 7px;padding-bottom:3px;border-bottom:1px solid ${PC.line};break-after:avoid}
-.sec{break-inside:avoid}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-top:12px}
-.card{border:1px solid ${PC.line};border-radius:8px;padding:7px 10px}.cl{font-size:8pt;text-transform:uppercase;letter-spacing:.05em;color:${PC.mut}}.cv{font-size:22pt;font-weight:700;line-height:1.15}.cv .of{font-size:11pt;color:${PC.mut};font-weight:500}.cs{font-size:8.5pt;color:${PC.mut}}
-.pts{background:#f6f8fa;border:1px solid ${PC.line};border-radius:8px;padding:8px 14px 8px 28px;margin:12px 0 0;break-inside:avoid}.pts li{margin:3px 0}
-table{width:100%;border-collapse:collapse;font-size:9.5pt}th{background:#f1f4f7;font-size:8pt;text-transform:uppercase;letter-spacing:.04em;color:${PC.mut};padding:4px 7px;border-bottom:1px solid ${PC.line}}td{padding:4px 7px;border-bottom:1px solid #edf0f3;vertical-align:top}tr{break-inside:avoid}
-.l{text-align:left}.r{text-align:right}th.l,th.r{font-weight:600}.sl{background:#fff6e0!important}tfoot td,.tot td{font-weight:700;background:#f8fafb}.f{color:${PC.bad}}.m{color:${PC.mut}}
-.gt th:not(.r){text-align:left}.gt th.r{text-align:right}
-.chip{display:inline-block;font-size:8pt;padding:0 8px;border-radius:9px;white-space:nowrap}.chip.ok{background:#e3f5ee;color:${PC.good}}.chip.bad{background:#fdeaea;color:${PC.bad}}
-.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.ct{font-weight:600;font-size:9.5pt;margin:2px 0 4px}
-.legend{font-size:8.5pt;color:${PC.mut};margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.how{margin:2px 0 10px;padding-left:18px}.how li{margin:2px 0}code{background:#f1f4f7;padding:0 4px;border-radius:3px;font-family:Consolas,monospace;font-size:9pt}
-.bts{columns:2;column-gap:14px}.bt{margin:0 0 10px;break-inside:avoid;border:1px solid ${PC.line}}.bt th small{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-size:8pt}
-.mh{font-weight:700;font-size:8.5pt;color:${PC.mut};margin:6px 0 2px;text-transform:uppercase;letter-spacing:.03em}.dc{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid ${PC.line};font-size:8.5pt;margin:2px 4px 2px 0;white-space:nowrap}.dc.a{border-color:#d6454566;background:#d6454514;color:${PC.bad}}.dc.l{border-color:#e59a1c88;background:#e59a1c18}.dc.c{border-color:#8a5fd088;background:#8a5fd018}
-.note{font-size:8.5pt;color:${PC.mut};margin-top:6px}.empty{color:${PC.mut};font-style:italic;padding:5px 0}
-.remarks{min-height:84px;border:1px solid ${PC.line};border-radius:8px;padding:8px 12px;white-space:pre-wrap;outline:none}.remarks:empty:before{content:attr(data-ph);color:#a3adb8}.remarks:focus{border-color:#3470b8;box-shadow:0 0 0 2px #3470b833}
-.sig{display:flex;gap:40px;margin-top:32px}.sig div{flex:1;border-top:1px solid ${PC.ink};padding-top:3px;font-size:9pt;color:${PC.mut};text-align:center}.sig b{display:block;color:${PC.ink};font-size:9.5pt}
-.foot{margin-top:14px;font-size:8pt;color:#8a95a1;text-align:center}
-@media(max-width:620px){.two,.who{grid-template-columns:1fr}.bts{columns:1}}
-@media print{body{background:#fff}.page{margin:0;padding:0;max-width:none;box-shadow:none}.hint{display:none}.remarks{border-color:#c9d0d8}.remarks:empty:before{content:''}.remarks:focus{box-shadow:none;border-color:#c9d0d8}}`;
  const im=k=>PR_LG[k]?`<img src="${PR_LG[k]}" alt="">`:'';
- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Parent report – ${esc(name(s))}</title><style>${css}</style></head><body>
-<div class="hint">Preview — close to what will print. Click the “Teacher’s remarks” box to type before you print or save.</div>
-<div class="page">
+ const page=`<div class="page">
 <div class="hd"><div>${im('d')}</div><div><div class="s1">Republic of the Philippines</div><div class="s1">Department of Education</div><div class="s1">${esc(C.region||PP.region||'Region V')}</div><div class="sch">${esc((C.school||'').toUpperCase())}</div>${C.address?`<div class="s1">${esc(C.address)}</div>`:''}</div><div>${im('s')}</div></div>
 <div class="tt">LEARNER PROGRESS REPORT</div><div class="tts">${esc(per)} · SY ${esc(S.sy||'')}</div>
 <div class="who"><div><b>Learner</b><span>${esc(name(s))}</span></div><div><b>LRN</b><span>${esc(s.lrn||'')}</span></div><div><b>Grade &amp; section</b><span>${esc([S.gl&&(/^\d+$/.test(S.gl)?'Grade '+S.gl:S.gl),S.sec].filter(Boolean).join(' – '))}</span></div><div><b>Sex</b><span>${s.gender==='M'?'Male':'Female'}${out?' · unenrolled':''}</span></div><div><b>Class adviser</b><span>${esc(C.adviser||'')}</span></div><div><b>Prepared on</b><span>${esc(today)}</span></div></div>
@@ -3554,12 +3556,14 @@ table{width:100%;border-collapse:collapse;font-size:9.5pt}th{background:#f1f4f7;
 <ul class="pts">${pts.map(p=>`<li>${p}</li>`).join('')}</ul>
 <div><h2>Grades · ${esc(per)}</h2>${gt}<div class="note">${PR_LEG()}</div></div>
 ${charts}${brk}${att}${hist}
-<div class="sec"><h2>Teacher’s remarks</h2><div id="pr-remarks" class="remarks" contenteditable="true" data-ph="Click here to type your remarks or the agreed next steps…">${esc(rem||'')}</div>
+<div class="sec"><h2>Teacher’s remarks</h2><div class="remarks" data-id="${esc(id)}" contenteditable="true" data-ph="Click here to type your remarks or the agreed next steps…">${esc(rem||'')}</div>
 <div class="sig"><div><b>${esc(C.adviser||'')}</b>${esc(C.adviserDesig||'Class adviser')}</div><div><b>&nbsp;</b>Parent / Guardian — signature over printed name and date</div></div></div>
 <div class="foot">Generated by Gradesheet · ${esc(today)}</div>
-</div></body></html>`}
+</div>`;
+ return only==='body'?page:prtDoc(page,'Parent report – '+name(s),'Preview — close to what will print. Click the “Teacher’s remarks” box to type before you print or save.')}
 
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.bld{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);text-align:center;padding:20px}.bld[hidden]{display:none}.bsp{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:bspin .8s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}.bbar{width:260px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}.bbar.ind i{width:40%;animation:bind 1.1s ease-in-out infinite}@keyframes bind{0%{margin-left:-40%}100%{margin-left:100%}}
 dialog.prt .prl{flex:0 0 330px;min-width:0}dialog.prt .prv{flex:1 1 auto}.prt .lsn select{min-width:0;flex:1}
 .prtk{display:flex;flex-direction:row;gap:9px;align-items:flex-start;padding:6px 2px;cursor:pointer}.prtk input{margin-top:3px;flex:none}.prtk small{display:block;font-size:12px}
 .prt .prh{margin:12px 0 4px;font-weight:600;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
@@ -3575,22 +3579,28 @@ window.parentReport=async function(id0){
  pv.innerHTML='<div class="pl"><b>Preview</b> <span class="mut">· click the “Teacher’s remarks” box in the preview to type before you print or save</span></div><iframe title="Parent report preview"></iframe>';
  d.insertBefore(wr,ft);lp.append(mb);wr.append(lp,pv);
  const fr=pv.querySelector('iframe');
- const cap=()=>{try{const e=fr.contentDocument.getElementById('pr-remarks');if(e&&sid)PRT.rem[sid]=e.innerText.replace(/\s+$/,'')}catch(e){}};
+ const cap=()=>{try{const e=fr.contentDocument.querySelector('.remarks');if(e&&sid){const x=e.innerText.replace(/\s+$/,'');if(x||PRT.rem[sid]!==undefined)PRT.rem[sid]=x}}catch(e){}};
  const show=()=>{cap();const s=S.students.find(x=>x.id===id);d.querySelector('h2').textContent='Parent report — '+name(s);fr.srcdoc=prtHtml(id,t,PRT.o,PRT.rem[id]||'');sid=id};
- const opt=(k,l,sub)=>`<label class="prtk"><input type="checkbox" data-o="${k}" ${PRT.o[k]?'checked':''}><span><b>${l}</b>${sub?`<small class="mut">${sub}</small>`:''}</span></label>`;
+ const opt=prtOpt;
  const go=i=>{if(i>=0&&i<list.length){id=list[i].id;draw()}};
  const draw=()=>{const i=list.findIndex(s=>s.id===id);
   mb.innerHTML=`<div class="lsn"><button class="lsPrev" title="Previous learner (←)" aria-label="Previous learner"${i<=0?' disabled':''}>◀</button><select class="lsS" aria-label="Learner">${lsOpts(list,id)}</select><button class="lsNext" title="Next learner (→)" aria-label="Next learner"${i>=list.length-1?' disabled':''}>▶</button></div>
    <div class="prh">Period</div><div class="tabs seg" style="width:max-content;max-width:100%;flex-wrap:wrap">${GP.map((l,k)=>`<button data-p="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div>
    <div class="prh">Include</div>
    ${opt('chart','Charts','General average by term and subject grades')}${opt('brk','How each grade was computed','Scores per component, weights and the formulas used')}${opt('att','Attendance','Monthly rate and the dates absent')}${opt('cls','Class average comparison','Shows how the class did, without names')}${opt('rank','Class standing (rank)','Hidden by default; turn on only if the parent asks')}${opt('hist','Record of grade changes','Scores that were edited after they were first entered')}
+   <div class="prh">Remarks</div><div style="display:flex;gap:6px;align-items:center"><select data-lang style="flex:1"><option value="en"${PRT.b.lang==='en'?' selected':''}>English</option><option value="fil"${PRT.b.lang==='fil'?' selected':''}>Filipino</option></select><button id="rSug" title="Fill the remarks box from this learner’s grades and attendance">Suggest remark</button></div><button id="rBank" style="margin-top:6px">Remarks bank…</button>
    <div class="prh">Paper</div><select data-paper style="width:100%">${[['long','Long bond 8.5 × 13 in'],['legal','Legal 8.5 × 14 in'],['letter','Letter 8.5 × 11 in'],['a4','A4']].map(([v,l])=>`<option value="${v}"${PP.paper===v?' selected':''}>${l}</option>`).join('')}</select>
+   <button id="rAll" style="margin-top:14px;width:100%">Print for the whole class…</button>
    <p class="mut" style="margin:12px 0 0">Everything shown comes from the class file. Remarks you type in the preview are kept while this window is open.</p>`;
   mb.querySelector('.lsPrev').onclick=()=>{cap();go(i-1)};mb.querySelector('.lsNext').onclick=()=>{cap();go(i+1)};
   mb.querySelector('.lsS').onchange=e=>{cap();id=e.target.value;draw()};
   mb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{t=+b.dataset.p;draw()});
   mb.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{PRT.o[c.dataset.o]=c.checked?1:0;prtSave();show()});
   mb.querySelector('[data-paper]').onchange=e=>{PP.paper=e.target.value;prSaveP();show()};
+  mb.querySelector('[data-lang]').onchange=e=>{PRT.b.lang=e.target.value;prtSave()};
+  mb.querySelector('#rSug').onclick=()=>{const x=remSuggest(id,t,PRT.b.lang),e=fr.contentDocument.querySelector('.remarks');if(e){e.textContent=x;PRT.rem[id]=x}};
+  mb.querySelector('#rBank').onclick=()=>remarksBank();
+  mb.querySelector('#rAll').onclick=()=>{cap();d.close();d.remove();batchReport()};
   show()};
  const run=async mode=>{cap();const s=S.students.find(x=>x.id===id),doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
    fn=('ParentReport-'+s.last+'-'+s.first+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
@@ -3599,6 +3609,131 @@ window.parentReport=async function(id0){
  for(const[bid,txt,m]of[['prSv','Save as PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.onclick=()=>run(m);ft.append(b)}
  lsKeys(d,list,()=>id,x=>{cap();id=x;draw()});
  draw()};
+
+// ============================================================ REMARKS BANK + BATCH PARENT REPORTS
+let PRM=null;const mm=(k,f)=>PRM?(k in PRM?PRM[k]:(PRM[k]=f())):f();   // memo used while many reports are built at once (class averages are the same for every learner)
+const prtDoc=(pages,title,hint)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${prtCss()}</style></head><body>${hint?`\n<div class="hint">${hint}</div>`:''}\n${pages}</body></html>`;
+
+// ---- Remarks bank: ready-made comments, picked by grade band, trend and attendance. Stored in the class file once edited (S.remBank).
+const REM_CATS=[['p90','Outstanding (general average 90 and above)'],['p85','Very good (85 to 89)'],['p80','Satisfactory (80 to 84)'],['pPass','Passing, but below 80'],['low','Below the passing grade'],['up','Grades improved (2 or more points)'],['down','Grades dropped (2 or more points)'],['attGood','Very good attendance (95% and above)'],['attLow','Many absences (below 90%)'],['none','No grades yet']];
+const REM_DEF=[
+ ['p90','en','{first} consistently performs at an outstanding level. Keep up the excellent work!'],
+ ['p90','en','{first} shows excellent mastery of the lessons and is a good example to classmates.'],
+ ['p90','fil','Napakahusay ng pagganap ni {first}. Ipagpatuloy ang magandang gawain!'],
+ ['p90','fil','Patuloy na nagpapakita si {first} ng mahusay na pag-unawa sa mga aralin.'],
+ ['p85','en','{first} is performing very well. Continued effort can lift the grades even higher.'],
+ ['p85','en','{first} is doing very well in class and shows steady progress.'],
+ ['p85','fil','Mahusay ang pagganap ni {first}. Sa patuloy na pagsisikap, mas tataas pa ang kanyang marka.'],
+ ['p85','fil','Maganda ang takbo ng pag-aaral ni {first} at patuloy siyang umuunlad.'],
+ ['p80','en','{first} is doing satisfactorily. More practice and review will help raise the grades.'],
+ ['p80','en','{first} meets the expectations of the class. Regular review at home would help even more.'],
+ ['p80','fil','Katanggap-tanggap ang pagganap ni {first}. Makakatulong ang karagdagang pagsasanay at pag-aaral upang tumaas ang marka.'],
+ ['p80','fil','Naaabot ni {first} ang inaasahan sa klase. Malaking tulong ang regular na pag-aaral sa bahay.'],
+ ['pPass','en','{first} met the passing grade, but with little room to spare. Extra support and regular review at home are encouraged.'],
+ ['pPass','fil','Nakapasa si {first}, ngunit malapit sa pasadong marka. Hinihikayat ang dagdag na gabay at regular na pag-aaral sa bahay.'],
+ ['low','en','{first} has not yet reached the passing grade. We would like to work with you on a plan for support and remedial activities.'],
+ ['low','en','{first} needs more help to reach the passing grade. Please meet with me so we can plan the next steps together.'],
+ ['low','fil','Hindi pa naaabot ni {first} ang pasadong marka. Nais naming makipagtulungan sa inyo para sa plano ng suporta at remedial na gawain.'],
+ ['low','fil','Kailangan ni {first} ng dagdag na tulong upang maabot ang pasadong marka. Mangyaring makipagkita sa akin upang mapag-usapan ang susunod na hakbang.'],
+ ['up','en','Good news: {first}’s grades have improved since the last term. Please keep encouraging this progress.'],
+ ['up','fil','Magandang balita: bumuti ang mga marka ni {first} mula noong nakaraang termino. Patuloy po nating suportahan ang pag-unlad na ito.'],
+ ['down','en','{first}’s grades dropped compared with the last term. Let us talk about what might be getting in the way.'],
+ ['down','fil','Bumaba ang mga marka ni {first} kumpara sa nakaraang termino. Pag-usapan natin kung ano ang maaaring humahadlang.'],
+ ['attGood','en','Excellent attendance. Being in class every day is a big part of {first}’s success.'],
+ ['attGood','fil','Napakagandang pagpasok sa klase. Malaking bahagi ito ng tagumpay ni {first}.'],
+ ['attLow','en','{first} has missed many school days ({absent} absent). Regular attendance will help a lot.'],
+ ['attLow','fil','Maraming araw na lumiban si {first} ({absent} na pagliban). Malaking tulong ang regular na pagpasok.'],
+ ['none','en','No grades have been recorded yet for this period.'],
+ ['none','fil','Wala pang naitalang marka para sa panahong ito.']];
+const remDefaults=()=>REM_DEF.map(([cat,lang,text],i)=>({id:'d'+i,cat,lang,text}));
+const remBank=()=>Array.isArray(S.remBank)&&S.remBank.length?S.remBank:remDefaults();
+// one sentence from each group that applies: performance, then trend, then attendance. Same learner always gets the same sentence.
+function remSuggest(id,t,lang){
+ const s=S.students.find(x=>x.id===id);if(!s)return '';
+ const P=+S.cfg.pass,bank=remBank().filter(r=>r.lang===lang&&String(r.text||'').trim()),tg=[0,1,2,3].map(k=>genAvg(id,k)),gen=tg[t],gd=lsDelta(tg,t),R=asCalc(s,t),
+  pick=cat=>{const L=bank.filter(r=>r.cat===cat);if(!L.length)return '';let h=0;for(const c of id+cat+t)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length].text},parts=[];
+ if(gen==null)parts.push(pick('none'));
+ else{parts.push(pick(gen<P?'low':gen>=90?'p90':gen>=85?'p85':gen>=80?'p80':'pPass'));
+  if(gd!=null&&t>0){if(gd>=2)parts.push(pick('up'));else if(gd<=-2)parts.push(pick('down'))}}
+ if(R&&R.act&&R.cRate!=null&&R.cRate<100){if(R.rate>=95)parts.push(pick('attGood'));else if(R.rate<90)parts.push(pick('attLow'))}   // only when the class has recorded absences; otherwise attendance is probably not being tracked and "no marks" would read as perfect
+ const v={first:s.first||'',name:name(s),avg:gen==null?'':fmt(gen),absent:R?R.abs.length:'',rate:R&&R.act?R.rate.toFixed(1):''};
+ return parts.filter(Boolean).join(' ').replace(/\{(\w+)\}/g,(m,k)=>v[k]!==undefined?v[k]:m)}
+window.remarksBank=function(){
+ let draft=structuredClone(remBank()),lang=PRT.b.lang||'en';
+ const d=modal('Remarks bank','',()=>{S.remBank=draft.filter(r=>String(r.text||'').trim());save()},'Save');d.classList.add('setd','rbk');
+ const mb=d.querySelector('#mb'),uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const draw=()=>{const top=mb.scrollTop;
+  mb.innerHTML=`<p class="mut" style="margin:0 0 8px">Ready-made comments used to suggest a remark for each learner. One sentence is picked from every group that applies. You can use <b>{first}</b> (first name), <b>{name}</b>, <b>{avg}</b> (general average), <b>{absent}</b> (days absent) and <b>{rate}</b> (attendance %).</p>
+   <div class="tabs seg" style="width:max-content;margin-bottom:8px">${[['en','English'],['fil','Filipino']].map(([k,l])=>`<button data-l="${k}" class="${k===lang?'on':''}">${l}</button>`).join('')}</div>
+   ${REM_CATS.map(([cat,label])=>{const L=draft.filter(r=>r.cat===cat&&r.lang===lang);return `<section class="ap"><h4 class="hrs">${esc(label)}<button class="rsb" data-rc="${cat}">Restore default</button></h4>
+    ${L.map(r=>`<div class="row" style="align-items:flex-start;margin-bottom:6px"><textarea rows="2" data-i="${r.id}" style="flex:1">${esc(r.text)}</textarea><button class="d" data-del="${r.id}" title="Delete this remark" aria-label="Delete this remark">✕</button></div>`).join('')||'<div class="mut" style="margin-bottom:6px">No remark here. This group is skipped.</div>'}
+    <button data-add="${cat}">+ Add a remark</button></section>`}).join('')}
+   <button id="rbAll" style="margin-top:4px">Restore all defaults (${lang==='en'?'English':'Filipino'})</button>`;
+  mb.scrollTop=top;
+  mb.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;PRT.b.lang=lang;prtSave();draw()});
+  mb.querySelectorAll('textarea[data-i]').forEach(x=>x.oninput=()=>{const r=draft.find(a=>a.id===x.dataset.i);if(r)r.text=x.value});
+  mb.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{draft=draft.filter(a=>a.id!==b.dataset.del);draw()});
+  mb.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{draft.push({id:uid(),cat:b.dataset.add,lang,text:''});draw();const t=[...mb.querySelectorAll('textarea')].find(x=>!x.value);if(t)t.focus()});
+  mb.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const c=b.dataset.rc;draft=draft.filter(a=>!(a.cat===c&&a.lang===lang)).concat(remDefaults().filter(a=>a.cat===c&&a.lang===lang));draw()});
+  mb.querySelector('#rbAll').onclick=()=>{draft=draft.filter(a=>a.lang!==lang).concat(remDefaults().filter(a=>a.lang===lang));draw()}};
+ draw()};
+
+// ---- Parent reports for the whole class: one PDF, one report per page set.
+window.batchReport=async function(){
+ const list=lsList().filter(s=>s.status!=='out');
+ if(!list.length){alert('There are no enrolled learners yet.');return}
+ await prLogo();
+ const P=+S.cfg.pass;let t=Math.max(0,Math.min(3,+term||0)),sel=new Set(list.map(s=>s.id)),token=0,used={},tm=0;
+ const d=modal('Parent reports for the class','',null);d.classList.add('setd','prd','prt');d.querySelector('#mx').textContent='Close';
+ const mb=d.querySelector('#mb'),ft=d.querySelector('.ft'),wr=document.createElement('div'),lp=document.createElement('div'),pv=document.createElement('div'),st=document.createElement('span');
+ wr.className='prw';lp.className='prl';pv.className='prv';pv.style.position='relative';st.className='mut';st.style.cssText='margin-right:auto;align-self:center';ft.prepend(st);
+ pv.innerHTML='<div class="pl"><b>Preview</b> <span class="mut">· click a “Teacher’s remarks” box to edit it before you print or save</span></div><iframe title="Parent reports preview"></iframe>';
+ d.insertBefore(wr,ft);lp.append(mb);wr.append(lp,pv);
+ const fr=pv.querySelector('iframe'),btns=[];
+ const ov=document.createElement('div');ov.className='bld';ov.hidden=true;ov.setAttribute('role','status');ov.innerHTML='<div class="bsp"></div><b class="bmsg">Preparing…</b><div class="bbar"><i></i></div><span class="mut">Please wait. Larger classes take a little longer.</span>';pv.append(ov);
+ const load=(msg,pct)=>{ov.hidden=false;ov.querySelector('.bmsg').textContent=msg;const b=ov.querySelector('.bbar');b.classList.toggle('ind',pct==null);ov.querySelector('.bbar i').style.width=pct==null?'':Math.max(4,Math.min(100,pct))+'%'},unload=()=>{ov.hidden=true};
+ const setBtns=on=>btns.forEach(b=>b.disabled=!on);
+ const cap=()=>{try{fr.contentDocument.querySelectorAll('.remarks[data-id]').forEach(e=>{const id=e.dataset.id,x=e.innerText.replace(/\s+$/,'');if(x!==String(used[id]||'').replace(/\s+$/,''))PRT.rem[id]=x})}catch(e){}};
+ const build=async()=>{const my=++token;setBtns(false);cap();const ids=list.filter(s=>sel.has(s.id));
+  if(!ids.length){unload();st.textContent='No learners selected';fr.srcdoc=prtDoc('<div class="page"><p class="empty">Select at least one learner on the left.</p></div>','Parent reports','');return}
+  PRM={};let pages='';used={};load(`Preparing 0 of ${ids.length} reports…`,0);
+  try{for(let i=0;i<ids.length;i++){if(my!==token)return;const s=ids[i];let rem=PRT.rem[s.id];if(rem===undefined)rem=PRT.b.fill?remSuggest(s.id,t,PRT.b.lang):'';used[s.id]=rem;pages+=prtHtml(s.id,t,PRT.o,rem,'body');
+    if(i%2===1){st.textContent=`Preparing ${i+1} of ${ids.length}…`;load(`Preparing ${i+1} of ${ids.length} reports…`,(i+1)/ids.length*100);await new Promise(r=>setTimeout(r))}}}
+  catch(e){unload();st.textContent='Could not prepare the reports: '+e.message;return}
+  finally{if(my===token)PRM=null}
+  if(my!==token)return;
+  load('Laying out the pages…',100);fr.onload=()=>{if(my===token)unload()};setTimeout(()=>{if(my===token)unload()},8000);
+  fr.srcdoc=prtDoc(pages,'Parent reports',`Preview of ${ids.length} report${ids.length===1?'':'s'}. Click a “Teacher’s remarks” box to edit it before you print or save.`);
+  st.textContent=`${ids.length} report${ids.length===1?'':'s'} ready`;setBtns(true)};
+ const later=()=>{clearTimeout(tm);setBtns(false);st.textContent='Updating…';load('Updating the preview…',null);tm=setTimeout(build,300)};
+ const count=()=>{const c=mb.querySelector('#bcnt');if(c)c.textContent=`${sel.size} of ${list.length} selected`};
+ const draw=()=>{const rows=list.map(s=>{const g=genAvg(s.id,t);return `<label class="prtk" style="padding:3px 2px"><input type="checkbox" data-s="${esc(s.id)}" ${sel.has(s.id)?'checked':''}><span><b>${esc(name(s))}</b> <small class="mut" style="display:inline${g!=null&&g<P?';color:var(--bad)':''}">${g==null?'no grade':fmt(g)}</small></span></label>`}).join('');
+  mb.innerHTML=`<div class="prh" style="margin-top:0">Period</div><div class="tabs seg" style="width:max-content;max-width:100%;flex-wrap:wrap">${GP.map((l,k)=>`<button data-p="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div>
+   <div class="prh">Learners <span class="mut" id="bcnt" style="text-transform:none;letter-spacing:0;font-weight:400"></span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button data-q="all">All</button><button data-q="none">None</button><button data-q="low" title="Learners whose general average for this period is below the passing grade">Below passing</button></div>
+   <div style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px">${rows}</div>
+   <div class="prh">Include</div>${prtOpt('chart','Charts')}${prtOpt('brk','How each grade was computed')}${prtOpt('att','Attendance')}${prtOpt('cls','Class average comparison')}${prtOpt('rank','Class standing (rank)')}${prtOpt('hist','Record of grade changes')}
+   <div class="prh">Remarks</div>${(()=>{return `<label class="prtk"><input type="checkbox" data-fill ${PRT.b.fill?'checked':''}><span><b>Fill in remarks from the bank</b><small class="mut">Suggested from each learner’s grades and attendance. You can edit any of them in the preview.</small></span></label>
+   <div style="display:flex;gap:6px;align-items:center;margin-top:4px"><select data-lang style="flex:1"><option value="en"${PRT.b.lang==='en'?' selected':''}>English</option><option value="fil"${PRT.b.lang==='fil'?' selected':''}>Filipino</option></select><button id="bBank">Remarks bank…</button></div>`})()}
+   <div class="prh">Paper</div><select data-paper style="width:100%">${[['long','Long bond 8.5 × 13 in'],['legal','Legal 8.5 × 14 in'],['letter','Letter 8.5 × 11 in'],['a4','A4']].map(([v,l])=>`<option value="${v}"${PP.paper===v?' selected':''}>${l}</option>`).join('')}</select>
+   <p class="mut" style="margin:12px 0 0">Makes one PDF with every selected learner, each starting on a new page.</p>`;
+  count();
+  mb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cap();t=+b.dataset.p;draw();later()});
+  mb.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.s):sel.delete(c.dataset.s);count();cap();later()});
+  mb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;sel=new Set(q==='all'?list.map(s=>s.id):q==='none'?[]:list.filter(s=>{const g=genAvg(s.id,t);return g!=null&&g<P}).map(s=>s.id));mb.querySelectorAll('[data-s]').forEach(c=>c.checked=sel.has(c.dataset.s));count();cap();later()});
+  mb.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{PRT.o[c.dataset.o]=c.checked?1:0;prtSave();cap();later()});
+  mb.querySelector('[data-fill]').onchange=e=>{PRT.b.fill=e.target.checked?1:0;prtSave();for(const k of Object.keys(used))if(PRT.rem[k]===undefined)delete used[k];cap();later()};
+  mb.querySelector('[data-lang]').onchange=e=>{PRT.b.lang=e.target.value;prtSave();cap();later()};
+  mb.querySelector('#bBank').onclick=()=>{remarksBank()};
+  mb.querySelector('[data-paper]').onchange=e=>{PP.paper=e.target.value;prSaveP();cap();later()}};
+ const run=async mode=>{load(mode==='save'?'Creating the PDF…':'Opening the print window…',null);await new Promise(r=>setTimeout(r,40));try{await run0(mode)}finally{unload()}};
+ const run0=async mode=>{cap();const doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
+   fn=('ParentReports-'+[S.gl&&'Grade'+S.gl,S.sec].filter(Boolean).join('-')+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
+  if(window.gsPrint){const r=await gsPrint.run(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>E-Gradesheet · Parent reports · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&r.error)alert('Print failed: '+r.error)}
+  else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
+ for(const[bid,txt,m]of[['prSv','Save as one PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.disabled=true;b.onclick=()=>run(m);ft.append(b);btns.push(b)}
+ d.addEventListener('close',()=>{token++;PRM=null;clearTimeout(tm)});
+ draw();build()};
 })();
 
 // ===== top bar overflow: when the window is too narrow, the last icon buttons move into a » menu =====
