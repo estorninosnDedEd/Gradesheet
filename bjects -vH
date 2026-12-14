@@ -1,0 +1,28 @@
+[33m760dc0f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Proper versioning added. building the auto update feature via github
+[33m9930da5[m Version 1.1: I couldn't find a version number in the three files you uploaded, so I changed nothing for it. It is probably in your package.json, where it would read "version": "1.1.0". Send me that file, or any screen that shows the version, and I'll change it.
+[33m61eb8f7[m NEW NEW  NEW: PAssword recovery/reset To use your own password, run node make-master.js "your new password", then paste the line it prints over the const MASTER=... line in gradesheet.html.
+[33m9c82759[m fixed the column in the attendance tab resizing when status is added
+[33m833b0f6[m 1. No strike-through for unenrolled learners I removed the line-through from their names. They still show greyed out under their own heading, with the same lighter text as before.
+[33md625e41[m 1. Adviser name in the setup guide
+[33m7fe44d2[m scaling in 125% and 150%,
+[33m6ccce67[m fixes in the attemdamce statistics
+[33mc967468[m added the grade stat and the attendance stat
+[33mb93f130[m new greeting system logos added in the assets folder including the spelled deped logo added the adviser name entry full with gender
+[33m94226dc[m fixes after a long time, now absent in the details panel can bel clicked to go to the absents tab
+[33m87a5b77[m ADDDEEEEDDD SF2 printing
+[33m827a2d8[m fixed the section sillouette letters and lists now number 2 ui fixes to the print modal > letters adn list modal >fixed the feature to allow exporting charts that can be edited natively in office apps (word, ppt)
+[33m5b9787f[m continuing
+[33mc827066[m added the TABLES tab and added new color palettes aside from the light and dark themes
+[33m62fdd46[m you can now add reasons for changing the grades of students like failed grades, they are logged and can be printed
+[33mae24252[m highlighting disables, checkbox turned to that oragnge one accross the app for consistent, orange accents in the settings modal also fixed for consistency
+[33m884e58c[m llots of new features including the tools modal, sf9 printing both temp and offical. new letters and lists tab in print modal
+[33m814bfb5[m addin the heads up modal
+[33mc4db0e1[m fixed the mix up introduced by the last turn, also fixed the splash screen not showing its light mode
+[33mdaa88e9[m sf1 importer added, fixes /improvement to the print modal
+[33m4fd1856[m ranking printing added
+[33m7a1349a[m added sf9
+[33m21699e7[m added splash screen
+[33m3717d77[m more layout fixes
+[33m873ebef[m added forms tab in the print modal
+[33m8d88027[m layout fixes, lots of them and many bug fixes of the existing features reports printing added
+[33m78b4f86[m deepseek edits, added rounding every step checkbox
