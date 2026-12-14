@@ -1,0 +1,45 @@
+{
+  "name": "gradesheet",
+  "version": "1.1.0",
+  "description": "E-Gradesheet by NSE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "release": "electron-builder --win --publish always"
+  },
+  "build": {
+    "appId": "com.electronic.gradesheet",
+    "productName": "E-Gradesheet by NSE",
+    "directories": {
+      "buildResources": "."
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico",
+      "artifactName": "Gradesheet-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "installer.ico",
+      "uninstallerIcon": "uninstaller.ico"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "estorninosnDedEd",
+        "repo": "Gradesheet"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

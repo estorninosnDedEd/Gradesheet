@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>E-Gradesheet</title>
+<style>
+:root{--panel:#fff;--bg:#f6f6f4;--ink:#26231d;--mut:#756e60;--line:#d9d5cb;--acc:#f0a500;--acct:#8a5200;--accl:#fff3d6;--shadow:rgba(40,25,0,.28);--onacc:#2b1c00;--deep:#8a5200;--acc2:#ff7a00}
+@media(prefers-color-scheme:dark){:root{--panel:#1f1d1a;--bg:#161513;--ink:#f1ece2;--mut:#a69d8c;--line:#35312b;--acc:#f5b324;--acct:#f5b324;--accl:#3a2f12;--shadow:rgba(0,0,0,.6)}}
+/* colour themes: main.js stamps data-color on <html> (this window runs no JavaScript) */
+html[data-color=blue]{--panel:#fff;--bg:#f1f4f8;--ink:#1c2430;--mut:#5d6b7e;--line:#d3dbe6;--acc:#3470b8;--acct:#1d4f8c;--accl:#e2ecf9;--shadow:rgba(10,25,50,.28);--onacc:#fff;--deep:#1d4f8c;--acc2:#5bb8e6}
+@media(prefers-color-scheme:dark){html[data-color=blue]{--panel:#19212b;--bg:#11171f;--ink:#e7edf5;--mut:#98a6b9;--line:#2a3441;--acc:#6aa3e6;--acct:#8db8f0;--accl:#1c2d44;--shadow:rgba(0,0,0,.6);--onacc:#0c1a2c;--deep:#1d4f8c;--acc2:#5bb8e6}}
+html[data-color=rose]{--panel:#fffdfc;--bg:#f8f2f0;--ink:#2a2022;--mut:#75636a;--line:#e4d6d3;--acc:#bb4d68;--acct:#96324e;--accl:#fae3e8;--shadow:rgba(50,15,25,.26);--onacc:#fff;--deep:#96324e;--acc2:#f08a7e}
+@media(prefers-color-scheme:dark){html[data-color=rose]{--panel:#231a1c;--bg:#191314;--ink:#f4eaea;--mut:#b8a5a8;--line:#3a2c2f;--acc:#e8899f;--acct:#f0a6b7;--accl:#40242c;--shadow:rgba(0,0,0,.6);--onacc:#2a0f17;--deep:#96324e;--acc2:#f08a7e}}
+html[data-color=sage]{--panel:#fff;--bg:#f1f5f2;--ink:#1b2420;--mut:#5a6b61;--line:#d2ddd5;--acc:#217346;--acct:#185c37;--accl:#e1f0e6;--shadow:rgba(10,35,20,.26);--onacc:#fff;--deep:#185c37;--acc2:#8fcf6a}
+@media(prefers-color-scheme:dark){html[data-color=sage]{--panel:#19211b;--bg:#111813;--ink:#e6efe8;--mut:#97a89c;--line:#2a352d;--acc:#4fb37a;--acct:#7fcf9f;--accl:#1c3325;--shadow:rgba(0,0,0,.6);--onacc:#0b1c11;--deep:#185c37;--acc2:#8fcf6a}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/1.4 "Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;cursor:default}
+body{display:grid;place-items:center;padding:20px}
+.card{position:relative;width:100%;height:100%;border-radius:22px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 44px var(--shadow);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 48px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+/* ruled "gradesheet" lines + warm glow */
+.card::before{content:"";position:absolute;inset:0;background:
+ radial-gradient(420px 260px at 88% -8%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 70%),
+ radial-gradient(360px 220px at -6% 110%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
+ repeating-linear-gradient(to bottom,transparent 0 33px,color-mix(in srgb,var(--ink) 5%,transparent) 33px 34px);
+ -webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.55));mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.55))}
+.card>*{position:relative}
+.tile{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;margin-bottom:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 88%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 80%,var(--deep)));box-shadow:0 10px 24px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 0 #fff8;animation:pop .8s .15s cubic-bezier(.2,1.4,.4,1) both}
+.tile svg{width:40px;height:40px;fill:none;stroke:var(--onacc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile .ck{stroke-dasharray:14;stroke-dashoffset:14;animation:draw .6s .9s ease-out forwards}
+h1{margin:0;font-size:36px;letter-spacing:-.6px;font-weight:700;color:var(--ink);animation:up .7s .35s both}
+h1 b{color:var(--acc);font-weight:800}
+.cap{margin:8px 0 0;max-width:410px;font-size:13.5px;color:var(--mut);animation:up .7s .5s both}
+.bar{width:260px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:26px;overflow:hidden;animation:up .7s .65s both}
+.bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 60%,var(--acc2)));transform-origin:left;transform:scaleX(0);animation:fill 4.5s .5s cubic-bezier(.45,.05,.3,1) forwards}
+.ft{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:space-between;padding:0 22px;font-size:11.5px;color:var(--mut);animation:up .7s .8s both}
+.ver{background:var(--accl);color:var(--acct);font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fill{to{transform:scaleX(1)}}
+</style></head>
+<body>
+<div class="card">
+  <div class="tile" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path class="ck" d="M9.2 10.6l2.1 2.1 4-4.4"/></svg>
+  </div>
+  <h1><b>E-</b>Gradesheet</h1>
+  <p class="cap">Record and organize your class grades, then print clean, DepEd-ready gradesheets and forms in just a few clicks.</p>
+  <div class="bar"><i></i></div>
+  <div class="ft"><span class="ver">Version {{VERSION}}</span><span>Getting things ready…</span></div>
+</div>
+</body></html>
