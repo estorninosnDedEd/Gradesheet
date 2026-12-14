@@ -56,6 +56,8 @@ label{display:flex;flex-direction:column;gap:3px;color:var(--mut);font-size:12px
 dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:18px;min-width:380px;max-width:640px;width:90%}
 dialog::backdrop{background:#0008}dialog h2{margin:0 0 12px;font-size:16px}
 .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.upf{margin-right:auto;display:flex;gap:10px;align-items:center;min-width:0;text-align:left;font-size:12.5px}.upf button{flex:none}.upf span span{display:block}
+.ubar{height:8px;margin-top:14px;border-radius:4px;background:var(--line);overflow:hidden}.ubar i{display:block;width:40%;height:100%;border-radius:4px;background:var(--acc);animation:ubar 1.2s ease-in-out infinite}@keyframes ubar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px}.row input.n{flex:1}.row input.w{width:64px}
 .sub{margin:0 0 8px 28px;padding:8px;background:var(--bg);border-radius:5px}
 .mut{color:var(--mut)}.err{color:var(--bad)}
@@ -386,7 +388,7 @@ const GU=window.gsUpdate;let UPD={state:'idle'},UPD_CUR=(window.gsEnv&&gsEnv.ver
 const updText=()=>({checking:'Checking for updates…',none:'You have the latest version.',downloading:`Downloading version ${UPD.version||''}… ${UPD.percent||0}%`,ready:`Version ${UPD.version} is ready to install.`,error:'Could not check for updates. Check your internet connection and try again.',unavailable:'Updates only work in the installed app.'}[UPD.state]||'');
 function updAsk(force){
  if(UPD.state!=='ready'||(!force&&updAsked===UPD.version))return;
- if(document.querySelector('dialog[open]')){setTimeout(()=>updAsk(force),15000);return}      // never interrupt a dialog the teacher is using
+ if(!force&&document.querySelector('dialog[open]')){setTimeout(updAsk,15000);return}      // never interrupt a dialog the teacher is using
  updAsked=UPD.version;
  const d=modal('Update ready',`<p style="margin:0 0 8px">Gradesheet <b>${esc(UPD.version)}</b> has been downloaded.</p><p class="mut" style="margin:0">Your work is saved automatically. The app will close and open again by itself; it takes a few seconds.</p>`,d=>{updRestart(d);return false},'Restart and update');
  d.querySelector('#mx').textContent='Later'}
@@ -394,7 +396,9 @@ async function updRestart(d){
  d.querySelector('h2').textContent='Updating…';
  d.querySelector('#mb').innerHTML='<p style="margin:0 0 8px">Installing version '+esc(UPD.version)+'. Please wait. Gradesheet will restart by itself.</p><p class="mut" style="margin:0">Do not turn off the computer.</p>';
  d.querySelector('.ft').hidden=true;
+ d.querySelector('#mb').insertAdjacentHTML('beforeend','<div class="ubar"><i></i></div>');
  try{await flushNow()}catch(e){}
+ await new Promise(r=>setTimeout(r,2000));
  let ok=false;try{ok=await GU.install()}catch(e){}
  if(!ok){d.querySelector('h2').textContent='Update not started';d.querySelector('#mb').innerHTML='<p style="margin:0">The update could not start now. It will install by itself the next time you close the app.</p>';d.querySelector('.ft').hidden=false;d.querySelector('#mo').hidden=true;d.querySelector('#mx').textContent='OK'}}
 if(GU){
@@ -873,6 +877,13 @@ function settings(t0){
   for(const k of['fTerm','fFinal','fGen']){const r=runSample(C[k],k,SM[k]);if(r.e){tab='g';draw();alert('Formula error ('+k+'): '+r.e);return false}}
   S.cfg=C;saveClass();applySubjects();save();applyCfg();render()},'Save');
  d.classList.add('setd');
+ // version + updates: left side of the footer, visible on every Settings tab
+ {const w=document.createElement('div');w.className='upf';
+  w.innerHTML=`${GU?'<button id="upBtn">Check for updates</button>':''}<span><b>${UPD_CUR?'Version '+esc(UPD_CUR):''}</b><span class="mut" id="upSt" role="status"></span></span>`;
+  d.querySelector('.ft').prepend(w);
+  const ub=w.querySelector('#upBtn'),st=w.querySelector('#upSt');
+  if(ub){const sync=()=>{if(!ub.isConnected){updUi=null;return}st.textContent=updText();ub.textContent=UPD.state==='ready'?'Restart and update':'Check for updates';ub.disabled=UPD.state==='checking'||UPD.state==='downloading'};updUi=sync;sync();
+   ub.onclick=async()=>{if(UPD.state==='ready'){updAsk(true);return}updManual=true;try{const r=await GU.check();if(r&&r.state==='unavailable'){UPD=r;sync();flash(updText(),3500);updManual=false}}catch(e){}}}}
  const opt=(a,cur)=>a.map(([v,l])=>`<option value="${v}" ${v==cur?'selected':''}>${l}</option>`).join('');
  const ck=(a,l)=>`<label class="r"><input type="checkbox" ${a} > ${l}</label>`;
  const upd=()=>d.querySelectorAll('[data-r]').forEach(e=>{const k=e.dataset.r,r=runSample(C[k],k,SM[k]);e.className=r.e?'err':'ok';
@@ -964,7 +975,6 @@ const DX={o:'students',bk:false};
    same=K.lock&&S.cls.lock&&K.lock.hash===S.cls.lock.hash,
    lgBox=(k,l,hint)=>`<div class="lgb"><div class="lgp">${K[k]?`<img src="${K[k]}" alt="">`:'<span class="mut">No logo</span>'}</div><div><b>${l}</b><div class="mut" style="margin:2px 0 8px">${hint}</div><div class="row" style="margin:0"><button data-lgpick="${k}">${ic('upload')}${K[k]?'Replace…':'Choose image…'}</button><button class="d" data-lgx="${k}" ${K[k]?'':'disabled'}>Remove</button><input type="file" accept="image/*" data-lgf="${k}" hidden></div></div></div>`;
    h+=`<div class="ap" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Setup guide</b><span class="mut"> — import the SF1, class details, grading rules and subjects, step by step.</span></span><button id="wzOpen">Open the setup guide</button></div>`;
-    if(GU)h+=`<div class="ap" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Gradesheet ${esc(UPD_CUR)}</b><br><span class="mut" id="upSt"></span></span><button id="upBtn">Check for updates</button></div>`;
   h+=sec('About you',`<p class="mut" style="margin-top:0">Only the greeting in Heads up uses this, and every field is optional. The greeting varies the way it addresses you: first name, nickname, or a title like Sir, Ma’am, Mr., Ms. or Teacher.</p><div class="fg fw">${kf('meFirst','First name')}${kf('meMid','Middle name')}${kf('meLast','Last name')}<label>Gender<select data-k2="meGender">${opt([['','Prefer not to say'],['M','Male'],['F','Female']],K.meGender||'')}</select></label>${kf('meNick','Nickname','','Optional — what your learners call you')}</div><label class="r" style="margin-top:8px"><input type="checkbox" data-k2c="meAdv" ${K.meAdv===false?'':'checked'}> I am the class adviser</label>${K.meAdv===false?'':`<div class="fg fw" style="margin-top:6px">${kf('adviserDesig','Designation','','Teacher III')}</div><p class="mut" style="margin:6px 0 0">Printed as the class adviser on reports and signature lines: <b id="advPrev">${esc(advFmt(K)||'(fill in your name above)')}</b></p>`}`)+sec('School',`<div class="fg fw">${kf('school','School name','w2')}${kf('address','School address','w2','Barangay, Municipality / City, Province')}${kf('schoolId','School ID')}${kf('region','Region','','Region V')}${kf('sy','School year','','2026–2027')}${kf('gl','Grade level','','9')}${kf('sec','Section')}</div>`)+(K.meAdv===false?sec('Class adviser',`<div class="fg fw">${kf('adviser','Name')}${kf('adviserDesig','Designation','','Teacher III')}</div>`):'')+sec('School head',`<div class="fg fw">${kf('principal','Name')}${kf('principalDesig','Designation','','Principal II')}</div>`)+sec('Supervisor / Head teacher',`<p class="mut" style="margin-top:0">For forms that are noted by your supervisor or head teacher instead of the school head. You pick who signs in the Print dialog.</p><div class="fg fw">${kf('supervisor','Name')}${kf('supervisorDesig','Designation','','Education Program Supervisor')}</div>`)+sec('Logos',`<p class="mut" style="margin:0 0 4px">Your school’s logo is printed in the header of every report, form and report card. A PNG with a transparent background looks best. It is saved inside this file and its backups.</p>${lgBox('logoS','School logo','Printed on the right of the header')}<p class="mut" style="margin:0">Press Save to keep a change. The DepEd seal and DepEd logo are read from deped-seal.png and deped-wordmark.png in the app’s assets folder (a built-in copy is used if they are missing). If this slot is empty, school-logo.png from the same folder is used.</p>`)+sec('File lock password',`<p class="mut" style="margin-top:0">With a password set, it is asked for when you open Settings, add or re-enroll a learner, or change a learner’s SF2 status. After a correct password the file stays unlocked for the time you choose below (press Save to keep that choice). Setting or removing the password itself takes effect right away. Only a salted hash is stored, never the password itself, so it cannot be read back. Keep a backup copy and write the password down: if it is forgotten it cannot be recovered.</p>
    <p>${K.lock?(same?'<b class="ok">✓ A password is set</b>':'<b class="ok">✓ New password ready — press Save</b>'):'No password set'}</p>
    ${K.lock?`<div class="fg fw"><label>Ask for the password again after<select data-k2="lockGrace">${opt([['0','Every time'],['5','5 minutes'],['15','15 minutes'],['30','30 minutes'],['60','1 hour']],String(K.lockGrace??5))}</select></label></div>`:''}<div class="fg fw">${S.cls.lock?'<label>Current password<input type="password" id="pw0" autocomplete="off"></label>':''}<label>New password<input type="password" id="pw1" autocomplete="new-password"></label><label>Confirm new password<input type="password" id="pw2" autocomplete="new-password"></label></div>
@@ -1001,8 +1011,6 @@ const DX={o:'students',bk:false};
   q('[data-k2]').forEach(i=>i.oninput=()=>{K[i.dataset.k2]=i.value;const e=b.querySelector('#advPrev');if(e)e.textContent=advFmt(K)||'(fill in your name above)'});
   q('[data-k2c]').forEach(i=>i.onchange=()=>{K[i.dataset.k2c]=i.checked;draw()});
   q('#wzOpen').forEach(x=>x.onclick=()=>{d.querySelector('#mx').click();setTimeout(wizard,200)});
-  {const ub=b.querySelector('#upBtn');if(ub){const sync=()=>{if(!ub.isConnected){updUi=null;return}const st=b.querySelector('#upSt');if(st)st.textContent=updText();ub.textContent=UPD.state==='ready'?'Restart and update':'Check for updates';ub.disabled=UPD.state==='checking'||UPD.state==='downloading'};updUi=sync;sync();
-   ub.onclick=async()=>{if(UPD.state==='ready'){updAsk(true);return}updManual=true;try{const r=await GU.check();if(r&&r.state==='unavailable'){UPD=r;sync();flash(updText(),3500);updManual=false}}catch(e){}}}}
   q('[data-lgpick]').forEach(x=>x.onclick=()=>b.querySelector(`[data-lgf="${x.dataset.lgpick}"]`).click());
   q('[data-lgf]').forEach(i=>i.onchange=async()=>{const f=i.files[0],k=i.dataset.lgf;i.value='';if(!f)return;try{K[k]=await logoFromFile(f);draw()}catch(e){alert(String(e&&e.message||e))}});
   q('[data-lgx]').forEach(x=>x.onclick=()=>{K[x.dataset.lgx]='';draw()});
@@ -1450,6 +1458,14 @@ function histKey(e){if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase(
  const t=e.target;if(document.querySelector('dialog[open]'))return;
  if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!t.matches('[data-g]'))return;
  e.preventDefault();if(t.matches&&t.matches('[data-g]'))t.blur();(k==='y'||e.shiftKey)?redo():undo()}
+// ---- Final tab is computed: explain instead of silently ignoring an attempt to type ----
+const onFinal=()=>view==='sheet'&&term===3&&sv!=='subj'&&!document.querySelector('dialog[open]');
+function finalNote(){
+ const d=modal('Final grades are automatic','<p style="margin:0 0 8px">You can’t type in the <b>Final</b> tab. Each final grade is calculated from the Term 1, Term 2 and Term 3 grades.</p><p class="mut" style="margin:0">To change a final grade, open the term that needs correcting and edit the grade there.</p>');
+ const b=d.querySelector('#mx');b.textContent='OK';b.focus()}
+document.addEventListener('keydown',e=>{if(!onFinal()||e.ctrlKey||e.metaKey||e.altKey||!(/^\d$/.test(e.key)||e.key==='Delete')||e.target.closest?.('input,select,textarea'))return;e.preventDefault();finalNote()});
+document.addEventListener('paste',e=>{if(!onFinal()||e.target.closest?.('input,select,textarea'))return;e.preventDefault();finalNote()});
+document.addEventListener('dblclick',e=>{if(!onFinal())return;const t=e.target,td=t.closest?.('#m tr[data-ctx] td');if((td&&td.cellIndex>0)||t.closest?.('#m .sc .sr, #m .sc .gen'))finalNote()});
 function flash(msg,ms=1400){const j=$('#jt');j.textContent=msg;j.hidden=false;clearTimeout(ftm);ftm=setTimeout(()=>j.hidden=true,ms)}
 function restore(j,msg){const prev=S;S=JSON.parse(j);lastJ=j;persist();cur=null;dr=null;applyCfg();
  let info=null;try{info=undoInfo(prev,S,msg)}catch(e){}
@@ -1603,7 +1619,7 @@ const PR_OE='AAEAAAARAQAABAAQR0RFRgARAGAAADZ0AAAAFkdQT1PabenyAAA2jAAAAQZHU1VCbIx
 const PR_PAPER={a4:[8.27,11.69],letter:[8.5,11],legal:[8.5,14],long:[8.5,13]};
 const PR_COL=['#1f3f78','#e08a1e','#8c97a3','#2e8b57']; // T1, T2, T3, Final (distinct in grayscale too)
 const PR_DEF={g1:1,g2:0,g3:0,r1:0,r2:0,r3:0,rf:0};
-const PRK='gs-print',PP={region:'Region V',noted:'p',paper:'long',unen:false,zoom:1,tab:'rep',pz:'w',ori:{g:'l',sum:'l',rank:'p',r:'p'},on:{g:1,r:0,rk:0,sum:0,sf2:0},rk:{mode:'all',sort:'amf',avg:'r',scope:'t',dist:true,t1:0,t2:0,t3:0,tf:1,v:2},sh:Object.assign({},PR_DEF),sf:{id:'',scope:'one',thru:3,side:'both',cert:true,mode:'official',note:true},sf2:{ym:'',ytd:false}};
+const PRK='gs-print',PP={region:'Region V',noted:'p',paper:'long',unen:false,zoom:1,tab:'rep',pz:'w',ori:{g:'l',sum:'l',rank:'p',r:'p'},on:{g:1,r:0,rk:0,sum:0,sf2:0},rk:{mode:'all',sort:'amf',avg:'r',scope:'t',dist:true,t1:0,t2:0,t3:0,tf:1,v:2},sh:Object.assign({},PR_DEF),sf:{id:'',scope:'one',thru:3,side:'both',cert:true,mode:'official',note:true},sf2:{ym:'',ytd:false,full:1,slash:false}};
 try{const o=JSON.parse(kvGet(PRK)||'{}');for(const k of['region','noted','paper','unen','zoom','tab','pz'])if(k in o)PP[k]=o[k];if(o.ori)Object.assign(PP.ori,o.ori);if(o.sf)Object.assign(PP.sf,o.sf);if(o.sf2)Object.assign(PP.sf2,o.sf2);if(o.rk&&o.rk.v===2)Object.assign(PP.rk,o.rk);for(const k in PR_DEF)if(o.sh&&k in o.sh)PP.sh[k]=o.sh[k];
  if(o.on)Object.assign(PP.on,o.on);else if(o.sh){const x=o.sh;PP.on={g:+!!(x.g1||x.g2||x.g3),r:+!!(x.r1||x.r2||x.r3||x.rf),rk:+!!x.rk,sum:+!!x.sum}}}catch(e){}
 // Logos: the DepEd seal (PR_LG.d) and the DepEd wordmark (PR_LG.w) come from deped-seal.png / deped-wordmark.png in the assets folder, with a built-in copy as fallback.
@@ -1740,6 +1756,7 @@ th.rot{height:1.2in;padding:2pt 1pt;width:.3in}th.rot div{writing-mode:vertical-
 .by{text-align:left;font-size:8pt;margin-bottom:22pt}.nmn{border-top:.6pt solid #000;font-weight:700;text-transform:uppercase;padding-top:2pt}.dg{font-size:8pt}
 .fm table{table-layout:fixed}.fm th{font-size:var(--fs);padding:3pt}.fm td{height:var(--rh);font-size:var(--fs);padding:1pt 4pt}.fm td.t{text-align:left}.fm .sec td{height:auto}.evt{display:flex;gap:.6in;font-size:10.5pt;margin:2pt 0 8pt}.sg.one{justify-content:flex-start;padding-left:.3in}
 .lg2{margin-top:10pt;font-size:7pt;color:#222;break-inside:avoid}
+.keep{break-inside:avoid}table tr.sgrow td{border:0!important;padding:0!important;height:auto!important;background:none!important;font-size:9pt!important}.sgrow .lg2{text-align:left}
 .sf9 .g2{display:grid;grid-template-columns:1fr 1fr;min-height:6.8in}.sf9 .pn{padding:0 .2in;display:flex;flex-direction:column;gap:6pt;min-width:0}.sf9 .pn:first-child{padding-left:0;border-right:.6pt dashed #888}.sf9 .pn:last-child{padding-right:0}
 .sf9 h5{margin:2pt 0 0;font-size:9.5pt;text-align:center;letter-spacing:.3pt}.sf9 table{table-layout:auto}.sf9 th,.sf9 td{font-size:8pt;padding:1.6pt 3pt}.sf9 th{font-size:7.5pt;white-space:nowrap}
 .sf9 td.nm,.sf9 th.nm{width:auto;text-align:left}.sf9 .at th,.sf9 .at td{font-size:7pt;padding:1.6pt 1pt}.sf9 .at td.nm{width:1.15in;padding-left:2pt}.sf9 .fr{background:#e4ebf5;font-weight:700}
@@ -1874,6 +1891,27 @@ function prSF9(pv){const L=PP.sf.scope==='all'&&!pv?sfList():[sfCur()].filter(Bo
 document.head.append(Object.assign(document.createElement('style'),{textContent:'dialog.prd .prv{position:relative}.pbusy{position:absolute;left:0;right:0;top:36px;bottom:0;display:grid;place-items:center;background:rgba(20,22,28,.30);opacity:0;visibility:hidden;pointer-events:none;z-index:5}.pbusy.on{opacity:1;visibility:visible;transition:opacity .15s .1s}.pbusy>div{display:flex;gap:11px;align-items:center;background:var(--panel);color:var(--tx,inherit);padding:11px 18px;border-radius:12px;box-shadow:0 4px 18px #0005;font-weight:600;font-size:13.5px}.pbusy i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:pspin .8s linear infinite}@keyframes pspin{to{transform:rotate(1turn)}} .swl{display:inline-flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer;position:relative}.swl input{position:absolute;opacity:0;width:0;height:0;margin:0}.sw{position:relative;flex:none;width:40px;height:23px;border-radius:999px;background:#b8bcc4;transition:background .15s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .15s}.swl input:checked+.sw{background:var(--acc)}.swl input:checked+.sw::after{left:20px}.swl input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}.ap.off{background:var(--bg)}.ap.off .bd,.ap.off .ori{opacity:.42;filter:grayscale(1);pointer-events:none}.ap.off .swl b{color:var(--mut)}.swl b{font-size:15.5px;line-height:1.25} dialog.wz{width:min(980px,96vw);max-width:none}.wz .wzs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.wz .wzs span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;font-size:12.5px;color:var(--mut)}.wz .wzs span b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px;color:var(--tx,inherit)}.wz .wzs span.on{border-color:var(--acc);color:var(--tx,inherit);font-weight:600}.wz .wzs span.on b{background:var(--acc);color:#fff}.wz .wzs span.done b{background:#1a7f37;color:#fff}dialog.wz .wzb{max-height:58vh;overflow:auto;padding-right:4px}.wz .lead{font-size:15px;line-height:1.5;margin:0 0 12px}.wz .wzl{margin:8px 0 0;padding-left:20px;line-height:1.5}.wz .wzl li{margin:4px 0}.wz .wzl.nobul{list-style:none;padding-left:2px}.wz .why{margin-top:10px;font-size:13px}.wz .why summary{cursor:pointer;color:var(--acc)}.wz .why>div{margin-top:6px;padding:8px 10px;border-left:3px solid var(--line)}.wz .agree{margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;font-weight:600}.wz .okc{border-color:#1a7f37}.wz .warnc{border-color:#c98a00;background:color-mix(in srgb,#c98a00 10%,transparent)}.wz .wzt{width:100%;border-collapse:collapse;font-size:13px}.wz .wzt th,.wz .wzt td{border:1px solid var(--line);padding:4px 8px;text-align:center}.wz .wzt .nm{text-align:left}.wz label.r{display:flex;flex-direction:row;gap:8px;align-items:center}.wz label.r input{flex:none}dialog.imp{width:min(1120px,96vw);max-width:none}.imp .drop{border:2px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;display:grid;gap:8px;justify-items:center;margin-bottom:12px}.imp .drop.on{border-color:var(--acc);background:var(--bg)}.imp .drop .big svg{width:34px;height:34px}.imp .pst{margin:10px 0}.imp .pst textarea{width:100%;margin:8px 0} .imp .sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.imp .sum span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px}.imp .sum .bad{color:#c4281c;border-color:#c4281c}.imp .sum .good{color:#1a7f37;border-color:#1a7f37} .imp .tw{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}.imp .tb{width:100%;border-collapse:collapse;font-size:12.5px}.imp .tb th{position:sticky;top:0;background:var(--bg);text-align:left;padding:6px 6px;z-index:1}.imp .tb td{padding:2px 5px;border-top:1px solid var(--line);vertical-align:middle}.imp .tb td input:not([type=checkbox]),.imp .tb td select{width:100%;min-width:0;padding:3px 5px}.imp .tb td input.lr{width:118px}.imp .tb td input:not([type=checkbox]){text-align:left}.imp .tb td select{width:62px}.imp .tb tr.er td{background:color-mix(in srgb,#c4281c 9%,transparent)}.imp .fl .e{color:#c4281c}.imp .fl .w{color:#a05a00}.imp .fl .i,.imp .fl .ok{color:#667} .ap.dz{border-color:color-mix(in srgb,#c4281c 50%,var(--line))}.dz .warn{background:color-mix(in srgb,#c4281c 10%,transparent);border-radius:8px;padding:10px 12px;margin-bottom:6px}.dz .opt{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.dz .opt.on{border-color:#c4281c}.dz .opt input{margin-top:2px;flex:none} .lgb{display:flex;gap:14px;align-items:center;padding:8px 0}.lgp{flex:none;width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden}.lgp img{max-width:76px;max-height:76px;object-fit:contain}'}));
 // ---- page + document ----
 const OR=(h,k)=>h.replace(/^<section class="sh (?:land|port)/,()=>`<section class="sh ${PP.ori[k]==='p'?'port':'land'}`); // per-report orientation
+// "Try to fit on one page": remembered per orientation (portrait on, landscape off unless changed)
+const fitOn=()=>({p:1,l:0,...PP.fit})[PP.ori.r==='p'?'p':'l'];
+// 1. shrink sheets marked data-fit until they fit one page   2. never leave the signatures alone on a page
+function prLayout(sheets,css,w,h){
+ const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:1600px;height:900px;visibility:hidden';document.body.append(f);
+ try{const D=f.contentDocument;D.open();D.write(`<!doctype html><style>${css}</style><body></body>`);D.close();
+  D.body.innerHTML=sheets;
+  for(const sh of D.querySelectorAll('section.sh')){
+   if(sh.hasAttribute('data-fit')){sh.removeAttribute('data-fit');const port=sh.classList.contains('port'),pw=((port?w:h)-(port?1.2:1))*96,ph=((port?h:w)-1.1)*96;
+    sh.style.width=pw+'px';const z=ph/sh.getBoundingClientRect().height*.97;
+    if(z<1&&z>=.6){sh.style.zoom=z.toFixed(3);sh.style.margin='0 auto'}else sh.style.width=''}
+   const sg=sh.querySelector(':scope>.sg'),prev=sg&&sg.previousElementSibling;if(!prev)continue;
+   const tail=[sg];while(tail[tail.length-1].nextElementSibling)tail.push(tail[tail.length-1].nextElementSibling);
+   const tb=prev.tagName==='TABLE'&&prev.tBodies[prev.tBodies.length-1];
+   if(tb&&tb.rows.length){ // the last rows move to the next page together with the signatures
+    const keep=D.createElement('tbody');keep.className='keep';[...tb.rows].filter(r=>!r.querySelector('th')).slice(-4).forEach(r=>keep.append(r));
+    const tr=keep.insertRow();tr.className='sgrow';const td=tr.insertCell();td.colSpan=[...prev.rows[0].cells].reduce((n,c)=>n+c.colSpan,0);td.append(...tail);prev.append(keep)}
+   else{const box=D.createElement('div');box.className='keep';const first=prev.classList.contains('gb')&&prev.previousElementSibling?.classList.contains('gt')?prev.previousElementSibling:prev;
+    first.before(box);box.append(...(first===prev?[prev]:[first,prev]),...tail)}}
+  return D.body.innerHTML}
+ finally{f.remove()}}
 function prDoc(pv){
  const[w,h]=PR_PAPER[PP.paper]||PR_PAPER.long,sh=[],o=PP.sh;
  if(PP.tab==='sf9')sh.push(prSF9(pv));
@@ -1882,10 +1920,11 @@ function prDoc(pv){
  else{const on=PP.on;
   if(on.sf2)sh.push(...prSF2All());
   if(on.g)for(let t=0;t<3;t++)if(o['g'+(t+1)])sh.push(OR(prSheet('land','SUMMARY OF TERM GRADES &nbsp;|&nbsp; '+TERMS[t].toUpperCase(),prInfo(),prTable(prCols(t),{avg:1}),PR_LEG()),'g'));
-  if(on.r)['r1','r2','r3','rf'].forEach((k,t)=>{if(o[k])sh.push(OR(prAvgReport(t),'r'))});
+  if(on.r)['r1','r2','r3','rf'].forEach((k,t)=>{if(o[k]){const x=OR(prAvgReport(t),'r');sh.push(fitOn()?x.replace('<section ','<section data-fit '):x)}});
   if(on.rk)['t1','t2','t3','tf'].forEach((k,t)=>{if(PP.rk[k])sh.push(OR(prRanking(t),'rank'))});   // each term is its own page
   if(on.sum)sh.push(OR(prSummary(),'sum'))}
- return `<!doctype html><html><head><meta charset="utf-8"><title>${PP.tab==='frm'?'Form':PP.tab==='sf9'?'Report Card':PP.tab==='doc'?'Letters & Lists':'Reports'}</title><style>${PR_CSS(w,h)}${TL_CSS(w,h)}${PP.tab==='rep'&&PP.on.sf2?SF2_CSS():''}</style></head><body>${sh.join('')}</body></html>`}
+ const css=PR_CSS(w,h)+TL_CSS(w,h)+(PP.tab==='rep'&&PP.on.sf2?SF2_CSS():'');
+ return `<!doctype html><html><head><meta charset="utf-8"><title>${PP.tab==='frm'?'Form':PP.tab==='sf9'?'Report Card':PP.tab==='doc'?'Letters & Lists':'Reports'}</title><style>${css}</style></head><body>${prLayout(sh.join(''),css,w,h)}</body></html>`}
 async function prRun(mode){
  await prLogo();const html=prDoc(),cl=[S.gl,S.sec,S.sy].filter(Boolean).join('-'),fn=((PP.tab==='frm'?FD.title:PP.tab==='sf9'?'SF9'+(PP.sf.mode==='temp'?'-temp':'')+'-'+(PP.sf.scope==='all'||!sfCur()?'all-learners':sfCur().last+'-'+sfCur().first):PP.tab==='doc'?DOCS[PP.dc.k].n:prSf2Only()?'SF2-'+prSf2Name():'Reports')+'-'+cl).replace(/[^\w.-]+/g,'_');
  if(window.gsPrint){const r=await gsPrint.run(html,{mode,fileName:fn,css:true,paper:PP.paper,landscape:PP.tab==='sf9'||(PP.tab==='doc'&&PP.dc.ori==='l'),...prExtra()});if(r&&r.error)alert('Print failed: '+r.error);else if(r&&r.ok&&(mode==='save'||mode==='print')&&PP.tab==='rep')atMarkPrinted()}
@@ -1916,7 +1955,7 @@ dialog.prd #mo{display:none}
 @media(max-width:1100px){dialog.prd .prv{display:none}dialog.prd .prl{flex-basis:100%}dialog.prd #mo{display:block}}
 `}));
 function printDlg(sf2){
- prAutoTerm();let lg='';let prevOn=null;if(sf2===true){prevOn={...PP.on};PP.tab='rep';PP.on={g:0,r:0,rk:0,sum:0,sf2:1};PP.sf2.ym=AT.ym||atDefYm()}
+ prAutoTerm();PP.sf2.full=1;/* include upcoming school days: ON by default each time the print dialog opens */ let lg='';let prevOn=null;if(sf2===true){prevOn={...PP.on};PP.tab='rep';PP.on={g:0,r:0,rk:0,sum:0,sf2:1};PP.sf2.ym=AT.ym||atDefYm()}
  const d=modal('Print','',()=>{if(prOk())prRun('preview');return false},'Preview');d.classList.add('setd','prd');if(prevOn)d.addEventListener('close',()=>{PP.on=prevOn;prSaveP()});
  const mb=d.querySelector('#mb'),ft=d.querySelector('.ft'),mo=d.querySelector('#mo');
  // layout: [tabs + options (scrolls)] | [live preview]; the tab bar sits outside the scrolling area so nothing peeks above it
@@ -1939,10 +1978,15 @@ function printDlg(sf2){
    `<div style="width:100%;display:flex;gap:16px;flex-wrap:wrap;align-items:center"><span style="font-size:12.5px;color:var(--mut)">Print ranking for</span>${[['t1','Term 1'],['t2','Term 2'],['t3','Term 3'],['tf','Gen. Ave.']].map(([k,l])=>ck(`data-rkt="${k}"`,l,R[k])).join('')}</div>`+
    `<div class="fg" style="width:100%;margin-top:6px"><label>Show${sel('data-rk="mode"',[['all','All learners (one table)'],['m','Males only'],['f','Females only'],['mf','Two tables — males and females'],...(hon?[['aw',`With academic distinction only (${mn}+)`]]:[])],hon||R.mode!=='aw'?R.mode:'all')}</label><label>Arrange${sel('data-rk="sort"',[['amf','Alphabetical, males first'],['afm','Alphabetical, females first'],['az','Alphabetical, boys and girls together'],['rank','By rank, highest first']],R.sort)}</label><label>Rank by${sel('data-rk="avg"',[['r','Rounded general average (as on SF9)'],['d','Average with 2 decimals']],R.avg)}</label><label>Ranks are counted${sel('data-rk="scope"',[['t','Within each table'],['c','Across the whole class']],R.scope)}</label></div><div style="width:100%;margin-top:6px">${ck('data-rk="dist"','Include academic distinction',R.dist!==false)}</div>${hon?'':'<div class="mut" style="width:100%">Turn on academic distinctions in Settings to list the awardees.</div>'}<div style="width:100%;display:flex;justify-content:flex-end;margin-top:4px"><button data-rkreset title="One table, alphabetical with males first, rounded average, distinction shown">Reset to default</button></div>`,'rank','rk')};
  const reportsHtml=()=>atPrintBlk(sel,ck)+blk(2,'Gradesheet per term','All subjects for the term, with general average and descriptor — for submission.',ck('data-r="g1"','Term 1',o.g1)+ck('data-r="g2"','Term 2',o.g2)+ck('data-r="g3"','Term 3',o.g3),'g','g')+
-  blk(3,'Report on average, percentage of passing and failing','Per-subject average, % passing, failed male / female, with a bar graph (Term 2 and 3 compare against earlier terms).',ck('data-r="r1"','Term 1',o.r1)+ck('data-r="r2"','Term 2',o.r2)+ck('data-r="r3"','Term 3',o.r3)+ck('data-r="rf"','Final ratings',o.rf),'r','r')+
+  blk(3,'Report on average, percentage of passing and failing','Per-subject average, % passing, failed male / female, with a bar graph (Term 2 and 3 compare against earlier terms).',ck('data-r="r1"','Term 1',o.r1)+ck('data-r="r2"','Term 2',o.r2)+ck('data-r="r3"','Term 3',o.r3)+ck('data-r="rf"','Final ratings',o.rf)+`<div style="width:100%">${ck('data-fit1','Try to fit on one page',fitOn())}</div>`,'r','r')+
   rankBlk()+
-  blk(5,'Summary of Grades','Every subject across Term 1–3 and final rating, general average and distinction — prepared at the end of the year.','','sum','sum')+
-  `<div class="ap"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px">${inl('Graph scale',sel('data-p="zoom" data-n style="flex:1;min-width:0"',[[1,'Auto (zoom to 50–100)'],[0,'Full 0–100']],PP.zoom))}${inl('Paper',paperSel())}${inl('Noted by',notedSel())}</div><div style="margin-top:8px;white-space:nowrap">${ck('data-p="unen"','List unenrolled learners last (gradesheet and summary)',PP.unen)}</div></div>`;
+  blk(5,'Summary of Grades','Every subject across Term 1–3 and final rating, general average and distinction — prepared at the end of the year.','','sum','sum');
+ // shared by every report: always visible as a one-line summary under the tabs, opened with "Change"
+ let pgOpen=false;
+ const pageBar=()=>{const c=S.cls,who={p:['School head',c.principal],s:['Supervisor / Head teacher',c.supervisor],c:['Custom',c.custom]}[PP.noted],
+   sum=[({long:'Long bond',legal:'Legal',letter:'Letter',a4:'A4'})[PP.paper]||'Long bond',+PP.zoom?'Auto graph scale':'Full graph scale',who?'Noted by: '+esc(who[1]||who[0]):'No “Noted by”',...(PP.unen?['Unenrolled listed']:[])].join(' · ');
+  return `<div style="padding:0 0 10px"><div style="display:flex;align-items:center;gap:10px;background:var(--accl);border:1px solid var(--acc);border-radius:10px;padding:7px 10px"><span style="flex:1;min-width:0"><b>Page setup</b> <span class="mut">(all reports)</span><br><span style="font-size:12.5px">${sum}</span></span><button data-pgs aria-expanded="${pgOpen}">${pgOpen?'Done ▴':'Change ▾'}</button></div>`
+  +(pgOpen?`<div style="padding:10px 2px 0"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px">${inl('Graph scale',sel('data-p="zoom" data-n style="flex:1;min-width:0"',[[1,'Auto (zoom to 50–100)'],[0,'Full 0–100']],PP.zoom))}${inl('Paper',paperSel())}${inl('Noted by',notedSel())}</div><div style="margin-top:8px">${ck('data-p="unen"','List unenrolled learners last (gradesheet and summary)',PP.unen)}</div></div>`:'')+`</div>`};
  const formsHtml=()=>{const F=FD,adv=F.mode==='a',have=new Set(F.cols.map(c=>c.k)),custom=F.cols.filter(c=>c.k==='blank').length,n=fLearners().length;
   const pres=[...FP,...FU.map(u=>({id:u.id,n:u.n,u:1}))],gs=`${F.gsort}|${F.sortBy}`,so=[['M|name','Males first, A–Z'],['F|name','Females first, A–Z'],['N|name','All learners A–Z (boys and girls together)'],['N|lrn','All learners by LRN']];
   if(!so.some(x=>x[0]===gs))so.push([gs,'Custom (set in Advanced)']);
@@ -1986,15 +2030,16 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
   const f=m.querySelector('#nd_'+focus);if(f)f.focus()};
  const sfNav=dx=>{const L=sfList();if(!L.length)return;const c=sfCur(),i=Math.max(0,L.indexOf(c));PP.sf.id=L[(i+dx+L.length)%L.length].id;prSaveP();draw()};
  const draw=()=>{const sc=mb.scrollTop,frm=PP.tab==='frm';
-  pt.innerHTML=`<div class="stk" style="display:flex;justify-content:space-between;align-items:center;gap:10px">${seg('data-tab',[['rep','Reports'],['doc','Letters & Lists'],['frm','Forms'],['sf9','Report Card (SF9)']],PP.tab)}${frm?seg('data-md',[['s','Simple'],['a','Advanced']],FD.mode):''}</div>`;
+  pt.innerHTML=`<div class="stk" style="display:flex;justify-content:space-between;align-items:center;gap:10px">${seg('data-tab',[['rep','Reports'],['doc','Letters & Lists'],['frm','Forms'],['sf9','Report Card (SF9)']],PP.tab)}${frm?seg('data-md',[['s','Simple'],['a','Advanced']],FD.mode):''}</div>`+(PP.tab==='rep'?pageBar():'');
   mb.innerHTML=(PP.tab==='sf9'?sfHtml():frm?formsHtml():PP.tab==='doc'?docOpts({sel,ck,paperSel,docOth}):reportsHtml())+commonHtml();mb.scrollTop=sc};
  const setp=(o,p,v)=>{const a=p.split('.'),k=a.pop();for(const x of a)o=o[x];o[k]=v};
  const onIn=e=>{const t=e.target,v=t.type==='checkbox'?t.checked:t.hasAttribute('data-n')?+t.value:t.value;let rd=false;
   if(t.dataset.on){PP.on[t.dataset.on]=t.checked?1:0;prSaveP();rd=true}
   else if(t.dataset.rkt){PP.rk[t.dataset.rkt]=t.checked?1:0;prSaveP()}
   else if(t.dataset.r){PP.sh[t.dataset.r]=+v;prSaveP()}
-  else if(t.dataset.o){PP.ori[t.dataset.o]=v;prSaveP()}
-  else if(t.dataset.p){PP[t.dataset.p]=v;prSaveP();if(t.dataset.p==='noted'&&v==='c'&&!S.cls.custom&&e.type==='change')setTimeout(()=>editNoted('custom'))}
+  else if(t.dataset.o){PP.ori[t.dataset.o]=v;prSaveP();rd=t.dataset.o==='r'}
+  else if(t.hasAttribute('data-fit1')){PP.fit={...PP.fit,[PP.ori.r==='p'?'p':'l']:t.checked?1:0};prSaveP()}
+  else if(t.dataset.p){PP[t.dataset.p]=v;prSaveP();rd=PP.tab==='rep';if(t.dataset.p==='noted'&&v==='c'&&!S.cls.custom&&e.type==='change')setTimeout(()=>editNoted('custom'))}
   else if(t.dataset.dc){PP.dc[t.dataset.dc]=v;if(t.dataset.dc==='k')dcPreset(v);prSaveP();rd=t.hasAttribute('data-rd');if(t.dataset.dc==='oth'&&v==='c'&&!S.cls.custom&&e.type==='change')setTimeout(()=>editNoted('custom'))}
    else if(t.dataset.f){setp(FD,t.dataset.f,v);FD.preset=FD.preset;fSave();rd=t.hasAttribute('data-rd')}
   else if(t.dataset.cl){const[i,k]=t.dataset.cl.split('|'),c=FD.cols[+i];if(c){if(k==='k'){if(!(c.label||'').trim()||c.label===FC[c.k].l)c.label='';c.k=v}else c[k]=v;fSave();rd=t.hasAttribute('data-rd')}}
@@ -2016,6 +2061,7 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
  d.addEventListener('keydown',e=>{if(PP.tab==='sf9'&&e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();sfNav(e.key==='ArrowRight'?1:-1);upd()}});
  lp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lp.contains(b))return;const D=b.dataset;
   if(D.tab){PP.tab=D.tab;prSaveP();draw()}
+  else if(D.pgs!==undefined){pgOpen=!pgOpen;draw();pt.querySelector('[data-pgs]').focus()}
   else if(D.md){FD.mode=D.md;fSave();draw()}
   else if(D.rkreset!==undefined){Object.assign(PP.rk,{mode:'all',sort:'amf',avg:'r',scope:'t',dist:true});prAutoTerm(true);draw();flash('Ranking set back to the default')}
   else if(D.nted!==undefined){editNoted({p:'principal',s:'supervisor',c:'custom'}[PP.tab==='doc'?PP.dc.oth:PP.noted]||'principal')}
@@ -2114,7 +2160,9 @@ function atSet(id,d,k){const A=atW(),m=A.a[id]??={};if(k)m[d]=k;else{delete m[d]
 function atRows(ym){const f=ym+'-01',l=ym+'-'+atLast(ym),en=S.students.filter(s=>(!s.enDate||s.enDate<=l)&&!atGone(s,f)).sort(nmc);
  return[['M',en.filter(s=>s.gender==='M')],['F',en.filter(s=>s.gender!=='M')]].filter(g=>g[1].length)}
 // one month's numbers. Only school days up to today count (future days and no-class days are left out).
-function atMonth(ym){const rows=atRows(ym),T=todayISO(),all=atDays(ym),cd=all.filter(x=>!atNC(x.d)&&x.d<=T).map(x=>x.d),M={ym,rows,days:all,cd,n:cd.length,st:{},pd:{}};
+// full = also take the school days still to come, up to the end of the term (SF2 handed in early)
+const atDue=(d,full)=>d<=todayISO()||(!!full&&(!asSet()||asTerms().some(([a,b])=>d>=a&&d<=b)));
+function atMonth(ym,full){const rows=atRows(ym),all=atDays(ym),cd=all.filter(x=>!atNC(x.d)&&atDue(x.d,full)).map(x=>x.d),M={ym,rows,days:all,cd,n:cd.length,st:{},pd:{}};
  for(const d of cd)M.pd[d]={A:{M:0,F:0},L:{M:0,F:0},C:{M:0,F:0},act:{M:0,F:0}};
  for(const[g,list]of rows)for(const s of list){const r=M.st[s.id]={A:0,L:0,C:0,act:0};
   for(const d of cd){if(!atActive(s,d))continue;r.act++;const p=M.pd[d];p.act[g]++;const k=atMark(s.id,d);if(k){r[k]++;p[k][g]++}}
@@ -2279,7 +2327,7 @@ const SF2_CSS=()=>`.sf2{font-size:7pt}.sf2 table{table-layout:fixed;width:100%;b
 .sf2 .s2f{margin-top:5pt;font-size:7pt}`;
 const SF2_RH=.205,SF2_TOP1=2.9,SF2_TOPN=1.65;   // inches taken by margins + title block + header row (first page) or margins + header row (later pages); row height SF2_RH
 function prSF2(ym){
- const M=atMonth(ym),R=atSum(M),mo=atMonths().find(x=>x.ym===ym),c=S.cls||{},NC=25,yt=!!PP.sf2.ytd,TD=todayISO(),cols=M.days.filter(x=>M.cd.includes(x.d)||(atNC(x.d)&&x.d<=TD)).map(x=>x.d),
+ const full=!!PP.sf2.full,M=atMonth(ym,full),R=atSum(M),mo=atMonths().find(x=>x.ym===ym),c=S.cls||{},NC=25,yt=!!PP.sf2.ytd,cols=M.days.filter(x=>M.cd.includes(x.d)||(atNC(x.d)&&atDue(x.d,full))).map(x=>x.d),
   im=k=>PR_LG[k]?`<img src="${PR_LG[k]}" alt="">`:'',n0=v=>v==null?'':String(v),n2=v=>v==null||!isFinite(v)?'':String(Math.round(v*100)/100),
   dc=i=>cols[i]?`<th>${+cols[i].slice(8)}</th>`:'<th></th>',wc=i=>cols[i]?`<th>${AT_WD[atDow(cols[i])-1]}</th>`:'<th></th>',
   rg=Array.from({length:NC},(_,i)=>i),gl=S.gl?(/^\d+$/.test(S.gl)?S.gl:esc(S.gl)):'',GN={M:'MALE',F:'FEMALE'};
@@ -2289,8 +2337,8 @@ function prSF2(ym){
   NR=M.rows.reduce((a,x)=>a+x[1].length+1,0)+1,PH=(PR_PAPER[PP.paper]||PR_PAPER.long)[0],RH=SF2_RH,P1=Math.max(6,Math.floor((PH-SF2_TOP1)/RH)),PN=Math.max(8,Math.floor((PH-SF2_TOPN)/RH)),
   hLet=(i,g)=>{const t=[...hTxt(i)],L=t.length,pg=g<P1?0:1+Math.floor((g-P1)/PN),a=pg?P1+(pg-1)*PN:0,e=Math.min(a+(pg?PN:P1),NR),n=e-a;if(pg&&n<L)return'';const o=a+Math.max(0,Math.floor((n-L)/2));return g>=o&&g<o+L?t[g-o]:''},
   hCell=(i,g)=>{const l=hLet(i,g);return `<td class=\"hl\">${l===' '?'':esc(l)}</td>`},
-  cell=(s,i,g)=>{if(!cols[i])return'<td class="hx"></td>';const d=cols[i];if(hol(i))return hCell(i,g);if(!atActive(s,d))return'<td class="hx"></td>';const k=atMark(s.id,d);return k==='A'?'<td class="xa">x</td>':k==='L'?'<td class="xl"></td>':k==='C'?'<td class="xc"></td>':'<td></td>'};
- const tcells=(fn,g)=>rg.map(i=>cols[i]?(hol(i)?hCell(i,g):`<td>${fn(cols[i])}</td>`):'<td class="hx"></td>').join('');
+  cell=(s,i,g)=>{if(!cols[i])return PP.sf2.slash?'<td class="hx"></td>':'<td></td>';const d=cols[i];if(hol(i))return hCell(i,g);if(!atActive(s,d))return'<td class="hx"></td>';const k=atMark(s.id,d);return k==='A'?'<td class="xa">x</td>':k==='L'?'<td class="xl"></td>':k==='C'?'<td class="xc"></td>':'<td></td>'};
+ const tcells=(fn,g)=>rg.map(i=>cols[i]?(hol(i)?hCell(i,g):`<td>${fn(cols[i])}</td>`):(PP.sf2.slash?'<td class="hx"></td>':'<td></td>')).join('');
  let body='',allA=0,allT=0,gi=0;
  for(const[g,list]of M.rows){let sa=0,stt=0;
   list.forEach((s,i)=>{const r=M.st[s.id],g0=gi++;sa+=r.A;stt+=r.T;
@@ -2320,7 +2368,7 @@ function atMarkPrinted(){if(!PP.on.sf2)return;const A=atW();for(const ym of prSF
 // the Reports-tab block (number 1 in the Print dialog)
 const atPrintBlk=(sel,ck)=>{const off=!PP.on.sf2,F=PP.sf2;
  return `<div class="ap${off?' off':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><label class="swl"><input type="checkbox" role="switch" data-on="sf2" ${off?'':'checked'} aria-label="Include “SF2 Daily Attendance Report” in the print"><span class="sw"></span><b>1. SF2 — Daily Attendance Report of Learners</b></label><span class="mut" style="font-size:12.5px">Landscape · official DepEd form</span></div>
- <div class="bd" ${off?'inert':''}><div class="mut" style="margin:2px 0 8px">Monthly report from the Attendance tab: daily marks, totals per day, the summary box and signatures. Number of pages grows with the class size.</div><div class="fbx"><label class="r" style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)">Month ${sel('data-sf2="ym" style="width:auto"',[...atMonths().map(x=>[x.ym,x.n+' '+x.y+(atUsed(x.ym)?'':' (no entries)')]),['all','Every month with entries']],PP.sf2.ym==='all'?'all':(atMonths().some(x=>x.ym===PP.sf2.ym)?PP.sf2.ym:(AT.ym||atDefYm())))}</label>${ck('data-sf2="ytd"','Add a “school year to date” absences column',F.ytd)}</div></div></div>`};
+ <div class="bd" ${off?'inert':''}><div class="mut" style="margin:2px 0 8px">Monthly report from the Attendance tab: daily marks, totals per day, the summary box and signatures. Number of pages grows with the class size.</div><div class="fbx"><label class="r" style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)">Month ${sel('data-sf2="ym" style="width:auto"',[...atMonths().map(x=>[x.ym,x.n+' '+x.y+(atUsed(x.ym)?'':' (no entries)')]),['all','Every month with entries']],PP.sf2.ym==='all'?'all':(atMonths().some(x=>x.ym===PP.sf2.ym)?PP.sf2.ym:(AT.ym||atDefYm())))}</label>${ck('data-sf2="ytd"','Add a “school year to date” absences column',F.ytd)}${ck('data-sf2="full"','Include the school days still to come (counted as present)',F.full)}${ck('data-sf2="slash"','Slash the unused day columns',F.slash)}</div></div></div>`};
 
 
 // ---------------------------------------------------------------- Heads-up greeting: one short line that follows the time of day and the day of the week
