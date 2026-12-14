@@ -1,4 +1,4 @@
-# Gradesheet
+# E-Gradesheet by NSE
 
 A free desktop app for Filipino teachers to keep grades, attendance and learner records in one place, and to print the DepEd forms that come out of them.
 
@@ -44,7 +44,7 @@ Your class lives in a single `.gradesheet` file on your own computer. There is n
 
 1. Go to the [Releases](../../releases) page.
 2. Download the latest Windows installer and run it.
-3. Open Gradesheet. The setup guide walks you through your class details, grading rules, subjects and SF1 import.
+3. Open E-Gradesheet. The setup guide walks you through your class details, grading rules, subjects and SF1 import.
 
 The installed app checks GitHub for new versions on its own and installs them when you restart.
 
@@ -73,7 +73,8 @@ Requires [Node.js](https://nodejs.org/).
 
 ```bash
 npm install
-npm start
+npm start          # run the app
+npm run build      # make the Windows installer (Gradesheet-Setup.exe) in the dist folder
 ```
 
 Automatic updates only work in the installed app, never when running from source.
@@ -87,8 +88,11 @@ The project is three files that matter most:
 ## Releasing an update
 
 1. Raise `version` in `package.json`.
-2. Build the installer and publish a GitHub release for that version.
-3. Write the release description in plain language, with a short heading and bullet points. This text is shown to teachers as *What's new* the first time they open the updated app.
+2. Set a GitHub token with permission to create releases in the `GH_TOKEN` environment variable.
+3. Run `npm run release`. This builds the installer and publishes it to GitHub Releases as a draft.
+4. Open the draft on GitHub, write the release description, and publish it. Installed apps only see the update once the release is published.
+
+Write the release description in plain language, with a short heading and bullet points. This text is shown to teachers as *What's new* the first time they open the updated app.
 
 ## Support the project
 
@@ -104,4 +108,8 @@ Gradesheet follows published DepEd guidance (including DepEd Order No. 015, s. 2
 
 ## License
 
-Add your license here.
+Gradesheet is free to use and share, but it is not open source. You may install and use the app at no cost, and you may pass the unmodified installer on to other teachers for free. You may not sell it, modify it, or reuse its code. The source is published so it can be read and reviewed. See [LICENSE](LICENSE) for the full terms.
+
+The DepEd seal and wordmark are not covered by this license. They belong to the Department of Education and are used here only to format official-style reports.
+
+Donations are welcome but never required. They help pay for the time that goes into updates and new features.

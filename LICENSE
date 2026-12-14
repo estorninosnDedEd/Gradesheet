@@ -1,0 +1,57 @@
+Gradesheet Free-Use License
+
+Copyright (c) 2026 [Your Name]. All rights reserved, except as granted below.
+
+1. WHAT YOU MAY DO
+   You may, free of charge:
+   (a) download, install and use the compiled Gradesheet application, for
+       personal, school or professional use, on any number of computers; and
+   (b) copy and share the unmodified, official installer of Gradesheet with
+       others, as long as you charge nothing for it and keep this license and
+       the copyright notice with it.
+
+2. WHAT YOU MAY NOT DO
+   Without written permission from the copyright holder, you may not:
+   (a) sell, rent or charge for Gradesheet, or bundle it with anything you sell;
+   (b) copy, reuse, modify, adapt or build on the source code, or create
+       derivative works or "forks" for use or distribution;
+   (c) reverse engineer, decompile or unpack the application to take its code,
+       except where the law allows this despite this restriction;
+   (d) remove or change copyright notices, or present Gradesheet or any part of
+       it as your own work; or
+   (e) share a modified version of the application or installer.
+
+3. THE SOURCE CODE
+   The source code is published so that it can be read and reviewed. Reading it,
+   and copying or forking the repository as GitHub's Terms of Service permit,
+   does not give you any right to use, modify or distribute it beyond this
+   license.
+
+4. CONTRIBUTIONS
+   If you send a contribution (such as a pull request), you grant the copyright
+   holder a perpetual, worldwide, irrevocable, royalty-free right to use, modify
+   and distribute it as part of Gradesheet, under any license.
+
+5. THIRD-PARTY MATERIAL
+   Gradesheet includes third-party components (such as Electron), which remain
+   under their own licenses. The DepEd seal and wordmark belong to the
+   Department of Education and are not covered by this license.
+
+6. DONATIONS
+   Donations are optional. Donating does not buy ownership, extra rights, support
+   or any particular feature.
+
+7. NO WARRANTY
+   GRADESHEET IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT. YOU ARE RESPONSIBLE FOR CHECKING ALL GRADES AND PRINTED FORMS
+   AGAINST OFFICIAL DEPED REQUIREMENTS BEFORE USING THEM. TO THE FULLEST EXTENT
+   THE LAW ALLOWS, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR
+   LOSS, INCLUDING LOST OR CORRUPTED DATA, ARISING FROM THE USE OF GRADESHEET.
+
+8. ENDING THIS LICENSE
+   Your rights under this license end automatically if you break it. The
+   copyright holder may also stop offering future versions at any time.
+
+9. GOVERNING LAW
+   This license is governed by the laws of [the Republic of the Philippines].
