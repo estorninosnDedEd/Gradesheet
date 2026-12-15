@@ -362,7 +362,7 @@ if(GF){
 S=S||{sy:'',sec:'',subjects:[],students:[],grades:{}};
 let lastJ=null;const U=[],Rr=[];
 let view='sheet',term=0,sel=null,sv='table',dv='card',q='',sj=null,dr=null;
-const DEF={pass:75,stepTerm:true,stepFinal:true,stepGen:true,dec:0,decTerm:0,decFinal:0,decGen:0,fTerm:'sum(s*w)/sum(w)',fFinal:'avg(t)',fGen:'avg(g)',failStyle:'both',failColor:'#c4281c',avgRow:{show:true,mode:'avg',blank:'exclude',fail:'include'},zebra:false,dens:'cozy',gl:true,grid:true,gridOp:100,fs:13,
+const DEF={pass:75,risk:{near:2,drop:3,att:90,streak:3},stepTerm:true,stepFinal:true,stepGen:true,dec:0,decTerm:0,decFinal:0,decGen:0,fTerm:'sum(s*w)/sum(w)',fFinal:'avg(t)',fGen:'avg(g)',failStyle:'both',failColor:'#c4281c',avgRow:{show:true,mode:'avg',blank:'exclude',fail:'include'},zebra:false,dens:'cozy',gl:true,grid:true,gridOp:100,fs:13,
  hon:{on:true,noFail:true,minSub:'',rules:[{l:'With Highest Honors',min:98,max:100,c:'#d4a017'},{l:'With High Honors',min:95,max:97,c:'#8e9aa6'},{l:'With Honors',min:90,max:94,c:'#b0703c'}]}};
 S.sort??='mf';S.cls??={};S.cfg=Object.assign(structuredClone(DEF),S.cfg||{});migrate();lastJ=JSON.stringify(S);
 const save=()=>{const j=JSON.stringify(S);if(lastJ!==null&&j!==lastJ){U.push(lastJ);if(U.length>60)U.shift();Rr.length=0}lastJ=j;persist();secDeco();hist()};
@@ -1032,7 +1032,7 @@ const DX={o:'students',bk:false};
    ?`<div class="ap glk"><b>${ic('lock')} Grading is locked</b><p class="mut" style="margin:4px 0 8px">These rules change how every learner's grades are worked out. Enter the file password to edit them.</p><div class="row" style="margin:0"><input type="password" id="gPw" class="n" placeholder="File password" autocomplete="off"><button class="p" id="gUn">Unlock</button></div><div class="err" id="gMsg" style="min-height:1.3em;margin-top:4px"></div></div>`
    :`<div class="ap glk"><div class="row" style="margin:0;justify-content:space-between;flex-wrap:wrap"><span><b>${ic('lock')} Grading is locked</b><span class="mut"> — these rules change every learner's grades. No file password is set, so you can unlock after a confirmation.</span></span><button class="p" id="gUn">Unlock to edit…</button></div></div>`};
  const rsF=(k,sk,dk)=>{C[k]=DEF[k];C[sk]=DEF[sk];C[dk]=DEF[dk];SM[k]=SAMP[k]};
- const RS={grades:()=>{C.pass=DEF.pass;C.dec=DEF.dec},fTerm:()=>rsF('fTerm','stepTerm','decTerm'),fFinal:()=>rsF('fFinal','stepFinal','decFinal'),fGen:()=>rsF('fGen','stepGen','decGen'),
+ const RS={risk:()=>{C.risk=structuredClone(DEF.risk)},grades:()=>{C.pass=DEF.pass;C.dec=DEF.dec},fTerm:()=>rsF('fTerm','stepTerm','decTerm'),fFinal:()=>rsF('fFinal','stepFinal','decFinal'),fGen:()=>rsF('fGen','stepGen','decGen'),
   honOn:()=>{C.hon.on=DEF.hon.on},honRules:()=>{C.hon.rules=structuredClone(DEF.hon.rules)},honElig:()=>{C.hon.noFail=DEF.hon.noFail;C.hon.minSub=DEF.hon.minSub},
   theme:()=>{th='auto';col='amber';try{localStorage.setItem('gs-theme',th);localStorage.setItem('gs-color',col)}catch(e){}applyTh()},
   text:()=>{C.fs=DEF.fs},layout:()=>{for(const k of['dens','zebra','gl','grid','gridOp'])C[k]=DEF[k]},fail:()=>{C.failStyle=DEF.failStyle;C.failColor=DEF.failColor}};
@@ -1059,7 +1059,7 @@ const DX={o:'students',bk:false};
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
      <label class="r" style="font-size:13px;color:var(--ink)"><input type="checkbox" data-c="${sk}" ${C[sk]!==false?'checked':''}> Use rounding for this step</label>
      <span data-decrow="${sk}" ${C[sk]!==false?'':'hidden'} style="display:flex;align-items:center;gap:6px;font-size:13px">Keep <select data-c="${dk}">${opt([[5,'5'],[4,'4'],[3,'3'],[2,'2'],[1,'1'],[0,'Whole number']],C[dk])}</select> decimal digits</span>
-    </div>`,k)).join('')+'</fieldset>';
+    </div>`,k)).join('')+sec('At-risk learners',`<p class="mut" style="margin:0 0 8px">Decides who appears in <b>Tools › At-risk learners</b>. Every school treats “at risk” a little differently, so these limits are yours to set.</p><div class="fg"><label>Close to the line: within (points of passing)<input type="number" min="0" step="0.5" data-rsk="near" value="${(C.risk||DEF.risk).near}"></label><label>Average dropped by (points since last term)<input type="number" min="0" step="0.5" data-rsk="drop" value="${(C.risk||DEF.risk).drop}"></label><label>Attendance below (%)<input type="number" min="0" max="100" data-rsk="att" value="${(C.risk||DEF.risk).att}"></label><label>Absent in a row (school days)<input type="number" min="1" step="1" data-rsk="streak" value="${(C.risk||DEF.risk).streak}"></label></div>`,'risk')+'</fieldset>';
   if(tab==='h')h+=sec('Distinction display',`<div class="fg fa"><label class="r"><input type="checkbox" data-hc="on" ${H.on?'checked':''}> Show academic distinction in the gradesheet (based on that tab's general average)</label></div>`,'honOn')
    +sec('Levels (grade range and color)',H.rules.map((r,i)=>`<div class="row"><input class="n" data-hl="${i}|l" value="${esc(r.l)}"><input class="w" type="number" data-hl="${i}|min" value="${r.min}"> – <input class="w" type="number" data-hl="${i}|max" value="${r.max}"><input type="color" data-hl="${i}|c" value="${r.c}"><button class="d" data-hx="${i}">${ic('x')}</button></div>`).join('')
    +`<div class="row" style="margin-top:8px"><button id="ar">${ic('plus')}Add level</button><button id="rd">Load DepEd defaults</button></div>`,'honRules')
@@ -1096,6 +1096,7 @@ const DX={o:'students',bk:false};
   q('[data-f]').forEach(i=>i.oninput=()=>{C[i.dataset.f]=i.value;upd()});
   q('[data-sm]').forEach(i=>i.oninput=()=>{SM[i.dataset.sm]=i.value;upd()});
   const rf=b.querySelector('#rf');if(rf)rf.onclick=()=>{Object.assign(C,{fTerm:DEF.fTerm,fFinal:DEF.fFinal,fGen:DEF.fGen});draw();const m=b.querySelector('#rfm');if(m)m.textContent='✓ Formulas reset to default. Press Save to keep the change.'};
+  q('[data-rsk]').forEach(i=>i.onchange=()=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0){C.risk=Object.assign({},DEF.risk,C.risk);C.risk[i.dataset.rsk]=v}else i.value=(C.risk||DEF.risk)[i.dataset.rsk]});
   q('[data-hc]').forEach(i=>i.onchange=()=>{const k=i.dataset.hc;H[k]=i.type==='checkbox'?i.checked:i.value});
   q('[data-hl]').forEach(i=>i.onchange=()=>{const[n,k]=i.dataset.hl.split('|');H.rules[n][k]=(k==='min'||k==='max')?+i.value:i.value});
   q('[data-hx]').forEach(x=>x.onclick=()=>{H.rules.splice(x.dataset.hx,1);draw()});
@@ -2623,7 +2624,9 @@ function headsUp(auto){
   if(near.length)a+=card(`Close to the line <span class="hu-pill" style="--sc:${NEU}">${near.length}</span>`,NEU,`<div class="mut" style="margin-bottom:4px">Passing, but within 2 points of ${P}. A little support now can help.</div>`+near.slice(0,5).map(r=>`<div class="hu-r">${nmL(r.s,NEU)}<span class="sp"></span><span class="hu-chs">${chips(r.near,NEU)}</span></div>`).join('')+(near.length>5?`<div class="mut">+ ${near.length-5} more</div>`:''));
   if(miss.length)a+=card('Grades still to enter',WARN,miss.map(x=>`<div class="hu-r"><span class="hu-sn">${esc(x.sub.name)}</span><span class="sp"></span><span class="mut">${x.m} learner${x.m===1?'':'s'} missing</span></div>`).join(''));
   const ivo=ivAll().filter(x=>!x.e.done),iss=dataIssues(),lb=Math.max(+AB.cfg.last||0,+(()=>{try{return localStorage.getItem('gs-lastdl')}catch(e){return 0}})()||0);let ex='';
-  if(ivo.length)ex+=card(`Follow-ups in progress <span class="hu-pill" style="--sc:${NEU}">${ivo.length}</span>`,NEU,ivo.slice(0,5).map(x=>`<div class="hu-r">${nmL(x.s,NEU)}<span class="sp"></span><span class="mut">${esc(x.e.k)}</span><button class="hu-lg" data-hu-iv="${x.s.id}">Open</button></div>`).join('')+(ivo.length>5?`<div class="mut">+ ${ivo.length-5} more</div>`:''));
+  {const T0=todayISO(),lim=(()=>{const d0=new Date(T0+'T12:00:00');d0.setDate(d0.getDate()+7);return d0.toISOString().slice(0,10)})(),dueL=ivo.filter(x=>x.e.due&&x.e.due<=lim).sort((a,b)=>a.e.due.localeCompare(b.e.due)),od=dueL.filter(x=>x.e.due<T0).length;
+    if(dueL.length)ex+=card(`Follow-ups due <span class="hu-pill" style="--sc:${od?'#c42828':WARN}">${od?od+' overdue':dueL.length+' this week'}</span>`,od?'#c42828':WARN,dueL.slice(0,6).map(x=>{const dd=Math.round((new Date(x.e.due+'T12:00:00')-new Date(T0+'T12:00:00'))/864e5);return `<div class="hu-r">${nmL(x.s,WARN)}<span class="sp"></span><span class="mut">${esc(x.e.k)} · ${dd<0?'overdue by '+(-dd)+' day'+(-dd===1?'':'s'):dd===0?'today':'in '+dd+' day'+(dd===1?'':'s')}</span><button class="hu-lg" data-hu-iv="${x.s.id}">Open</button></div>`}).join('')+(dueL.length>6?`<div class="mut">+ ${dueL.length-6} more</div>`:''))}
+   if(ivo.length)ex+=card(`Follow-ups in progress <span class="hu-pill" style="--sc:${NEU}">${ivo.length}</span>`,NEU,ivo.slice(0,5).map(x=>`<div class="hu-r">${nmL(x.s,NEU)}<span class="sp"></span><span class="mut">${esc(x.e.k)}</span><button class="hu-lg" data-hu-iv="${x.s.id}">Open</button></div>`).join('')+(ivo.length>5?`<div class="mut">+ ${ivo.length-5} more</div>`:''));
   if(iss.length)ex+=card(`Data to double-check <span class="hu-pill" style="--sc:${NEU}">${iss.length}</span>`,NEU,`<div class="mut">${iss.slice(0,3).map(x=>esc(name(S.students.find(s=>s.id===x.id))+': '+x.m)).join('<br>')}${iss.length>3?'<br>…':''}</div><div style="margin-top:8px"><button class="hu-lg" data-hu-act="chk">Review all</button></div>`);
   if(!lb||Date.now()-lb>7*864e5)ex+=card('Back up your grades',WARN,`<div class="mut">${lb?'Your last backup was '+Math.floor((Date.now()-lb)/864e5)+' days ago.':'No backup has been made yet.'} A copy on a flash drive protects a year of work.</div><div style="margin-top:8px"><button class="hu-lg" data-hu-act="bk">Download a backup now</button></div>`);
   if(!a)a=card('All clear',GOOD,`<div class="mut">Nobody is below ${P}, nobody is close to the line and every grade is entered. Nothing to chase today.</div>`,true);
@@ -2748,6 +2751,8 @@ function dataDlg(){
 
 // ---------- intervention notes ----------
 const IV_K=['Parent informed','Parent conference','Remedial / tutoring','Peer tutoring','Guidance referral','Home visit','Other'];
+const ivDue=e=>{if(!e.due||e.done)return '';const T=todayISO(),dd=Math.round((new Date(e.due+'T12:00:00')-new Date(T+'T12:00:00'))/864e5);return dd<0?`<span class="hu-pill" style="--sc:#c42828">overdue by ${-dd} day${-dd===1?'':'s'}</span>`:dd===0?'<span class="hu-pill" style="--sc:#c98a00">due today</span>':`<span class="hu-pill" style="--sc:var(--acc)">in ${dd} day${dd===1?'':'s'}</span>`};
+const ivX=e=>`${e.att?`<div class="mut">Attended: ${esc(e.att)}</div>`:''}${e.agr?`<div>Agreed: ${esc(e.agr)}</div>`:''}${e.due?`<div class="mut">Follow-up: ${esc(e.due)} ${ivDue(e)}</div>`:''}${e.sh?'<span class="hu-pill" style="--sc:var(--acc)">shared in parent report</span>':''}`;
 const ivAll=()=>{const o=[];for(const id in S.intv||{}){const s=S.students.find(x=>x.id===id);if(s)for(const e of S.intv[id])o.push({s,e})}return o};
 function intvDlg(id){
  const en=enrolled(),lt=lastTerm(),low=new Set(en.filter(s=>S.subjects.some(sb=>{const v=subGrade(s.id,sb,lt);return v!=null&&v<S.cfg.pass})).map(s=>s.id));
@@ -2761,17 +2766,21 @@ function intvDlg(id){
   for(const x of A)if(flt==='all'||(flt==='open'?!x.e.done:x.e.done))(g.get(x.s.id)||g.set(x.s.id,{s:x.s,L:[]}).get(x.s.id)).L.push(x.e);
   const G=[...g.values()].sort((a,b)=>name(a.s).localeCompare(name(b.s)));
   mb.innerHTML=`${tabsH()}<div class="row"><label style="flex:1">Show<select id="ivF">${[['all','All follow-ups'],['open','Still open'],['done','Done']].map(([v,l])=>`<option value="${v}" ${flt===v?'selected':''}>${l}</option>`).join('')}</select></label><span class="mut" style="align-self:flex-end">${A.length} follow-up${A.length===1?'':'s'} · ${op} open · ${new Set(A.map(x=>x.s.id)).size} learner${new Set(A.map(x=>x.s.id)).size===1?'':'s'}</span></div>`+
-   (G.map(({s,L})=>`<div class="hu-card" style="--sc:#c98a00;margin-top:10px"><h4 style="display:flex;align-items:center;gap:8px">${esc(name(s))} <span class="hu-pill" style="--sc:#c98a00">${L.filter(e=>!e.done).length} open</span><span style="flex:1"></span><button data-go="${s.id}">Open</button></h4>${L.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="hu-r" style="align-items:flex-start"><div style="min-width:86px" class="mut">${esc(e.d)}</div><div style="flex:1"><b>${esc(e.k)}</b>${e.done?' <span class="hu-pill" style="--sc:#1a7f37">done</span>':''}<div>${esc(e.t||'')}</div></div></div>`).join('')}</div>`).join('')||'<div class="mut" style="margin-top:10px">Nothing to show.</div>');
+   (G.map(({s,L})=>`<div class="hu-card" style="--sc:#c98a00;margin-top:10px"><h4 style="display:flex;align-items:center;gap:8px">${esc(name(s))} <span class="hu-pill" style="--sc:#c98a00">${L.filter(e=>!e.done).length} open</span><span style="flex:1"></span><button data-go="${s.id}">Open</button></h4>${L.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="hu-r" style="align-items:flex-start"><div style="min-width:86px" class="mut">${esc(e.d)}</div><div style="flex:1"><b>${esc(e.k)}</b>${e.done?' <span class="hu-pill" style="--sc:#1a7f37">done</span>':''}<div>${esc(e.t||'')}</div>${ivX(e)}</div></div>`).join('')}</div>`).join('')||'<div class="mut" style="margin-top:10px">Nothing to show.</div>');
   wireT();mb.querySelector('#ivF').onchange=e=>{flt=e.target.value;draw()};
   mb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{cur=b.dataset.go;tab='one';draw()})};
  const draw=()=>{if(tab==='all')return drawAll();const s=S.students.find(x=>x.id===cur),L=(S.intv?.[cur]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)||0),open=L.filter(x=>!x.done).length;
   mb.innerHTML=`${tabsH()}<div class="row"><label style="flex:1">Learner<select id="ivS">${en.map(x=>`<option value="${x.id}" ${x.id===cur?'selected':''}>${esc(name(x))}${low.has(x.id)?'  ⚠ below '+S.cfg.pass:''}</option>`).join('')}</select></label></div>
   <div class="hu-card" style="--sc:var(--acc);margin:10px 0"><h4>Add a follow-up</h4><div class="fg"><label>Date<input type="date" id="ivD" value="${td()}"></label><label>What was done<select id="ivK">${IV_K.map(k=>`<option>${k}</option>`).join('')}</select></label></div>
-   <label style="display:block;margin-top:8px">Notes<textarea id="ivT" rows="2" style="width:100%" placeholder="e.g. Called the mother; agreed on weekly tutoring after class"></textarea></label><div class="row" style="margin-top:8px"><button class="p" id="ivA">Add</button></div></div>
-  <div class="hu-card" style="--sc:#c98a00"><h4>${esc(name(s))} <span class="hu-pill" style="--sc:#c98a00">${open} open</span></h4>${L.map(e=>`<div class="hu-r" style="align-items:flex-start"><div style="min-width:86px" class="mut">${esc(e.d)}</div><div style="flex:1"><b>${esc(e.k)}</b>${e.done?' <span class="hu-pill" style="--sc:#1a7f37">done</span>':''}<div>${esc(e.t||'')}</div></div><button data-dn="${e.id}">${e.done?'Reopen':'Mark done'}</button><button class="d" data-dx="${e.id}" title="Delete">${ic('trash')}</button></div>`).join('')||'<div class="mut">Nothing logged yet.</div>'}</div>`;
+   <div class="fg" style="margin-top:8px"><label>Who attended<input id="ivW" placeholder="e.g. Mother, class adviser"></label><label>Follow-up date (optional)<input type="date" id="ivU"></label></div>
+   <label style="display:block;margin-top:8px">What was agreed<textarea id="ivG" rows="2" style="width:100%" placeholder="e.g. Weekly tutoring after class; mother will check the homework"></textarea></label>
+   <label style="display:block;margin-top:8px">Notes <span class="mut">(private, never printed in the parent report)</span><textarea id="ivT" rows="2" style="width:100%" placeholder="Anything you want to remember"></textarea></label>
+   <label class="r" style="margin-top:8px"><input type="checkbox" id="ivS"> Share the date, attendees, what was agreed and follow-up date in the parent report</label><div class="row" style="margin-top:8px"><button class="p" id="ivA">Add</button></div></div>
+  <div class="hu-card" style="--sc:#c98a00"><h4>${esc(name(s))} <span class="hu-pill" style="--sc:#c98a00">${open} open</span></h4>${L.map(e=>`<div class="hu-r" style="align-items:flex-start"><div style="min-width:86px" class="mut">${esc(e.d)}</div><div style="flex:1"><b>${esc(e.k)}</b>${e.done?' <span class="hu-pill" style="--sc:#1a7f37">done</span>':''}<div>${esc(e.t||'')}</div>${ivX(e)}</div><button data-sh="${e.id}" title="Show or hide this entry in the parent report">${e.sh?'Unshare':'Share'}</button><button data-dn="${e.id}">${e.done?'Reopen':'Mark done'}</button><button class="d" data-dx="${e.id}" title="Delete">${ic('trash')}</button></div>`).join('')||'<div class="mut">Nothing logged yet.</div>'}</div>`;
   mb.querySelector('#ivS').onchange=e=>{cur=e.target.value;draw()};wireT();
-  mb.querySelector('#ivA').onclick=()=>{const t=mb.querySelector('#ivT').value.trim(),k=mb.querySelector('#ivK').value;(S.intv??={})[cur]??=[];S.intv[cur].push({id:uid(),d:mb.querySelector('#ivD').value||td(),k,t,done:false});save();draw()};
+  mb.querySelector('#ivA').onclick=()=>{const t=mb.querySelector('#ivT').value.trim(),k=mb.querySelector('#ivK').value;(S.intv??={})[cur]??=[];S.intv[cur].push({id:uid(),d:mb.querySelector('#ivD').value||td(),k,t,done:false,att:mb.querySelector('#ivW').value.trim(),agr:mb.querySelector('#ivG').value.trim(),due:mb.querySelector('#ivU').value||'',sh:mb.querySelector('#ivS').checked});save();draw()};
   mb.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const e=S.intv[cur].find(x=>x.id===b.dataset.dn);e.done=!e.done;save();draw()});
+  mb.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const e=S.intv[cur].find(x=>x.id===b.dataset.sh);e.sh=!e.sh;save();draw()});
   mb.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){S.intv[cur]=S.intv[cur].filter(x=>x.id!==b.dataset.dx);save();draw()}})};
  draw()}
 
@@ -2876,6 +2885,7 @@ function toolsDlg(){
  T=[['paste','Paste grades from Excel','Copy grades from a subject teacher’s file and match them to your learners, with a preview.',''],
   ['docs','Letters, lists &amp; reports','Parent notice letter, card distribution sheet, honor roll, class profile, intervention report and the record of grade changes. Opens in Print.',''],
   ['batch','Parent reports for the class','One PDF with a parent report for every learner you pick, with remarks filled in from your bank. Opens a preview.',''],
+   ['risk','At-risk learners','Everyone below or close to the passing grade, with a falling average, or often absent. Reasons, your own limits, and shortcuts to a parent report or follow-up.',''],
    ['rem','Remarks bank','Edit the ready-made comments used to suggest a remark for each learner, in English and Filipino.',''],
    ['slip','Grade request slips','For each subject, the learners whose grades are still missing. Opens in Print.',''],
   ['cert','Honors certificates','Certificates of recognition for learners with an academic distinction. Opens in Print.',''],
@@ -2885,7 +2895,7 @@ function toolsDlg(){
   ['hist','Grade change history','See every grade change and its reason, put an old value back, or print the record.',''],
   ['year','Start a new school year','Save last year as a backup, then reset the class for the next one.','']],
  d=tlDlg('Tools',`<div class="hu-g" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${T.map(([k,t,x,b])=>`<button class="tlc" data-tl="${k}"><h4>${t}${b?` <span class="hu-pill" style="--sc:var(--acc)">${b}</span>`:''}</h4><div class="mut">${x}</div></button>`).join('')}</div>`,null,'',true);
- d.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(!b)return;d.querySelector('#mx').click();setTimeout(()=>({paste:pasteDlg,docs:()=>openDoc(PP.dc.k),batch:()=>batchReport(),rem:()=>remarksBank(),slip:slipTool,cert:()=>openDoc('cert'),promo:()=>openDoc('promo'),chk:dataDlg,intv:()=>intvDlg(),hist:histDlg,year:yearDlg}[b.dataset.tl])(),0)})}
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(!b)return;d.querySelector('#mx').click();setTimeout(()=>({paste:pasteDlg,docs:()=>openDoc(PP.dc.k),batch:()=>batchReport(),risk:()=>riskList(),rem:()=>remarksBank(),slip:slipTool,cert:()=>openDoc('cert'),promo:()=>openDoc('promo'),chk:dataDlg,intv:()=>intvDlg(),hist:histDlg,year:yearDlg}[b.dataset.tl])(),0)})}
 $('#bTl').onclick=toolsDlg;
 // ==== TOOLS-END ====
 // ==== DOCS-BEGIN ====
@@ -2966,7 +2976,7 @@ function profHtml(){const t=dcT(),P=S.cfg.pass,all=S.students,en=enrolled(),out=
  ${dcSigs('Prepared by:','Noted:')}</section>`}
 function intvHtml(){const D=PP.dc,L=ivAll().filter(x=>!D.open||!x.e.done).sort((a,b)=>name(a.s).localeCompare(name(b.s))||a.e.d.localeCompare(b.e.d)),ls=new Set(L.map(x=>x.s.id)).size,op=L.filter(x=>!x.e.done).length;
  return `<section class="sh port">${prHead('INTERVENTION REPORT',prInfo(''))}<div class="tlp">${ls} learner${ls===1?'':'s'} with follow-ups · ${L.length} ${L.length===1?'entry':'entries'} · ${op} still open · ${L.length-op} done</div>
- <table class="tlt"><thead><tr><th>Learner</th><th class="c" style="width:.9in">Date</th><th style="width:1.4in">Intervention</th><th>Notes</th><th class="c" style="width:.7in">Status</th></tr></thead><tbody>${L.map(x=>`<tr><td class="nm">${esc(name(x.s))}</td><td class="c">${esc(x.e.d)}</td><td>${esc(x.e.k)}</td><td class="nm">${esc(x.e.t||'')}</td><td class="c">${x.e.done?'Done':'Open'}</td></tr>`).join('')}</tbody></table>${dcSigs('Prepared by:','Noted:')}</section>`}
+ <table class="tlt"><thead><tr><th>Learner</th><th class="c" style="width:.9in">Date</th><th style="width:1.4in">Intervention</th><th>Notes</th><th class="c" style="width:.7in">Status</th></tr></thead><tbody>${L.map(x=>`<tr><td class="nm">${esc(name(x.s))}</td><td class="c">${esc(x.e.d)}</td><td>${esc(x.e.k)}</td><td class="nm">${esc(x.e.t||'')}${x.e.att?`<div><b>Attended:</b> ${esc(x.e.att)}</div>`:''}${x.e.agr?`<div><b>Agreed:</b> ${esc(x.e.agr)}</div>`:''}${x.e.due?`<div><b>Follow-up:</b> ${esc(x.e.due)}</div>`:''}</td><td class="c">${x.e.done?'Done':'Open'}</td></tr>`).join('')}</tbody></table>${dcSigs('Prepared by:','Noted:')}</section>`}
 const chgYears=()=>[...new Set([S.sy||'',...(S.hist||[]).map(x=>x.sy||S.sy||'')])].filter(Boolean);
 function chgRows(D){const P=S.cfg.pass,want=D.sy==='all'?null:(D.sy||S.sy||'');
  let L=(S.hist||[]).filter(x=>x.o!==''&&(D.rt==='all'||x.p||(x.r&&x.r!=='Correction'))&&(want===null||(x.sy||S.sy||'')===want)).map(x=>({x,s:S.students.find(a=>a.id===x.s),sb:S.subjects.find(a=>a.id===x.u)}));
@@ -3419,7 +3429,7 @@ window.attStats=function(id0,t0){
 // ============================================================ PARENT REPORT
 // One learner, print-ready: grades, how each grade was computed, attendance and (optionally) the record of grade changes.
 // For parent-teacher conferences and grade disputes. Opens from the right-click menu of a learner's name.
-const PRT={rem:{},o:{chart:1,brk:1,att:1,cls:1,rank:0,hist:0},b:{fill:1,lang:'en'}};
+const PRT={rem:{},o:{chart:1,brk:1,att:1,cls:1,rank:0,hist:0,fu:0},b:{fill:1,lang:'en'}};
 try{const j=JSON.parse(kvGet('gs-parent')||'{}');if(j&&j.o)Object.assign(PRT.o,j.o);if(j&&j.b)Object.assign(PRT.b,j.b)}catch(e){}
 const prtSave=()=>{try{kvSet('gs-parent',JSON.stringify({o:PRT.o,b:PRT.b}))}catch(e){}};
 const prtOpt=(k,l,sub)=>`<label class="prtk"><input type="checkbox" data-o="${k}" ${PRT.o[k]?'checked':''}><span><b>${l}</b>${sub?`<small class="mut">${sub}</small>`:''}</span></label>`;
@@ -3541,6 +3551,10 @@ function prtHtml(id,t,o,rem,only){
     <div class="sec"><div class="ct">Dates absent <span class="m">${R.abs.length} school day${R.abs.length===1?'':'s'}${R.runs.length&&R.runs.length<R.abs.length?` in ${R.runs.length} stretches`:''}</span></div>${dh||'<div class="empty">No absences recorded in this period.</div>'}</div>
     ${lc.length?`<div class="sec"><div class="ct">Late and cutting classes <span class="m">counted as present</span></div>${lc.map(([d,k])=>`<span class="dc ${k==='late'?'l':'c'}">${asD(d)} · ${k}</span>`).join('')}</div>`:''}
     <div class="note">Counts every school day from the first day of the period up to today; days without classes are left out. A day with no mark counts as present, and late or cutting classes count as present, as in the SF2.${!asSet()&&t<3?' Term dates have not been set, so the term’s dates are estimates.':''} Period: ${asLD(asRange(t)[0])} – ${asLD(asRange(t)[1])}.</div></div>`}}
+ // ---- follow-ups and conferences (from Intervention notes)
+ let fu='';
+ if(o.fu){const rg=asRange(t),A=((S.intv||{})[id]||[]).filter(e=>e.sh&&e.d>=rg[0]&&e.d<=rg[1]).sort((a,b)=>a.d.localeCompare(b.d)),fd2=x=>x?new Date(x+'T12:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'';
+  if(A.length)fu=`<div><h2>Conferences and follow-ups</h2><table class="gt"><thead><tr><th class="l">Date</th><th class="l">What was done</th><th class="l">Who attended</th><th class="l">What was agreed</th><th class="l">Follow-up</th></tr></thead><tbody>${A.map(e=>`<tr><td>${fd2(e.d)}</td><td>${esc(e.k)}</td><td>${esc(e.att||'')}</td><td>${esc(e.agr||'')}</td><td>${fd2(e.due)}${e.due&&e.done?' (done)':''}</td></tr>`).join('')}</tbody></table></div>`}
  // ---- record of grade changes
  let hist='';
  if(o.hist){
@@ -3555,7 +3569,7 @@ function prtHtml(id,t,o,rem,only){
 <div class="cards">${cards.join('')}</div>
 <ul class="pts">${pts.map(p=>`<li>${p}</li>`).join('')}</ul>
 <div><h2>Grades · ${esc(per)}</h2>${gt}<div class="note">${PR_LEG()}</div></div>
-${charts}${brk}${att}${hist}
+${charts}${brk}${att}${fu}${hist}
 <div class="sec"><h2>Teacher’s remarks</h2><div class="remarks" data-id="${esc(id)}" contenteditable="true" data-ph="Click here to type your remarks or the agreed next steps…">${esc(rem||'')}</div>
 <div class="sig"><div><b>${esc(C.adviser||'')}</b>${esc(C.adviserDesig||'Class adviser')}</div><div><b>&nbsp;</b>Parent / Guardian — signature over printed name and date</div></div></div>
 <div class="foot">Generated by Gradesheet · ${esc(today)}</div>
@@ -3587,7 +3601,7 @@ window.parentReport=async function(id0){
   mb.innerHTML=`<div class="lsn"><button class="lsPrev" title="Previous learner (←)" aria-label="Previous learner"${i<=0?' disabled':''}>◀</button><select class="lsS" aria-label="Learner">${lsOpts(list,id)}</select><button class="lsNext" title="Next learner (→)" aria-label="Next learner"${i>=list.length-1?' disabled':''}>▶</button></div>
    <div class="prh">Period</div><div class="tabs seg" style="width:max-content;max-width:100%;flex-wrap:wrap">${GP.map((l,k)=>`<button data-p="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div>
    <div class="prh">Include</div>
-   ${opt('chart','Charts','General average by term and subject grades')}${opt('brk','How each grade was computed','Scores per component, weights and the formulas used')}${opt('att','Attendance','Monthly rate and the dates absent')}${opt('cls','Class average comparison','Shows how the class did, without names')}${opt('rank','Class standing (rank)','Hidden by default; turn on only if the parent asks')}${opt('hist','Record of grade changes','Scores that were edited after they were first entered')}
+   ${opt('chart','Charts','General average by term and subject grades')}${opt('brk','How each grade was computed','Scores per component, weights and the formulas used')}${opt('att','Attendance','Monthly rate and the dates absent')}${opt('cls','Class average comparison','Shows how the class did, without names')}${opt('rank','Class standing (rank)','Hidden by default; turn on only if the parent asks')}${opt('fu','Shared conferences and follow-ups','Only entries you marked “share” in Intervention notes. Private notes are never included.')}${opt('hist','Record of grade changes','Scores that were edited after they were first entered')}
    <div class="prh">Remarks</div><div style="display:flex;gap:6px;align-items:center"><select data-lang style="flex:1"><option value="en"${PRT.b.lang==='en'?' selected':''}>English</option><option value="fil"${PRT.b.lang==='fil'?' selected':''}>Filipino</option></select><button id="rSug" title="Fill the remarks box from this learner’s grades and attendance">Suggest remark</button></div><button id="rBank" style="margin-top:6px">Remarks bank…</button>
    <div class="prh">Paper</div><select data-paper style="width:100%">${[['long','Long bond 8.5 × 13 in'],['legal','Legal 8.5 × 14 in'],['letter','Letter 8.5 × 11 in'],['a4','A4']].map(([v,l])=>`<option value="${v}"${PP.paper===v?' selected':''}>${l}</option>`).join('')}</select>
    <button id="rAll" style="margin-top:14px;width:100%">Print for the whole class…</button>
@@ -3679,11 +3693,11 @@ window.remarksBank=function(){
  draw()};
 
 // ---- Parent reports for the whole class: one PDF, one report per page set.
-window.batchReport=async function(){
+window.batchReport=async function(pre){
  const list=lsList().filter(s=>s.status!=='out');
  if(!list.length){alert('There are no enrolled learners yet.');return}
  await prLogo();
- const P=+S.cfg.pass;let t=Math.max(0,Math.min(3,+term||0)),sel=new Set(list.map(s=>s.id)),token=0,used={},tm=0;
+ const P=+S.cfg.pass;let t=pre&&pre.t!=null?+pre.t:Math.max(0,Math.min(3,+term||0)),sel=new Set(pre&&pre.ids&&pre.ids.length?list.filter(s=>pre.ids.includes(s.id)).map(s=>s.id):list.map(s=>s.id)),token=0,used={},tm=0;
  const d=modal('Parent reports for the class','',null);d.classList.add('setd','prd','prt');d.querySelector('#mx').textContent='Close';
  const mb=d.querySelector('#mb'),ft=d.querySelector('.ft'),wr=document.createElement('div'),lp=document.createElement('div'),pv=document.createElement('div'),st=document.createElement('span');
  wr.className='prw';lp.className='prl';pv.className='prv';pv.style.position='relative';st.className='mut';st.style.cssText='margin-right:auto;align-self:center';ft.prepend(st);
@@ -3712,7 +3726,7 @@ window.batchReport=async function(){
    <div class="prh">Learners <span class="mut" id="bcnt" style="text-transform:none;letter-spacing:0;font-weight:400"></span></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button data-q="all">All</button><button data-q="none">None</button><button data-q="low" title="Learners whose general average for this period is below the passing grade">Below passing</button></div>
    <div style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px">${rows}</div>
-   <div class="prh">Include</div>${prtOpt('chart','Charts')}${prtOpt('brk','How each grade was computed')}${prtOpt('att','Attendance')}${prtOpt('cls','Class average comparison')}${prtOpt('rank','Class standing (rank)')}${prtOpt('hist','Record of grade changes')}
+   <div class="prh">Include</div>${prtOpt('chart','Charts')}${prtOpt('brk','How each grade was computed')}${prtOpt('att','Attendance')}${prtOpt('cls','Class average comparison')}${prtOpt('rank','Class standing (rank)')}${prtOpt('fu','Shared conferences and follow-ups','Only entries marked “share”. Private notes are never included.')}${prtOpt('hist','Record of grade changes')}
    <div class="prh">Remarks</div>${(()=>{return `<label class="prtk"><input type="checkbox" data-fill ${PRT.b.fill?'checked':''}><span><b>Fill in remarks from the bank</b><small class="mut">Suggested from each learner’s grades and attendance. You can edit any of them in the preview.</small></span></label>
    <div style="display:flex;gap:6px;align-items:center;margin-top:4px"><select data-lang style="flex:1"><option value="en"${PRT.b.lang==='en'?' selected':''}>English</option><option value="fil"${PRT.b.lang==='fil'?' selected':''}>Filipino</option></select><button id="bBank">Remarks bank…</button></div>`})()}
    <div class="prh">Paper</div><select data-paper style="width:100%">${[['long','Long bond 8.5 × 13 in'],['legal','Legal 8.5 × 14 in'],['letter','Letter 8.5 × 11 in'],['a4','A4']].map(([v,l])=>`<option value="${v}"${PP.paper===v?' selected':''}>${l}</option>`).join('')}</select>
@@ -3734,6 +3748,58 @@ window.batchReport=async function(){
  for(const[bid,txt,m]of[['prSv','Save as one PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.disabled=true;b.onclick=()=>run(m);ft.append(b);btns.push(b)}
  d.addEventListener('close',()=>{token++;PRM=null;clearTimeout(tm)});
  draw();build()};
+
+// ============================================================ AT-RISK LEARNERS
+// Every learner who needs a closer look, with the reasons, for the chosen period. Complements Heads up (which shows only the top few).
+const RKc=()=>Object.assign({},DEF.risk,S.cfg.risk||{});   // limits live in Settings › Grading
+function riskRows(t){
+ const RK=RKc(),P=+S.cfg.pass,subs=S.subjects,en=S.students.filter(s=>s.status!=='out'),out=[];
+ for(const s of en){
+  const rs=[];let score=0;
+  const g=subs.map(sub=>({sub,v:subGrade(s.id,sub,t)})),have=g.filter(x=>x.v!=null),low=have.filter(x=>x.v<P),near=have.filter(x=>x.v>=P&&x.v<P+RK.near),miss=g.filter(x=>x.v==null),
+   tg=[0,1,2,3].map(k=>genAvg(s.id,k)),gd=lsDelta(tg,t),R=asCalc(s,t),open=((S.intv||{})[s.id]||[]).filter(e=>!e.done).length;
+  if(low.length){rs.push({k:'low',c:'bad',t:`Below ${P}: ${low.map(x=>(sn(x.sub)||x.sub.name)+' '+fmt(x.v)).join(', ')}`});score+=3+low.length}
+  if(near.length){rs.push({k:'near',c:'warn',t:`Close to ${P}: ${near.map(x=>(sn(x.sub)||x.sub.name)+' '+fmt(x.v)).join(', ')}`});score+=1}
+  if(t>0&&gd!=null&&gd<=-RK.drop){rs.push({k:'drop',c:'warn',t:`General average down ${Math.abs(gd).toFixed(1)} points`});score+=2}
+  if(R&&R.act&&R.cRate!=null&&R.cRate<100){   // attendance only counts when the class has recorded absences; otherwise no marks would look like perfect attendance
+   if(R.rate<RK.att){rs.push({k:'att',c:'warn',t:`Attendance ${R.rate.toFixed(1)}% (${R.abs.length} absent)`});score+=2}
+   const L=R.longest?R.longest.length:0;if(L>=RK.streak){rs.push({k:'att',c:'bad',t:`${L} school days absent in a row`});score+=2}}
+  if(have.length&&miss.length){rs.push({k:'miss',c:'mut',t:`No grade yet: ${miss.map(x=>sn(x.sub)||x.sub.name).join(', ')}`});score+=.5}
+  if(rs.length)out.push({s,gen:tg[t],rs,score,open})}
+ return out.sort((a,b)=>b.score-a.score||name(a.s).localeCompare(name(b.s)))}
+window.riskList=function(){
+ const en=S.students.filter(s=>s.status!=='out');if(!en.length){alert('Add learners first.');return}
+ let t=Math.max(0,Math.min(3,+term||0)),flt='all',sel=new Set(),rows=[];
+ const d=modal('At-risk learners','',null);d.classList.add('setd');const mx=d.querySelector('#mx');mx.textContent='Close';
+ const mb=d.querySelector('#mb'),ft=d.querySelector('.ft'),bP=document.createElement('button'),bL=document.createElement('button');
+ bP.textContent='Parent reports for selected…';bL.textContent='Print list…';bP.disabled=true;ft.append(bP,bL);
+ const shown=()=>rows.filter(r=>flt==='all'||r.rs.some(x=>x.k===flt));
+ const sync=()=>{bP.disabled=!sel.size;bP.textContent=sel.size?`Parent reports for ${sel.size} selected…`:'Parent reports for selected…';const c=mb.querySelector('#rkc');if(c)c.textContent=`${shown().length} of ${en.length} learners`};
+ const list=()=>{const L=shown();mb.querySelector('#rkl').innerHTML=L.map(r=>`<div class="hu-card" style="--sc:${r.rs.some(x=>x.c==='bad')?'#c42828':'#c98a00'};margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label class="prtk" style="padding:0;flex:1;min-width:200px"><input type="checkbox" data-r="${esc(r.s.id)}" ${sel.has(r.s.id)?'checked':''}><span><b>${esc(name(r.s))}</b> <span class="mut">${r.gen==null?'no grades':'average '+fmt(r.gen)}</span>${r.open?` <span class="hu-pill" style="--sc:var(--acc)">${r.open} open follow-up${r.open===1?'':'s'}</span>`:''}</span></label><button data-pr="${esc(r.s.id)}">Parent report</button><button data-fu="${esc(r.s.id)}">Follow-ups</button></div>
+    <div style="margin-top:4px">${r.rs.map(x=>`<span class="rkch ${x.c}">${esc(x.t)}</span>`).join('')}</div></div>`).join('')||'<div class="mut" style="padding:10px 0">Nobody matches. Nobody is flagged with the limits above for this period.</div>';
+  mb.querySelectorAll('[data-r]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.r):sel.delete(c.dataset.r);sync()});
+  mb.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>parentReport(b.dataset.pr));
+  mb.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>intvDlg(b.dataset.fu));sync()};
+ const draw=()=>{const RK=RKc();rows=riskRows(t);sel=new Set([...sel].filter(id=>rows.some(r=>r.s.id===id)));
+  mb.innerHTML=`<p class="mut" style="margin:0 0 8px">Learners below or close to the passing grade, with a falling average, or with many absences. The most urgent are first. Change the limits to fit your school.</p>
+   <div class="tabs seg" style="width:max-content;max-width:100%;flex-wrap:wrap;margin-bottom:10px">${GP.map((l,k)=>`<button data-p="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div>
+   <div class="mut" style="margin:0 0 8px">Limits: within ${RK.near} point${RK.near===1?'':'s'} of ${S.cfg.pass}, average down ${RK.drop} or more, attendance below ${RK.att}%, ${RK.streak} or more days absent in a row. <a href="#" id="rkSet">Change in Settings</a></div>
+   <div class="row" style="margin:8px 0"><label style="flex:1">Show<select id="rkf">${[['all','Everyone flagged'],['low','Below the passing grade'],['near','Close to the line'],['drop','Average dropping'],['att','Attendance'],['miss','Missing grades']].map(([v,l])=>`<option value="${v}"${flt===v?' selected':''}>${l}</option>`).join('')}</select></label><span class="mut" id="rkc" style="align-self:flex-end"></span></div>
+   <div style="display:flex;gap:6px;margin-bottom:8px"><button data-q="all">Select all shown</button><button data-q="none">Clear</button></div><div id="rkl"></div>`;
+  mb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{t=+b.dataset.p;draw()});
+  mb.querySelector('#rkSet').onclick=e=>{e.preventDefault();mx.click();setTimeout(()=>settings('g'),0)};
+  mb.querySelector('#rkf').onchange=e=>{flt=e.target.value;list()};
+  mb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(b.dataset.q==='all')shown().forEach(r=>sel.add(r.s.id));else sel.clear();mb.querySelectorAll('[data-r]').forEach(c=>c.checked=sel.has(c.dataset.r));sync()});
+  list()};
+ bP.onclick=()=>{const ids=[...sel],tt=t;mx.click();setTimeout(()=>batchReport({ids,t:tt}),0)};
+ bL.onclick=async()=>{const RK=RKc(),L=shown(),per=t===3?'Entire year':TERMS[t],C=S.cls||{},today=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+  const html=prtDoc(`<div class="page"><div style="text-align:center"><div style="font-weight:700;font-size:12pt">${esc((C.school||'').toUpperCase())}</div><div class="tt" style="margin-top:6px">AT-RISK LEARNERS</div><div class="tts">${esc(per)} · SY ${esc(S.sy||'')} · ${esc([S.gl&&(/^\\d+$/.test(S.gl)?'Grade '+S.gl:S.gl),S.sec].filter(Boolean).join(' – '))}</div></div>
+   <table class="gt"><thead><tr><th class="l">#</th><th class="l">Learner</th><th class="r">Gen. avg</th><th class="l">Reasons</th><th class="r">Open follow-ups</th></tr></thead><tbody>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(name(r.s))}</td><td class="r">${r.gen==null?'':fmt(r.gen)}</td><td>${r.rs.map(x=>esc(x.t)).join('<br>')}</td><td class="r">${r.open||''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nobody matches.</td></tr>'}</tbody></table>
+   <div class="note">Limits used: within ${RK.near} point(s) of ${S.cfg.pass}; average dropped by ${RK.drop} or more; attendance below ${RK.att}%; ${RK.streak} or more days absent in a row. Prepared ${esc(today)}${C.adviser?' by '+esc(C.adviser):''}. Confidential: for teacher use.</div></div>`,'At-risk learners','');
+  if(window.gsPrint){const r=await gsPrint.run(html,{mode:'print',fileName:'AtRisk-'+(t===3?'Year':'Term'+(t+1)),css:true,paper:PP.paper});if(r&&r.error)alert('Print failed: '+r.error)}
+  else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
+ draw()};
+document.head.append(Object.assign(document.createElement('style'),{textContent:`.rkch{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;margin:2px 5px 2px 0;border:1px solid var(--line)}.rkch.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 9%,transparent)}.rkch.warn{border-color:#c98a0088;background:#c98a0016}.rkch.mut{color:var(--mut)}`}));
 })();
 
 // ===== top bar overflow: when the window is too narrow, the last icon buttons move into a » menu =====
