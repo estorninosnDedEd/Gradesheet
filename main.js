@@ -185,6 +185,7 @@ const PAPER = {
   letter: { width: 8.5,  height: 11 },
   legal:  { width: 8.5,  height: 14 },
   long:   { width: 8.5,  height: 13 },
+  a5:     { width: 5.83, height: 8.27 },   // SF9 report card
 };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -261,7 +262,10 @@ ipcMain.handle('gs:print', async (_e, { html, opts }) => {
         { silent: false, printBackground: true, landscape: !!opts.landscape,
           pageSize: { width: Math.round(paper.width * 25400), height: Math.round(paper.height * 25400) }, // microns
           margins: { marginType: 'default' } },
-        (ok, reason) => res({ ok, error: ok ? null : reason })));
+        (ok, reason) => {
+          const canceled = !ok && /cancel/i.test(String(reason || ''));   // user closed the OS print dialog
+          res({ ok, canceled, error: ok || canceled ? null : (reason || 'Unknown printer error') });
+        }));
     }
 
     const pdf = await pw.webContents.printToPDF(pdfOpts(opts));
