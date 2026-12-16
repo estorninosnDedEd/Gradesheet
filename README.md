@@ -1,4 +1,6 @@
-# E-Gradesheet by NSE
+# Adviser’s Desk by NSE
+
+*Formerly E-Gradesheet. Your class files and updates carry over.*
 
 A free desktop app for Filipino teachers to keep grades, attendance and learner records in one place, and to print the DepEd forms that come out of them.
 
@@ -44,7 +46,7 @@ Your class lives in a single `.gradesheet` file on your own computer. There is n
 
 1. Go to the [Releases](../../releases) page.
 2. Download the latest Windows installer and run it.
-3. Open E-Gradesheet. The setup guide walks you through your class details, grading rules, subjects and SF1 import.
+3. Open Adviser’s Desk. The setup guide walks you through your class details, grading rules, subjects and SF1 import.
 
 The installed app checks GitHub for new versions on its own and installs them when you restart.
 
@@ -96,7 +98,7 @@ Write the release description in plain language, with a short heading and bullet
 
 ## Support the project
 
-Gradesheet is free, with no ads and no locked features. If it has saved you time and you would like to help keep it going, there is a GCash QR code under *Settings → Donate* in the app. Sharing it with a fellow teacher and sending suggestions help just as much.
+Adviser’s Desk is free, with no ads and no locked features. If it has saved you time and you would like to help keep it going, there is a GCash QR code under *Settings → Donate* in the app. Sharing it with a fellow teacher and sending suggestions help just as much.
 
 ## Feedback
 
@@ -106,11 +108,11 @@ Found a bug? You can also [open an issue](../../issues).
 
 ## Disclaimer
 
-Gradesheet follows published DepEd guidance (including DepEd Order No. 015, s. 2026 for descriptors and DepEd Order No. 36, s. 2016 for honors) as checked when each version was built. It is not an official DepEd product. Always confirm rules and printed forms against the latest DepEd issuance and your school head before submitting.
+Adviser’s Desk follows published DepEd guidance (including DepEd Order No. 015, s. 2026 for descriptors and DepEd Order No. 36, s. 2016 for honors) as checked when each version was built. It is not an official DepEd product. Always confirm rules and printed forms against the latest DepEd issuance and your school head before submitting.
 
 ## License
 
-Gradesheet is free to use and share, but it is not open source. You may install and use the app at no cost, and you may pass the unmodified installer on to other teachers for free. You may not sell it, modify it, or reuse its code. The source is published so it can be read and reviewed. See [LICENSE](LICENSE) for the full terms.
+Adviser’s Desk is free to use and share, but it is not open source. You may install and use the app at no cost, and you may pass the unmodified installer on to other teachers for free. You may not sell it, modify it, or reuse its code. The source is published so it can be read and reviewed. See [LICENSE](LICENSE) for the full terms.
 
 The DepEd seal and wordmark are not covered by this license. They belong to the Department of Education and are used here only to format official-style reports.
 
