@@ -1,4 +1,4 @@
-// main.js — Electron main process for the Gradesheet app.
+// main.js — Electron main process for the Adviser’s Desk app.
 const { app, BrowserWindow, ipcMain, dialog, Menu, shell, nativeTheme, clipboard, nativeImage, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -71,7 +71,7 @@ function createWindow() {
     },
   });
   Menu.setApplicationMenu(null);
-  win.on('page-title-updated', e => e.preventDefault());               // keep our "Gradesheet - file name" title
+  win.on('page-title-updated', e => e.preventDefault());               // keep our "Adviser’s Desk - file name" title
   win.webContents.on('did-finish-load', titleFor);
   win.webContents.on('did-finish-load', applyUiZoom);                  // the page reloads when a file is opened: re-apply
   win.on('moved', applyUiZoom);                                        // dragged to a monitor with a different scaling
@@ -313,14 +313,14 @@ try { curFile = JSON.parse(fs.readFileSync(FILE_CFG(), 'utf8')).file || null; } 
 const isGs = p => typeof p === 'string' && /\.gradesheet$/i.test(p);
 const argFile = argv => (argv || []).slice(1).find(a => isGs(a) && fs.existsSync(a));
 function titleFor() {
-  if (win && !win.isDestroyed()) win.setTitle(curFile ? `Gradesheet — ${path.basename(curFile)}` : 'Gradesheet');
+  if (win && !win.isDestroyed()) win.setTitle(curFile ? `Adviser’s Desk — ${path.basename(curFile)}` : 'Adviser’s Desk');
 }
 function rememberFile(p) {
   curFile = p;
   try { fs.writeFileSync(FILE_CFG(), JSON.stringify({ file: p })); } catch (e) {}
   titleFor();
 }
-const FILTERS = [{ name: 'Gradesheet file', extensions: ['gradesheet'] }];
+const FILTERS = [{ name: 'Adviser’s Desk file', extensions: ['gradesheet'] }];
 const writeAtomic = (p, text) => { const tmp = p + '.tmp'; fs.writeFileSync(tmp, text, 'utf8'); fs.renameSync(tmp, p); };
 
 // First write of each day: keep what the file held before, newest 30 copies overall.
@@ -348,7 +348,7 @@ function doSave(text) {
 const looksRight = t => { const o = JSON.parse(t); return !!o && (o.gsNew || (o.students && o.subjects)); };
 function adopt(p) {                                                     // validate, remember, then reload the app on it
   try {
-    if (!looksRight(fs.readFileSync(p, 'utf8'))) throw new Error('This is not a Gradesheet file.');
+    if (!looksRight(fs.readFileSync(p, 'utf8'))) throw new Error('This is not a Adviser’s Desk file.');
   } catch (err) { return { error: 'That file could not be opened: ' + (err && err.message || err) }; }
   rememberFile(p);
   setImmediate(() => { if (win && !win.isDestroyed()) win.webContents.reload(); });

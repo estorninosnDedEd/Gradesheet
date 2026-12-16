@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Gradesheet</title>
+<html lang="en"><head><meta charset="utf-8"><title>Adviser’s Desk</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f6f6f4;--panel:#fff;--ink:#26231d;--mut:#756e60;--line:#d9d5cb;--acc:#f0a500;--acct:#8a5200;--accl:#fff3d6;--bad:#c4281c;--hd:#faf8f2;--inb:#8c8678;--ib:#fff;--bb:#b9b4a6}
@@ -352,11 +352,11 @@ html #hMenu button:hover:not(:disabled){background:var(--accl);color:var(--acct)
 html #hMenu button:disabled{opacity:.4}
 </style></head><body>
 <header>
- <h1 data-i="logo">Gradesheet</h1>
+ <h1 data-i="logo">Adviser’s Desk</h1>
  <nav class="folder"><button id="tS" data-i="table">Gradesheet</button><button id="tD" data-i="person">Student data</button><button id="tA" data-i="cal">Attendance</button><button id="tT" data-i="chart">Charts</button></nav>
  <div class="sp" id="secDeco" aria-hidden="true"><span></span></div>
  <button id="abW" hidden title="Automatic backup needs your permission to write to the folder">⚠ Allow auto-backup</button>
- <button id="bTl" data-i="tools" title="Tools" aria-label="Tools"></button><button id="bHu" data-i="heads" title="Heads up" aria-label="Heads up"></button><button id="bPrn" data-i="print" title="Print (Ctrl+P)" aria-label="Print"></button><button id="bUn" data-i="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button><button id="bRe" data-i="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button><button id="bSup" data-i="heart" title="Support E-Gradesheet" aria-label="Support E-Gradesheet"></button><button id="bSet" data-i="gear" title="Settings" aria-label="Settings"></button>
+ <button id="bTl" data-i="tools" title="Tools" aria-label="Tools"></button><button id="bHu" data-i="heads" title="Heads up" aria-label="Heads up"></button><button id="bPrn" data-i="print" title="Print (Ctrl+P)" aria-label="Print"></button><button id="bUn" data-i="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button><button id="bRe" data-i="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button><button id="bSup" data-i="heart" title="Support Adviser’s Desk" aria-label="Support Adviser’s Desk"></button><button id="bSet" data-i="gear" title="Settings" aria-label="Settings"></button>
 </header>
 <main id="m"></main>
 <div id="termDeco" aria-hidden="true" hidden><span></span></div>
@@ -418,11 +418,11 @@ function updAsk(force){
  if(UPD.state!=='ready'||(!force&&updAsked===UPD.version))return;
  if(!force&&document.querySelector('dialog[open]')){setTimeout(updAsk,15000);return}      // never interrupt a dialog the teacher is using
  updAsked=UPD.version;
- const d=modal('Update ready',`<p style="margin:0 0 8px">Gradesheet <b>${esc(UPD.version)}</b> has been downloaded.</p><p class="mut" style="margin:0">Your work is saved automatically. The app will close and open again by itself; it takes a few seconds.</p>`,d=>{updRestart(d);return false},'Restart and update');
+ const d=modal('Update ready',`<p style="margin:0 0 8px">Adviser’s Desk <b>${esc(UPD.version)}</b> has been downloaded.</p><p class="mut" style="margin:0">Your work is saved automatically. The app will close and open again by itself; it takes a few seconds.</p>`,d=>{updRestart(d);return false},'Restart and update');
  d.querySelector('#mx').textContent='Later'}
 async function updRestart(d){
  d.querySelector('h2').textContent='Updating…';
- d.querySelector('#mb').innerHTML='<p style="margin:0 0 8px">Installing version '+esc(UPD.version)+'. Please wait. Gradesheet will restart by itself.</p><p class="mut" style="margin:0">Do not turn off the computer.</p>';
+ d.querySelector('#mb').innerHTML='<p style="margin:0 0 8px">Installing version '+esc(UPD.version)+'. Please wait. Adviser’s Desk will restart by itself.</p><p class="mut" style="margin:0">Do not turn off the computer.</p>';
  d.querySelector('.ft').hidden=true;
  d.querySelector('#mb').insertAdjacentHTML('beforeend','<div class="ubar"><i></i></div>');
  try{await flushNow()}catch(e){}
@@ -432,7 +432,7 @@ async function updRestart(d){
 // Status bar (bottom): shows "Downloading update 88%" while the update downloads quietly, then "Update ready · Restart".
 function updBar(){const e=document.getElementById('sbUpd');if(!e)return;const st=UPD.state;
  if(st==='downloading'){const p=Math.max(0,Math.min(100,Math.round(+UPD.percent||0)));e.hidden=false;e.className='';e.onclick=e.onkeydown=null;e.removeAttribute('tabindex');e.removeAttribute('aria-label');
-  e.title='Downloading Gradesheet '+(UPD.version||'')+' in the background';e.innerHTML=`<span>Downloading update ${p}%</span><span class="sbu-b"><i style="width:${p}%"></i></span>`}
+  e.title='Downloading Adviser’s Desk '+(UPD.version||'')+' in the background';e.innerHTML=`<span>Downloading update ${p}%</span><span class="sbu-b"><i style="width:${p}%"></i></span>`}
  else if(st==='ready'){e.hidden=false;e.className='rdy';e.tabIndex=0;e.title='Restart to finish updating';e.innerHTML=`Update ${esc(UPD.version||'')} ready · <b>Restart</b>`;
   e.onclick=()=>updAsk(true);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();updAsk(true)}}}
  else e.hidden=true}
@@ -451,7 +451,7 @@ function cleanNotes(raw){raw=String(raw||'');
   walk(c);if(OK.has(c.tagName)){for(const a of [...c.attributes])c.removeAttribute(a.name)}else c.replaceWith(...c.childNodes)}};   // links etc. keep their text only
  walk(doc.body);return doc.body.innerHTML.trim()}
 function showWhatsNew(w,then){
- const d=modal(`What’s new in Gradesheet ${esc(w.version||'')}`,`<p class="mut" style="margin:0 0 10px">Gradesheet was updated. Here is what changed.</p><div class="wn">${cleanNotes(w.notes)||'<p class="mut">No details were written for this version.</p>'}</div>`,null);
+ const d=modal(`What’s new in Adviser’s Desk ${esc(w.version||'')}`,`<p class="mut" style="margin:0 0 10px">Adviser’s Desk was updated. Here is what changed.</p><div class="wn">${cleanNotes(w.notes)||'<p class="mut">No details were written for this version.</p>'}</div>`,null);
  d.classList.add('wnd');const x=d.querySelector('#mx');x.textContent='Got it';x.classList.add('p');
  d.addEventListener('close',()=>{try{GU.notesSeen()}catch(e){}if(then)setTimeout(then,200)});setTimeout(()=>x.focus());return d}
 // Donate tab: the GCash QR is read from assets/gcash-qr.png (like the logos). Or paste a data: URL here to build it into the app.
@@ -465,8 +465,8 @@ const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSf260aibVswlOwcoUL8
 const sendFeedback=()=>{try{window.open(FEEDBACK_URL,'_blank')}catch(e){}};   // the app opens http(s) links in the default browser
 // Paste the donor form link here (details of the donation + consent to be listed). The link stays hidden while empty.
 const DONOR_URL='https://forms.gle/5kq8yWyzVFUAaSeaA';
-const donHtml=()=>`<section class="ap don"><div class="don-top"><div class="don-heart" aria-hidden="true">♥</div><div><b style="font-size:15.5px">Gradesheet is free, and it is staying free.</b><div class="mut" style="margin-top:2px">No ads, no locked features, no subscription.</div></div></div>
-   <p>Hello, and thank you for using Gradesheet! It was built to take some of the paperwork off your evenings and weekends, so you have more time for your learners and for yourself.</p>
+const donHtml=()=>`<section class="ap don"><div class="don-top"><div class="don-heart" aria-hidden="true">♥</div><div><b style="font-size:15.5px">Adviser’s Desk is free, and it is staying free.</b><div class="mut" style="margin-top:2px">No ads, no locked features, no subscription.</div></div></div>
+   <p>Hello, and thank you for using Adviser’s Desk! It was built to take some of the paperwork off your evenings and weekends, so you have more time for your learners and for yourself.</p>
    <p>If it has saved you time and you would like to help keep it going, a donation of any amount is warmly appreciated. It supports the hours that go into updates, fixes and new features. Even a small amount makes a real difference.</p>
    <p class="mut">Can’t give right now? That is completely fine. Using the app, sharing it with a fellow teacher and sending your suggestions already help a lot.</p>
    <div class="don-qr" id="qrBox"><span class="mut">Loading…</span></div>
@@ -479,16 +479,16 @@ const paWords=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().split(/
 async function paMe(){const w=paWords((S.cls||{}).adviser||'');if(w.length<2||!PATRONS.length)return null;
  const tries=[w,...(w.length>2?w.slice(1,-1).map((_,i)=>w.filter((x,j)=>j!==i+1)):[])];
  try{for(const t of tries){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('eg-patron:'+[...t].sort().join(' '))),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),p=PATRONS.find(p=>p.h===h);if(p)return p}}catch(e){}return null}
-const paHeart=async()=>{const me=await paMe(),b=$('#bSup');if(b){b.classList.toggle('patron',!!me);b.title=me?'Thank you for your support':'Support E-Gradesheet'}return me};
+const paHeart=async()=>{const me=await paMe(),b=$('#bSup');if(b){b.classList.toggle('patron',!!me);b.title=me?'Thank you for your support':'Support Adviser’s Desk'}return me};
 document.head.append(Object.assign(document.createElement('style'),{textContent:'#bSup.patron svg,#bSup.patron svg path{fill:#d6336c;stroke:#d6336c}.pa2{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.pa2>.don{flex:2 1 320px}.pa2>.paw{flex:1 1 180px}.paw ul{list-style:none;margin:8px 0 0;padding:0;max-height:340px;overflow:auto}.paw li{padding:4px 0}'}));
 setTimeout(paHeart,1500);setInterval(paHeart,30000);
-const paThanks=me=>`<section class="ap don" style="text-align:center"><div style="font-size:54px;color:#d6336c" aria-hidden="true">♥</div><b style="font-size:17px">Maraming salamat po!</b><p>Your support keeps Gradesheet free for every teacher.</p><p class="mut">Your initials, <b>${esc(me.n)}</b>, appear in the supporters list on other computers. <a href="#" data-fb>Request removal</a></p></section>`;
+const paThanks=me=>`<section class="ap don" style="text-align:center"><div style="font-size:54px;color:#d6336c" aria-hidden="true">♥</div><b style="font-size:17px">Maraming salamat po!</b><p>Your support keeps Adviser’s Desk free for every teacher.</p><p class="mut">Your initials, <b>${esc(me.n)}</b>, appear in the supporters list on other computers. <a href="#" data-fb>Request removal</a></p></section>`;
 // "Support" heart in the top bar: opens the donation message on its own (no file password needed, unlike Settings)
 async function donateDlg(){
  if(document.getElementById('donDlg'))return;
  const me=await paHeart();if(document.getElementById('donDlg'))return;
  const wall=`<section class="ap paw"><b>Our supporters</b>${PATRONS.length?`<ul>${PATRONS.map(p=>`<li>♥ ${esc(p.n)}</li>`).join('')}</ul>`:'<div class="mut" style="margin-top:8px">Names appear here, with permission.</div>'}</section>`;
- const d=modal('Support E-Gradesheet',`<div class="pa2">${me?paThanks(me):donHtml()}${wall}</div>`,null);d.style.width='min(780px,94vw)';d.style.maxWidth='94vw';d.id='donDlg';d.classList.add('dond');
+ const d=modal('Support Adviser’s Desk',`<div class="pa2">${me?paThanks(me):donHtml()}${wall}</div>`,null);d.style.width='min(780px,94vw)';d.style.maxWidth='94vw';d.id='donDlg';d.classList.add('dond');
  const x=d.querySelector('#mx');x.textContent='Close';x.classList.add('p');donQr(d.querySelector('#mb'))}
 if(GU){
  GU.info().then(i=>{UPD_CUR=i.current||'';UPD=i;updBar();if(updUi)updUi();if(i.state==='ready')setTimeout(()=>updAsk(),2500)}).catch(()=>{});
@@ -1151,7 +1151,7 @@ const DX={o:'students',bk:false};
     const go=async()=>{m.textContent='';gu.disabled=true;try{if(await verifyLock(pw.value)){gOpen=true;draw();return}m.textContent='That password is not correct.';pw.select()}catch(e){m.textContent='Could not check the password.'}gu.disabled=false;pw.focus()};
     gu.onclick=go;pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
    else gu.onclick=async()=>{if(await confirmDlg('Unlock the grading settings?','<p style="margin:0 0 8px">The passing grade, formulas and rounding decide every learner\u2019s grades. A wrong change here can alter all of them.</p><p class="mut" style="margin:0">They stay unlocked until you close Settings. To require a password instead, set a file password under Class \u2192 File lock password.</p>','Unlock')){gOpen=true;draw()}}}}
-  if(tab==='s')wireSubj(b);if(tab==='b')wireBackup(b);if(tab==='x')wireDelete(b);if(tab==='d')donQr(b);
+  if(tab==='s')wireSubj(b);if(tab==='b')wireBackup(b);if(tab==='x')wireDelete(b);if(tab==='d')paHeart().then(me=>{const x=b.querySelector('.don');if(me&&x)x.outerHTML=paThanks(me);donQr(b)});   // patrons get the thank-you here too
   upd()};
  draw()}
 
@@ -2930,7 +2930,7 @@ function headsUp(auto){
  const mx=d.querySelector('#mx');mx.textContent='Close';mx.classList.add('p');
  const ft=d.querySelector('.ft'),lb=document.createElement('label');lb.className='r hu-auto';lb.innerHTML=`<input type="checkbox" ${huOn()?'checked':''}> Show this when the app opens`;
  lb.querySelector('input').onchange=e=>{try{localStorage.setItem('gs-hu',e.target.checked?'1':'0')}catch(x){}};ft.prepend(lb);
- {const v=window.gsEnv&&gsEnv.version;if(v){lb.style.marginRight='14px';const vs=document.createElement('span');vs.className='hu-ver';vs.textContent='E-Gradesheet v'+v;lb.after(vs)}}
+ {const v=window.gsEnv&&gsEnv.version;if(v){lb.style.marginRight='14px';const vs=document.createElement('span');vs.className='hu-ver';vs.textContent='Adviser’s Desk v'+v;lb.after(vs)}}
  d.addEventListener('click',e=>{const lgb=e.target.closest('[data-hu-lg]');if(lgb){mx.click();setTimeout(()=>logDlg(lgb.dataset.huLg),0);return}const iv=e.target.closest('[data-hu-iv]');if(iv){mx.click();setTimeout(()=>intvDlg(iv.dataset.huIv),0);return}const ac=e.target.closest('[data-hu-act]');if(ac){if(ac.dataset.huAct==='bk'){downloadBackup();flash('Backup downloaded')}else if(ac.dataset.huAct==='att'){mx.click();view='att';cur=null;$('#m').innerHTML='';render()}else if(ac.dataset.huAct==='sf2'){mx.click();if(ac.dataset.huYm)AT.ym=ac.dataset.huYm;view='att';cur=null;$('#m').innerHTML='';render();setTimeout(()=>printDlg(true),60)}else{mx.click();setTimeout(dataDlg,0)}return}const n=e.target.closest('[data-hu]');if(!n)return;const id=n.dataset.hu;mx.click();view='data';sel=id;dv='card';render()})}
 // ==== HEADS-UP-END ====
 // ==== TOOLS-BEGIN ====
@@ -3959,7 +3959,7 @@ function prtHtml(id,t,o,rem,only){
 ${charts}${brk}${att}${fu}${lg}${hist}
 <div class="sec"><h2>Teacher’s remarks</h2><div class="remarks" data-id="${esc(id)}" contenteditable="true" data-ph="Click here to type your remarks or the agreed next steps…">${esc(rem||'')}</div>
 <div class="sig"><div><b>${esc(C.adviser||'')}</b>${esc(C.adviserDesig||'Class adviser')}</div><div><b>&nbsp;</b>Parent / Guardian — signature over printed name and date</div></div></div>
-<div class="foot">Generated by Gradesheet · ${esc(today)}</div>
+<div class="foot">Generated by Adviser’s Desk · ${esc(today)}</div>
 </div>`;
  return only==='body'?page:prtDoc(page,'Parent report – '+name(s),'Preview — close to what will print. Click the “Teacher’s remarks” box to type before you print or save.')}
 
@@ -4130,7 +4130,7 @@ window.batchReport=async function(pre){
  const run=async mode=>{load(mode==='save'?'Creating the PDF…':'Opening the print window…',null);await new Promise(r=>setTimeout(r,40));try{await run0(mode)}finally{unload()}};
  const run0=async mode=>{cap();const doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
    fn=('ParentReports-'+[S.gl&&'Grade'+S.gl,S.sec].filter(Boolean).join('-')+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
-  if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>E-Gradesheet · Parent reports · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
+  if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>Adviser’s Desk · Parent reports · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
   else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
  for(const[bid,txt,m]of[['prSv','Save as one PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.disabled=true;b.onclick=()=>run(m);ft.append(b);btns.push(b)}
  d.addEventListener('close',()=>{token++;PRM=null;clearTimeout(tm)});

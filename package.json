@@ -1,7 +1,7 @@
 {
   "name": "gradesheet",
   "version": "1.3.0",
-  "description": "E-Gradesheet by NSE",
+  "description": "Adviser’s Desk by NSE",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://github.com/estorninosnDedEd/Gradesheet#readme",
   "repository": {
@@ -19,8 +19,15 @@
   },
   "build": {
     "appId": "com.electronic.gradesheet",
-    "productName": "E-Gradesheet by NSE",
-    "files": ["**/*", "!patrons.txt", "!tools/**", "!make-patrons.js", "!**/*.gradesheet", "!**/*.pdf"],
+    "productName": "Advisers Desk by NSE",
+    "files": [
+      "**/*",
+      "!patrons.txt",
+      "!tools/**",
+      "!make-patrons.js",
+      "!**/*.gradesheet",
+      "!**/*.pdf"
+    ],
     "directories": {
       "buildResources": "."
     },
@@ -35,7 +42,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "installerIcon": "installer.ico",
-      "uninstallerIcon": "uninstaller.ico"
+      "uninstallerIcon": "uninstaller.ico",
+      "shortcutName": "Adviser’s Desk",
+      "uninstallDisplayName": "Adviser’s Desk by NSE"
     },
     "publish": [
       {
