@@ -20,6 +20,7 @@
   "build": {
     "appId": "com.electronic.gradesheet",
     "productName": "E-Gradesheet by NSE",
+    "files": ["**/*", "!patrons.txt", "!tools/**", "!make-patrons.js", "!**/*.gradesheet", "!**/*.pdf"],
     "directories": {
       "buildResources": "."
     },

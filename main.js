@@ -258,9 +258,11 @@ ipcMain.handle('gs:print', async (_e, { html, opts }) => {
 
     // Silent/system print dialog path
     if (opts.mode === 'print') {
+      const tray = PAPER[opts.tray] || paper;   // saved printer settings; blank = match the document
       return await new Promise(res => pw.webContents.print(
-        { silent: false, printBackground: true, landscape: !!opts.landscape,
-          pageSize: { width: Math.round(paper.width * 25400), height: Math.round(paper.height * 25400) }, // microns
+        { silent: !!opts.device, deviceName: opts.device || '', duplexMode: opts.duplexMode || 'simplex',
+          printBackground: true, landscape: opts.orient ? opts.orient === 'l' : !!opts.landscape,
+          pageSize: { width: Math.round(tray.width * 25400), height: Math.round(tray.height * 25400) }, // microns
           margins: { marginType: 'default' } },
         (ok, reason) => {
           const canceled = !ok && /cancel/i.test(String(reason || ''));   // user closed the OS print dialog

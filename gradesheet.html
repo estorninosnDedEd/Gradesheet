@@ -457,22 +457,38 @@ function showWhatsNew(w,then){
 // Donate tab: the GCash QR is read from assets/gcash-qr.png (like the logos). Or paste a data: URL here to build it into the app.
 const GCASH_QR='';let GCQR;
 async function donQr(b){if(GCQR===undefined){GCQR=GCASH_QR;if(!GCQR&&window.gsPrint&&gsPrint.logo){try{GCQR=await gsPrint.logo('gcash-qr')||''}catch(e){GCQR=''}}}
+ b.querySelectorAll('[data-donor]').forEach(x=>x.onclick=e=>{e.preventDefault();window.open(DONOR_URL,'_blank')});
  b.querySelectorAll('[data-fb]').forEach(x=>x.onclick=e=>{e.preventDefault();sendFeedback()});
  const box=b.querySelector('#qrBox');if(!box||!box.isConnected)return;
  box.innerHTML=GCQR?`<img src="${GCQR}" alt="GCash QR code for donations">`:`<div class="ph"><b>GCash QR code</b><div class="mut" style="margin-top:4px">Save your QR image as <b>gcash-qr.png</b> in the app’s assets folder and it will appear here.</div></div>`}
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSf260aibVswlOwcoUL8tQZ_klfFHe0X6UzL_zi3yQ-SmA_MsQ/viewform';
 const sendFeedback=()=>{try{window.open(FEEDBACK_URL,'_blank')}catch(e){}};   // the app opens http(s) links in the default browser
+// Paste the donor form link here (details of the donation + consent to be listed). The link stays hidden while empty.
+const DONOR_URL='https://forms.gle/5kq8yWyzVFUAaSeaA';
 const donHtml=()=>`<section class="ap don"><div class="don-top"><div class="don-heart" aria-hidden="true">♥</div><div><b style="font-size:15.5px">Gradesheet is free, and it is staying free.</b><div class="mut" style="margin-top:2px">No ads, no locked features, no subscription.</div></div></div>
    <p>Hello, and thank you for using Gradesheet! It was built to take some of the paperwork off your evenings and weekends, so you have more time for your learners and for yourself.</p>
    <p>If it has saved you time and you would like to help keep it going, a donation of any amount is warmly appreciated. It supports the hours that go into updates, fixes and new features. Even a small amount makes a real difference.</p>
    <p class="mut">Can’t give right now? That is completely fine. Using the app, sharing it with a fellow teacher and sending your suggestions already help a lot.</p>
    <div class="don-qr" id="qrBox"><span class="mut">Loading…</span></div>
    <div class="don-cap"><b>Scan with GCash</b><div class="mut">Open GCash → <b>Scan QR</b>, or save this image and upload it from your gallery.</div></div>
-   <p style="text-align:center;margin:12px 0 0"><b>Maraming salamat po!</b></p><p class="mut" style="text-align:center;margin:6px 0 0">Have an idea or found a problem? <a href="#" data-fb>Send feedback</a></p></section>`;
+   ${DONOR_URL?'<p style="text-align:center;margin:12px 0 0">Already donated? <a href="#" data-donor>Tell us about it</a></p>':''}<p style="text-align:center;margin:12px 0 0"><b>Maraming salamat po!</b></p><p class="mut" style="text-align:center;margin:6px 0 0">Have an idea or found a problem? <a href="#" data-fb>Send feedback</a></p></section>`;
+// ---- Patrons: the app ships only initials + a fingerprint of each full name (made by tools/make-patrons.js) ----
+const PATRONS=/*PATRONS*/[{"n":"N.S.Estorninos","h":"262e5f49ebf253ebc61966493197679905ac5f63b478b2b9d2699982c8513eac"}]/*END-PATRONS*/;
+// middle initials and titles are ignored; a spelled-out middle name is handled by also trying the name with one inner word left out
+const paWords=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1&&!/^(lpt|maed|phd|edd|mr|mrs|ms|sir|maam)$/.test(w));
+async function paMe(){const w=paWords((S.cls||{}).adviser||'');if(w.length<2||!PATRONS.length)return null;
+ const tries=[w,...(w.length>2?w.slice(1,-1).map((_,i)=>w.filter((x,j)=>j!==i+1)):[])];
+ try{for(const t of tries){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('eg-patron:'+[...t].sort().join(' '))),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),p=PATRONS.find(p=>p.h===h);if(p)return p}}catch(e){}return null}
+const paHeart=async()=>{const me=await paMe(),b=$('#bSup');if(b){b.classList.toggle('patron',!!me);b.title=me?'Thank you for your support':'Support E-Gradesheet'}return me};
+document.head.append(Object.assign(document.createElement('style'),{textContent:'#bSup.patron svg,#bSup.patron svg path{fill:#d6336c;stroke:#d6336c}.pa2{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.pa2>.don{flex:2 1 320px}.pa2>.paw{flex:1 1 180px}.paw ul{list-style:none;margin:8px 0 0;padding:0;max-height:340px;overflow:auto}.paw li{padding:4px 0}'}));
+setTimeout(paHeart,1500);setInterval(paHeart,30000);
+const paThanks=me=>`<section class="ap don" style="text-align:center"><div style="font-size:54px;color:#d6336c" aria-hidden="true">♥</div><b style="font-size:17px">Maraming salamat po!</b><p>Your support keeps Gradesheet free for every teacher.</p><p class="mut">Your initials, <b>${esc(me.n)}</b>, appear in the supporters list on other computers. <a href="#" data-fb>Request removal</a></p></section>`;
 // "Support" heart in the top bar: opens the donation message on its own (no file password needed, unlike Settings)
-function donateDlg(){
+async function donateDlg(){
  if(document.getElementById('donDlg'))return;
- const d=modal('Support E-Gradesheet',donHtml(),null);d.id='donDlg';d.classList.add('dond');
+ const me=await paHeart();if(document.getElementById('donDlg'))return;
+ const wall=`<section class="ap paw"><b>Our supporters</b>${PATRONS.length?`<ul>${PATRONS.map(p=>`<li>♥ ${esc(p.n)}</li>`).join('')}</ul>`:'<div class="mut" style="margin-top:8px">Names appear here, with permission.</div>'}</section>`;
+ const d=modal('Support E-Gradesheet',`<div class="pa2">${me?paThanks(me):donHtml()}${wall}</div>`,null);d.style.width='min(780px,94vw)';d.style.maxWidth='94vw';d.id='donDlg';d.classList.add('dond');
  const x=d.querySelector('#mx');x.textContent='Close';x.classList.add('p');donQr(d.querySelector('#mb'))}
 if(GU){
  GU.info().then(i=>{UPD_CUR=i.current||'';UPD=i;updBar();if(updUi)updUi();if(i.state==='ready')setTimeout(()=>updAsk(),2500)}).catch(()=>{});
@@ -1158,7 +1174,7 @@ function confirmDlg(title,body,okText='Continue',danger){return new Promise(res=
  d.addEventListener('close',()=>{if(!yes)res(false)});setTimeout(()=>ok.focus())})}
 // Informational modal (replaces the native alert()): one primary Close button.
 function alertDlg(title,body,btn='Close'){const d=modal(title,body,null);d.classList.add('cfm');const x=d.querySelector('#mx');x.textContent=btn;x.classList.add('p');setTimeout(()=>x.focus());return d}
-// Result of gsPrint.run(): a cancelled OS print/save dialog is silent; a real failure gets a proper modal.
+// Result of gsRun(): a cancelled OS print/save dialog is silent; a real failure gets a proper modal.
 function prFail(r){if(!r)return;if(r.canceled)return;/* user closed the OS dialog: stay in the print preview */if(r.error)alertDlg('Couldn’t print','<p style="margin:0 0 8px">Something went wrong while sending the document to the printer.</p><p class="mut" style="margin:0">'+esc(String(r.error))+'</p>')}
 const val=(d,id)=>d.querySelector('#'+id).value.trim();
 
@@ -1685,6 +1701,17 @@ async function abRun(ask){const h=AB.h;if(!h)return'none';
 const abDue=()=>{const m=+AB.cfg.freq;return m>0&&!!AB.h&&Date.now()-(AB.cfg.last||0)>=m*60000};
 $('#abW').onclick=async()=>{const r=await abRun(true);flash(r==='ok'?'Backup saved to the folder':'Backup not saved',1800)};
 setInterval(()=>{if(abDue()&&!AB.need)abRun(false)},60000);
+// Auto-backup off (no folder, or set to never): remind at most once a week and offer to switch on a weekly one
+const AB_WEEK=7*24*60;
+async function abRemind(){
+ if(!window.showDirectoryPicker||!S.students.length)return;
+ if(!AB.h)AB.h=await idbGet();
+ if((AB.h&&+AB.cfg.freq>0)||Date.now()-(AB.cfg.asked||0)<AB_WEEK*60000)return;
+ AB.cfg.asked=Date.now();abSaveCfg();
+ const ok=await confirmDlg('Back up your class records',`<p>Automatic backup is off. If this computer fails, your grades and attendance could be lost.</p><p>Choose a folder and a backup will be saved there every week while the app is in use. A USB drive or a synced cloud folder is safest.</p>`,'Set up weekly backup');
+ if(!ok||!await abPick())return;
+ AB.cfg.freq=AB_WEEK;abSaveCfg();const r=await abRun(true);flash(r==='ok'?'Weekly backup is on':'Backup not saved. Check Backup settings.',2500)}
+setTimeout(abRemind,5000);
 setTimeout(async()=>{if(!AB.h)AB.h=await idbGet();if(AB.h&&AB.cfg.name!==AB.h.name){AB.cfg.name=AB.h.name;abSaveCfg()}abUi();if(abDue())abRun(false)},700);
 const TH=['auto','light','dark'];let th='auto';try{th=localStorage.getItem('gs-theme')||'auto'}catch(e){}
 const COLS=[['amber','Amber','#f0a500'],['blue','Blue','#3470b8'],['rose','Rose','#bb4d68'],['sage','Sage','#217346']];let col='amber';try{col=localStorage.getItem('gs-color')||'amber'}catch(e){}if(!COLS.some(c=>c[0]===col))col='amber';
@@ -2015,7 +2042,7 @@ const sfLay=()=>PP.sf.off?'a5':PP.sf.lay;
 const sfAll=()=>PP.sf.scope==='all'&&sfPass()!=='fill';
 const sfPass=()=>PP.sf.off&&['form','fill'].includes(PP.sf.pass)?PP.sf.pass:'';
 const sfInk=()=>PP.sf.ink??={det:true,t0:true,cm:true};
-const sfI=k=>sfPass()==='fill'&&sfInk()[k]?' ink':'';
+const sfI=k=>sfPass()==='fill'&&(sfInk()[k]||(k==='cm'&&PP.sf.sides==='back'))?' ink':'';
 const sfAm=i=>sfI('att')&&i>=+(PP.sf.am0||0)&&i<=+(PP.sf.am1??10)?' ink':'';
 const sfV=(s,f,v)=>sfPass()==='form'||(sfRd(s.id).bk||{})['d|'+f]?'':v;
 function prSF9Back(s){
@@ -2148,9 +2175,41 @@ function prDoc(pv){
   if(on.sum)sh.push(OR(prSummary(),'sum'))}
  const css=PR_CSS(w,h)+TL_CSS(w,h)+(PP.tab==='sf9'?SF9A_CSS:'')+(PP.tab==='rep'&&PP.on.sf2?SF2_CSS():'');
  return `<!doctype html><html><head><meta charset="utf-8"><title>${PP.tab==='frm'?'Form':PP.tab==='sf9'?'Report Card':PP.tab==='doc'?'Letters & Lists':'Reports'}</title><style>${css}</style></head><body>${prLayout(sh.join(''),css,w,h)}</body></html>`}
+const PCK='gs-printer';
+const pcGet=()=>{try{return JSON.parse(localStorage.getItem(PCK))}catch(e){return null}};
+// printer name shown beside the Print button, so a direct print is never a surprise
+const pcText=()=>{const c=pcGet();return c?'🖨 '+(c.label||c.device)+(c.duplexMode&&c.duplexMode!=='simplex'?' · two-sided':''):'No printer chosen yet'};
+async function printSetup(){const P=await gsPrint.printers();if(!P.length){alert('No printer found.');return null}
+ const c={device:(P.find(p=>p.isDefault)||P[0]).name,tray:'',orient:'',duplexMode:'simplex',...pcGet()};if(!P.some(p=>p.name===c.device))c.device=P[0].name;
+ const pick=(k,l,o)=>`<label>${l}<select data-pc="${k}">${o.map(([v,t])=>`<option value="${esc(v)}"${c[k]===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`,
+  on=e=>{const k=e.target.dataset&&e.target.dataset.pc;if(k)c[k]=e.target.value};
+ document.addEventListener('change',on,true);
+ const ok=await confirmDlg('Printer settings',`<div class="fg">${pick('device','Printer',P.map(p=>[p.name,p.displayName||p.name]))}${pick('tray','Paper',[['','Match the document'],['a5','A5'],['a4','A4'],['letter','Letter'],['legal','Legal'],['long','Long']])}${pick('orient','Orientation',[['','Match the document'],['p','Portrait'],['l','Landscape']])}${pick('duplexMode','Two-sided',[['simplex','Off'],['longEdge','Flip on long edge'],['shortEdge','Flip on short edge']])}</div><p class="mut">Print buttons will use these without asking. Change them with the ⚙ button.</p>`,'Save');
+ document.removeEventListener('change',on,true);
+ if(!ok)return null;c.label=(P.find(p=>p.name===c.device)||{}).displayName||c.device;try{localStorage.setItem(PCK,JSON.stringify(c))}catch(e){}document.querySelectorAll('.pcn').forEach(n=>n.textContent=n.title=pcText());return c}
+// a blocking "Sending to printer" box from the click until the printer answers, so one job can't be queued twice
+let pbN=0,pbD=null,pbT=0,gsSending=false;
+function printBusy(on){pbN=Math.max(0,pbN+(on?1:-1));
+ if(pbN&&!pbD){pbD=document.createElement('dialog');pbD.style.cssText='padding:20px 28px;border-radius:12px;text-align:center';
+  pbD.innerHTML='<div role="status"><b>Sending to printer…</b><div class="mut" style="margin-top:6px">Please wait. There is no need to click again.</div></div><button style="margin-top:12px;display:none">Hide</button>';
+  const x=pbD.querySelector('button');pbD.addEventListener('cancel',e=>e.preventDefault());x.onclick=()=>pbD.close();
+  document.body.append(pbD);pbD.showModal();pbD.focus();pbT=setTimeout(()=>x.style.display='',30000)}
+ else if(!pbN&&pbD){clearTimeout(pbT);pbD.close();pbD.remove();pbD=null}}
+async function gsRun(html,o){
+ if(o.mode!=='print')return gsPrint.run(html,o);
+ if(gsSending)return{canceled:true};gsSending=true;
+ try{const c=pcGet()||await printSetup();if(!c)return{canceled:true};
+  printBusy(true);
+  try{await new Promise(r=>setTimeout(r,80));const r=await gsPrint.run(html,{...o,...c});if(r&&r.ok)flash('Sent to printer',2500);return r}finally{printBusy(false)}
+ }finally{gsSending=false}}
 async function prRun(mode){
+ if(mode!=='print')return prRun0(mode);
+ if(pbN||gsSending)return;
+ if(!pcGet()&&!await printSetup())return;
+ printBusy(true);try{await new Promise(r=>setTimeout(r,80));await prRun0(mode)}finally{printBusy(false)}}
+async function prRun0(mode){
  await prLogo();const html=prDoc(),cl=[S.gl,S.sec,S.sy].filter(Boolean).join('-'),fn=((PP.tab==='frm'?FD.title:PP.tab==='sf9'?'SF9'+(PP.sf.mode==='temp'?'-temp':'')+'-'+(sfAll()||!sfCur()?'all-learners':sfCur().last+'-'+sfCur().first):PP.tab==='doc'?DOCS[PP.dc.k].n:prSf2Only()?'SF2-'+prSf2Name():'Reports')+'-'+cl).replace(/[^\w.-]+/g,'_');
- if(window.gsPrint){const r=await gsPrint.run(html,{mode,fileName:fn,css:true,paper:prPaper(),landscape:(PP.tab==='doc'&&PP.dc.ori==='l')||(PP.tab==='sf9'&&sfLay()==='a4'),...prExtra()});if(r&&(r.error||r.canceled))prFail(r);else if(r&&r.ok&&(mode==='save'||mode==='print')&&PP.tab==='rep')atMarkPrinted()}
+ if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:prPaper(),landscape:(PP.tab==='doc'&&PP.dc.ori==='l')||(PP.tab==='sf9'&&sfLay()==='a4'),...prExtra()});if(r&&(r.error||r.canceled))prFail(r);else if(r&&r.ok&&(mode==='save'||mode==='print')&&PP.tab==='rep')atMarkPrinted()}
  else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}}
 const prSaveP=()=>{try{kvSet(PRK,JSON.stringify(PP))}catch(e){}};
 function prWhy(){ // '' when printable, otherwise the reason it is not
@@ -2187,6 +2246,7 @@ function printDlg(sf2){
  pv.innerHTML='<div class="pl"><b>Live preview</b> <span class="mut">· long tables continue onto extra pages when printed</span></div><iframe title="Print preview"></iframe>';
  d.insertBefore(wr,ft);lp.append(pt,mb);wr.append(lp,pv);d.querySelector('#mx').textContent='Close';
  for(const[id,t,m]of[['prSv','Save as PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=()=>{if(prOk())prRun(m)};ft.insertBefore(b,mo)}
+  if(window.gsPrint){const g=document.createElement('button');g.textContent='⚙';g.title='Printer settings';g.setAttribute('aria-label',g.title);g.onclick=()=>printSetup();const n=Object.assign(document.createElement('span'),{className:'mut pcn',textContent:pcText(),title:pcText()});n.style.cssText='max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center';n.style.marginRight='auto';ft.prepend(n);ft.insertBefore(g,mo)}
  const ck=(a,l,on)=>`<label style="display:flex;flex-direction:row;gap:7px;align-items:center;white-space:nowrap"><input type="checkbox" ${a}${on?' checked':''}>${l}</label>`,sel=(a,opts,cur)=>`<select ${a}>${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('')}</select>`;
  const seg=(attr,list,cur)=>`<div class="tabs seg" style="width:max-content;max-width:100%">${list.map(([k,l])=>`<button ${attr}="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
  const blk=(n,t,x,b,k,on)=>{const off=!PP.on[on];return `<div class="ap${off?' off':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><label class="swl"><input type="checkbox" role="switch" data-on="${on}" ${off?'':'checked'} aria-label="Include “${t}” in the print"><span class="sw"></span><b>${n}. ${t}</b></label><label class="ori" ${off?'inert':''} style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)">Orientation ${sel(`data-o="${k}" style="width:auto"`,[['l','Landscape'],['p','Portrait']],PP.ori[k])}</label></div><div class="bd" ${off?'inert':''}><div class="mut" style="margin:2px 0 8px">${x}</div><div class="fbx">${b}</div></div></div>`},o=PP.sh;
@@ -2235,16 +2295,19 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
   const i=L.indexOf(cur),R=sfRd(cur.id),D=(S.sf9&&S.sf9.days)||{},pr=R.pres||{},vl=R.val||{},
    ni=(a,v)=>`<input type="number" min="0" max="31" ${a} value="${esc(v??'')}" style="min-width:0;width:100%;padding:3px 2px;text-align:center">`,
    mk=[['','—'],...SF_MK.map(m=>[m,m])];
-  const P=sfPass(),IK=sfInk(),mon=(k,d)=>sel(`data-sf="${k}"`,SF_MON.map((m,i)=>[i,m]),F[k]??d),
-   offBox=`<div class="ap"><b>Pre-printed cards</b><div class="fg" style="margin-top:8px"><label>This print run${sel('data-sf="pass"',[['full','First print: form with data'],['form','Blank forms only'],['fill','Add to printed cards']],P||'full')}</label><label>Sides${sel('data-sf="sides"',[['both','Front and back'],['front','Front only'],['back','Back only']],F.sides||'both')}</label></div>
-   ${P==='fill'?`<div class="mut" style="margin:8px 0 4px">Print only what is not on the card yet.</div><div style="display:flex;flex-direction:column;gap:6px">${[['det','Learner details'],['t0','Term 1'],['t1','Term 2'],['t2','Term 3'],['fin','Final grade and totals'],['cm','Comments (ticked terms)'],['att','Attendance'],['cx','Cancellation']].map(([k,l])=>ck(`data-ofk="${k}"`,l,!!IK[k])).join('')}</div>
-   ${IK.att?`<div class="fg" style="margin-top:8px"><label>Attendance from${mon('am0',0)}</label><label>to${mon('am1',10)}</label></div>`:''}<div class="fg" style="margin-top:8px"><label>Nudge right (mm)<input type="number" step="0.5" min="-5" max="5" data-sf="dx" value="${esc(F.dx||0)}"></label><label>Nudge down (mm)<input type="number" step="0.5" min="-5" max="5" data-sf="dy" value="${esc(F.dy||0)}"></label></div><div class="mut" style="margin-top:6px">Blue in the preview is already on the card and will not print. Black will print.</div>`:P==='form'?'<div class="mut" style="margin-top:8px">The form with subjects, and no learner details or marks. Always A5.</div>':`<div class="fg" style="margin-top:8px"><label>Report through${sel('data-sf="thru"',[[1,'Term 1'],[2,'Term 2'],[3,'Term 3 — with final grade']],F.thru)}</label></div><div class="mut" style="margin-top:6px">The whole card in one go: form, learner details and the marks available so far. Always A5.</div>`}</div>`;
-  return (F.off?offBox:`<div class="ap"><b>Report card</b><div style="margin-top:8px">${seg('data-sfm',[['official','Official SF9'],['temp','Temporary SF9']],F.mode==='temp'?'temp':'official')}</div>
+  const P=sfPass(),IK=sfInk(),kinds=`<div style="display:flex;flex-direction:column;gap:4px;margin-top:8px">${[['full','Full card'],['form','Blank forms'],['fill','Add to printed cards']].map(([v,l])=>`<label class="r"><input type="radio" name="sfk" data-kind="${v}"${(P||'full')===v?' checked':''}> ${l}</label>`).join('')}</div>`,mon=(k,d)=>sel(`data-sf="${k}"`,SF_MON.map((m,i)=>[i,m]),F[k]??d),
+   offBox=`<div class="ap"><b>Print</b>${kinds}<div class="fg" style="margin-top:8px"><label>Sides${sel('data-sf="sides"',[['both','Front and back'],['front','Front only'],['back','Back only']],F.sides||'both')}</label></div>
+   ${P==='fill'?`<div class="mut" style="margin:8px 0 4px">Print only what is not on the card yet.</div>${(()=>{const items=F.sides==='front'?[['det','Learner details'],['t0','Term 1'],['t1','Term 2'],['t2','Term 3'],['fin','Final grade']]
+    :F.sides==='back'?[['det','Name footer'],['t0','Term 1 comment'],['t1','Term 2 comment'],['t2','Term 3 comment'],['att','Attendance'],['fin','Attendance totals'],['cx','Cancellation']]
+    :[['det','Learner details'],['t0','Term 1'],['t1','Term 2'],['t2','Term 3'],['fin','Final grade and totals'],['cm','Comments (ticked terms)'],['att','Attendance'],['cx','Cancellation']];
+   return `<div style="display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(${Math.ceil(items.length/2)},auto);gap:6px">${items.map(([k,l])=>ck(`data-ofk="${k}"`,l,!!IK[k])).join('')}</div>`})()}
+   ${IK.att&&F.sides!=='front'?`<div class="fg" style="margin-top:8px">${[['am0','Attendance from',0],['am1','to',10]].map(([k,l,d])=>`<label>${l}${sel(`data-sf="${k}"`,SF_MON.map((m,i)=>[i,m]),F[k]??d)}</label>`).join('')}</div>`:''}<div class="fg" style="margin-top:8px"><label>Nudge right (mm)<input type="number" step="0.5" min="-5" max="5" data-sf="dx" value="${esc(F.dx||0)}"></label><label>Nudge down (mm)<input type="number" step="0.5" min="-5" max="5" data-sf="dy" value="${esc(F.dy||0)}"></label></div><div class="mut" style="margin-top:6px">Blue in the preview is already on the card and will not print. Black will print.</div>`:P==='form'?'<div class="mut" style="margin-top:8px">The form with subjects, and no learner details or marks. Always A5.</div>':`<div class="fg" style="margin-top:8px"><label>Report through${sel('data-sf="thru"',[[1,'Term 1'],[2,'Term 2'],[3,'Term 3 — with final grade']],F.thru)}</label></div><div class="mut" style="margin-top:6px">The whole card in one go: form, learner details and the marks available so far. Always A5.</div>`}</div>`;
+  return (F.off?offBox:`<div class="ap"><b>Print</b>${kinds}<div style="margin-top:8px">${seg('data-sfm',[['official','Official SF9'],['temp','Temporary SF9']],F.mode==='temp'?'temp':'official')}</div>
    <div class="fg" style="margin-top:8px"><label>Report through${sel('data-sf="thru"',[[1,'Term 1'],[2,'Term 2'],[3,'Term 3 — with final grade']],F.thru)}</label><label>Sides${sel('data-sf="sides"',[['both','Front and back'],['front','Front only'],['back','Back only']],F.sides||'both')}</label><label>Paper${sel('data-sf="lay"',[['a5','A5 (back to back)'],['a4','A4, two side by side']],F.lay||'a5')}</label></div>
    ${F.mode==='temp'?`<div style="margin-top:8px">${ck('data-sf="note"','Add the “Temporary copy” line',F.note!==false)}</div>`:''}<div class="mut" style="margin-top:6px">${F.lay==='a4'?(F.sides==='front'||F.sides==='back'?'Two learners’ '+F.sides+'s per A4 sheet. Cut down the middle.':'Front and back of one learner on one side of an A4 sheet. No reversing the paper.'):(F.sides==='front'||F.sides==='back'?'One A5 page per learner.':'Choose “flip on long edge” in the printer dialog.')}</div></div>`)+`
   <div class="ap" style="position:sticky;top:0;z-index:4;background:var(--panel)"><b>Learner</b><div class="fbx" style="flex-wrap:nowrap;margin-top:8px"><button data-sfn="-1" title="Previous learner (Alt + ←)">◀ Previous</button><select data-sfid style="flex:1;min-width:0" aria-label="Learner">${L.map((s,j)=>`<option value="${s.id}"${s===cur?' selected':''}>${j+1}. ${esc(name(s))}${sfBkN(s.id)?' · '+sfBkN(s.id)+' blank':''}</option>`).join('')}</select><button data-sfn="1" title="Next learner (Alt + →)">Next ▶</button></div>
    <div class="mut" style="margin:6px 0 8px">Learner ${i+1} of ${L.length} · the preview shows the selected learner.</div>${seg('data-sfs',[['one','This learner only'],['all','Whole class ('+L.length+' cards)']],sfAll()?'all':'one').replace('data-sfs="all"',P==='fill'?'data-sfs="all" disabled style="opacity:.4;cursor:not-allowed"':'data-sfs="all"')}${P==='fill'?'<div class="mut" style="margin-top:6px">Adding to printed cards is one learner at a time, so each sheet matches its card.</div>':''}</div>
-  <div class="ap"><b>What prints for this learner</b><div class="mut" style="margin:2px 0 8px">Tap a mark to leave it empty on ${esc(cur.first)}’s printed card. Only the printout changes; the gradesheet stays as it is. Tap a subject or a column title to blank the whole row or column.</div>
+  <div class="ap"${F.sides==='back'?' style="display:none"':''}><b>What prints for this learner</b><div class="mut" style="margin:2px 0 8px">Tap a mark to leave it empty on ${esc(cur.first)}’s printed card. Only the printout changes; the gradesheet stays as it is. Tap a subject or a column title to blank the whole row or column.</div>
    <div class="mut" style="margin:2px 0 4px">Learner details (untick to leave blank)</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px">${[['name','Name'],['age','Age'],['sex','Sex'],['lrn','LRN'],['grade','Grade'],['sec','Section']].map(([k,l])=>ck(`data-sfdb="${k}"`,l,!(sfRd(cur.id).bk||{})['d|'+k])).join('')}</div>
    ${(()=>{const B=sfBkFns(cur.id),thru=F.off?3:+F.thru||3,fin=thru===3,cell=(st,v,a,dis)=>`<button class="bkc ${st}" ${a}${dis?' disabled':''}>${v===''||v==null?'·':v}</button>`;
     const rows=S.subjects.map(sb=>`<button class="bkr" data-sfbr="${esc(sb.id)}" title="Blank or restore this whole subject">${esc(sb.name||sn(sb))}</button>${[0,1,2].map(k=>cell(B.tb(sb,k)?'x':'',fmt(subGrade(cur.id,sb,k)),`data-sfb="${esc(sb.id)}|${k}"`,k>=thru)).join('')}${cell(B.bk[sb.id+'|f']?'x':B.fb(sb)?'a':'',fmt(subGrade(cur.id,sb,3)),`data-sfb="${esc(sb.id)}|f"`,!fin)}`).join('');
@@ -2252,10 +2315,10 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
    <div style="margin-top:8px">${ck('data-sf="casc"','Also blank Final Grade and Remarks when a term mark is blanked (and the General Average when a Final is blanked)',F.casc!==false)}</div>
    <div class="fbx" style="margin-top:8px"><button data-sfbx ${sfBkN(cur.id)?'':'disabled'}>Restore all for ${esc(cur.first)}</button><button data-sfbcls title="Copy this learner’s blanks to every learner">Apply to whole class</button></div>
    <div class="mut" style="margin-top:6px">${sfBkN(cur.id)?`${sfBkN(cur.id)} mark${sfBkN(cur.id)>1?'s':''} blanked for ${esc(cur.first)}. `:''}${(()=>{const n=L.filter(x=>sfBkN(x.id)).length;return n?`${n} of ${L.length} learner${n>1?'s have':' has'} marks left blank.`:'No learner has marks left blank.'})()} Crossed-out marks print empty; faded italic ones are blanked automatically.</div></div>
-  <div class="ap"><b>Attendance</b><div class="mut" style="margin:2px 0 8px">School days apply to the whole class. Days present are for ${esc(cur.first)} only; days absent are worked out on the card.</div>
+  <div class="ap"${F.sides==='front'?' style="display:none"':''}><b>Attendance</b><div class="mut" style="margin:2px 0 8px">School days apply to the whole class. Days present are for ${esc(cur.first)} only; days absent are worked out on the card.</div>
    <div style="display:grid;grid-template-columns:62px repeat(11,minmax(0,1fr));gap:4px;align-items:center;font-size:12px"><span></span>${SF_MON.map(m=>`<b style="text-align:center">${m}</b>`).join('')}<span class="mut">School days</span>${SF_MON.map(m=>ni(`data-sfd="${m}"`,D[m])).join('')}<span class="mut">Present</span>${SF_MON.map(m=>ni(`data-sfp="${m}"`,pr[m])).join('')}</div></div>
-  <div class="ap"><b>Teacher’s comments</b>${[0,1,2].map(k=>`<textarea data-sfc="${k}" rows="2" maxlength="220" style="width:100%;margin-top:8px" placeholder="Term ${k+1}">${esc((R.cms||[R.cm])[k]||'')}</textarea>`).join('')}</div>
-  <div class="ap"><b>Cancellation of eligibility to transfer</b><div style="margin-top:8px">${ck('data-sfcx="on"','Fill this in for '+esc(cur.first),!!(R.cx||{}).on)}</div>${(R.cx||{}).on?`<div class="fg" style="margin-top:8px"><label>Admitted in<input data-sfcx="in" value="${esc(R.cx.in||'')}"></label><label>Date<input type="date" data-sfcx="date" value="${esc(R.cx.date||'')}"></label></div>`:'<div class="mut">Prints as blank lines.</div>'}</div>`};
+  <div class="ap"${F.sides==='front'?' style="display:none"':''}><b>Teacher’s comments</b>${[0,1,2].map(k=>`<textarea data-sfc="${k}" rows="2" maxlength="220" style="width:100%;margin-top:8px" placeholder="Term ${k+1}">${esc((R.cms||[R.cm])[k]||'')}</textarea>`).join('')}</div>
+  <div class="ap"${F.sides==='front'?' style="display:none"':''}><b>Cancellation of eligibility to transfer</b><div style="margin-top:8px">${ck('data-sfcx="on"','Fill this in for '+esc(cur.first),!!(R.cx||{}).on)}</div>${(R.cx||{}).on?`<div class="fg" style="margin-top:8px"><label>Admitted in<input data-sfcx="in" value="${esc(R.cx.in||'')}"></label><label>Date<input type="date" data-sfcx="date" value="${esc(R.cx.date||'')}"></label></div>`:'<div class="mut">Prints as blank lines.</div>'}</div>`};
  // edit who signs "Noted:" — saved to the class, so Settings › Class shows the same names
  const editNoted=focus=>{const c=S.cls,F=[['principal','principalDesig','School head','School Head'],['supervisor','supervisorDesig','Supervisor / Head teacher','Supervisor'],['custom','customDesig','Custom','e.g. District Supervisor']];
   const m=modal('Noted by — names and designations',F.map(([n,dn,l,ph])=>`<div class="ap"><b>${l}</b><div class="fg" style="margin-top:8px"><label>Name<input id="nd_${n}" value="${esc(c[n]||'')}"></label><label>Designation<input id="nd_${dn}" value="${esc(c[dn]||'')}" placeholder="${ph}"></label></div></div>`).join('')+'<p class="mut" style="margin:0">Saved to this class right away. Leave a name empty if you will sign by hand.</p>',
@@ -2264,11 +2327,12 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
  const sfNav=dx=>{const L=sfList();if(!L.length)return;const c=sfCur(),i=Math.max(0,L.indexOf(c));PP.sf.id=L[(i+dx+L.length)%L.length].id;prSaveP();draw()};
  const draw=()=>{const sc=mb.scrollTop,frm=PP.tab==='frm';
   if(!PP.multi){const first=['sf2','g','r','rk','sum'].find(k=>PP.on[k]);for(const k in PP.on)if(k!==first)PP.on[k]=0}
-  pt.innerHTML=`<div class="stk" style="display:flex;justify-content:space-between;align-items:center;gap:10px">${seg('data-tab',[['rep','Reports'],['doc','Letters & Lists'],['frm','Forms'],['sf9','Report Card (SF9)']],PP.tab)}${frm?seg('data-md',[['s','Simple'],['a','Advanced']],FD.mode):''}${PP.tab==='rep'?`<label class="swl" style="white-space:nowrap" title="Off: turning on one report turns the others off"><input type="checkbox" role="switch" data-multi${PP.multi?' checked':''}><span class="sw"></span>Multi-select</label>`:''}${PP.tab==='sf9'?`<label class="swl" style="white-space:nowrap"><input type="checkbox" role="switch" data-off${PP.sf.off?' checked':''}><span class="sw"></span>Pre-printed cards</label>`:''}</div>`+(PP.tab==='rep'?pageBar():'');
+  pt.innerHTML=`<div class="stk" style="display:flex;justify-content:space-between;align-items:center;gap:10px">${seg('data-tab',[['rep','Reports'],['doc','Letters & Lists'],['frm','Forms'],['sf9','Report Card (SF9)']],PP.tab)}${frm?seg('data-md',[['s','Simple'],['a','Advanced']],FD.mode):''}${PP.tab==='rep'?`<label class="swl" style="white-space:nowrap" title="Off: turning on one report turns the others off"><input type="checkbox" role="switch" data-multi${PP.multi?' checked':''}><span class="sw"></span>Multi-select</label>`:''}</div>`+(PP.tab==='rep'?pageBar():'');
   mb.innerHTML=(PP.tab==='sf9'?sfHtml():frm?formsHtml():PP.tab==='doc'?docOpts({sel,ck,paperSel,docOth}):reportsHtml())+commonHtml();mb.scrollTop=sc};
  const setp=(o,p,v)=>{const a=p.split('.'),k=a.pop();for(const x of a)o=o[x];o[k]=v};
  const onIn=e=>{const t=e.target,v=t.type==='checkbox'?t.checked:t.hasAttribute('data-n')?+t.value:t.value;let rd=false;
-  if(t.hasAttribute('data-off')){if(e.type==='change'){const set=v=>{PP.sf.off=v;if(v)PP.sf.scope='one';prSaveP();draw();upd()};
+  if(t.dataset.kind&&t.type==='radio'){const v=t.dataset.kind;PP.sf.off=v!=='full';PP.sf.pass=v;if(v==='fill')PP.sf.scope='one';prSaveP();draw();upd()}
+  else if(t.hasAttribute('data-off')){if(e.type==='change'){const set=v=>{PP.sf.off=v;if(v)PP.sf.scope='one';prSaveP();draw();upd()};
     if(!t.checked)set(false);else confirmDlg('Print on pre-printed cards',`<p>Use this to add information to SF9 cards you have already printed.</p><ol class="wzl"><li>Set up all subjects first. Adding, removing or reordering them later shifts the rows.</li><li>Do the first print on A5: the form with its data, or blank forms.</li><li>In later terms, put those cards back in the printer and choose “Add to printed cards”.</li></ol><p>Test one card first. Print at 100% scale.</p>`,'Turn on').then(ok=>set(!!ok))}}
   else if(t.dataset.ofk){sfInk()[t.dataset.ofk]=t.checked;prSaveP();rd=true}
   else if(t.dataset.sfdb){const c=sfCur();if(c&&e.type==='change'){const r=sfL(c.id);r.bk??={};if(t.checked)delete r.bk['d|'+t.dataset.sfdb];else r.bk['d|'+t.dataset.sfdb]=1;save();rd=true}}
@@ -2883,7 +2947,7 @@ const TL_CSS=(w,h)=>`.tlt{width:100%;border-collapse:collapse;margin-top:8pt}.tl
 async function printCustom(body,fn,paper){
  await prLogo();const[w,h]=PR_PAPER[paper||PP.paper]||PR_PAPER.long,nm=(fn+'-'+[S.gl,S.sec,S.sy].filter(Boolean).join('-')).replace(/[^\w.-]+/g,'_'),
   html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(fn)}</title><style>${PR_CSS(w,h)}${TL_CSS(w,h)}</style></head><body>${body}</body></html>`;
- if(window.gsPrint){const r=await gsPrint.run(html,{mode:'preview',fileName:nm,css:true,paper:paper||PP.paper,landscape:false});if(r&&(r.error||r.canceled))prFail(r)}
+ if(window.gsPrint){const r=await gsRun(html,{mode:'preview',fileName:nm,css:true,paper:paper||PP.paper,landscape:false});if(r&&(r.error||r.canceled))prFail(r)}
  else{const w2=window.open('','_blank');if(!w2){alert('Allow pop-ups to print.');return}w2.document.write(html);w2.document.close();setTimeout(()=>w2.print(),400)}}
 const openProfile=id=>{view='data';sel=id;dv='card';render()};
 function tlDlg(title,body,ok,okText,wide){const d=modal(title,body,ok,okText);if(wide)d.classList.add('hu');if(!ok){const mx=d.querySelector('#mx');mx.textContent='Close';mx.classList.add('p')}return d}
@@ -2984,7 +3048,7 @@ function dataDlg(){
 // Kept across school years (the new-school-year reset does NOT touch S.log); every entry carries its school year.
 // Parent-facing text is ONLY sum + act (parent report, incident record). They may not name other learners of the same entry (logLeak). Confidential entries are never printed and
 // are hidden from the all-learners list and from the category in Heads up.
-const LG_K=['Incident','Health / medical','Competition / achievement','Behavior','Parent contact','Family / personal','Other'],LG_W=['Phone call','Text message','In person','Letter / note','Other'];
+const LG_K=['Incident','Health / medical','Competition / achievement','Behavior','Parent contact','Family / personal','Other'],LG_W=['Social Media (Messenger)','Phone call','Text message','In person','Letter / note','Other'];
 const logK=()=>S.cfg.logK&&S.cfg.logK.length?S.cfg.logK:LG_K,logAll=()=>S.log||[],logFor=id=>logAll().filter(e=>(e.ls||[]).includes(id)),logPN=e=>e.pi==='no'&&(e.sy||'')===(S.sy||''),
  logNm=e=>(e.ls||[]).map((id,i)=>{const s=S.students.find(x=>x.id===id);return s?name(s):(e.nm||[])[i]||'Former learner'}),
  fdl=x=>x?new Date(x+'T12:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'';
@@ -2998,9 +3062,10 @@ function logDlg(id){
  if(flt.w&&!logFor(flt.w).length)tab='add';
  const tabsH=()=>`<div class="tabs seg" style="width:max-content;margin-bottom:10px">${[['list','Entries'],['add',eid?'Edit entry':'New entry']].map(([k,l])=>`<button data-lgt="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`;
  const rowsL=()=>{const y=flt.y==='all'?null:flt.y==='cur'?(S.sy||''):flt.y;return logAll().filter(e=>(y===null||(e.sy||'')===y)&&(!flt.w||(e.ls||[]).includes(flt.w))&&(!flt.k||e.k===flt.k)&&(!flt.pn||e.pi==='no')&&(!e.cf||flt.cf||flt.w)).sort((a,b)=>(b.d+(b.tm||'')).localeCompare(a.d+(a.tm||'')))};
+ const ent0=i=>logAll().find(a=>a.id===i);
  const card=e=>{const pi=e.pi==='yes'?`<span class="hu-pill" style="--sc:#1a7f37">Parent informed${e.pw?' · '+esc(e.pw):''}${e.pd?' · '+esc(fdl(e.pd)):''}</span>`:e.pi==='na'?'<span class="hu-pill" style="--sc:#7a7f87">Parent contact not needed</span>':'<span class="hu-pill" style="--sc:#c98a00">Parent not yet informed</span>';
   return `<div class="hu-card" style="--sc:${e.pi==='no'?'#c98a00':'var(--acc)'};margin-top:10px"><h4>${esc(fdl(e.d))}${e.tm?' · '+esc(e.tm):''} <span class="hu-pill" style="--sc:var(--acc)">${esc(e.k)}</span>${e.cf?' <span class="hu-pill" style="--sc:#c42828">🔒 Confidential</span>':''}${e.sh?' <span class="hu-pill" style="--sc:#1a7f37">Shared with parents</span>':''}<span style="flex:1"></span><button data-lged="${e.id}">Edit</button><button data-lgdl="${e.id}">Delete</button></h4>
-   <div><b>${esc(logNm(e).join(', '))}</b></div>${e.t?`<div style="white-space:pre-wrap;margin-top:4px">${esc(e.t)}</div>`:''}${e.act?`<div class="mut" style="margin-top:4px"><b>Action:</b> ${esc(e.act)}</div>`:''}
+   <div><b>${esc(logNm(e).join(', '))}</b></div>${e.ref&&ent0(e.ref)?`<div class="mut">Follow-up to ${esc(ent0(e.ref).k)}, ${esc(fdl(ent0(e.ref).d))}</div>`:''}${e.sum?`<div style="white-space:pre-wrap;margin-top:4px">${esc(e.sum)}</div>`:''}${e.t?`<div class="mut" style="white-space:pre-wrap;margin-top:4px"><b>Private note:</b> ${esc(e.t)}</div>`:''}${e.act?`<div class="mut" style="margin-top:4px"><b>Action:</b> ${esc(e.act)}</div>`:''}
    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pi}${e.pi==='no'?`<button data-lgpi="${e.id}">Mark parent informed</button>`:''}<span style="flex:1"></span>${e.cf||!(e.sum||'').trim()?'':`<button data-lgpr="${e.id}" title="Print an incident record with a parent signature line">Print record</button>`}<button data-lgfu="${e.id}">Add follow-up</button></div></div>`};
  const drawList=()=>{const L=rowsL(),yrs=[...new Set(logAll().map(e=>e.sy||'').filter(y=>y&&y!==(S.sy||'')))],pn=L.filter(e=>e.pi==='no').length;
   mb.innerHTML=`${tabsH()}<div class="fg"><label>Learner<select data-lgf="w"><option value="">All learners</option>${en.map(s=>`<option value="${s.id}"${flt.w===s.id?' selected':''}>${esc(name(s))}</option>`).join('')}</select></label><label>Category<select data-lgf="k"><option value="">All categories</option>${[...new Set([...logK(),...logAll().map(e=>e.k)])].map(k=>`<option${flt.k===k?' selected':''}>${esc(k)}</option>`).join('')}</select></label><label>School year<select data-lgf="y">${[['cur',(S.sy||'This year')+' (current)'],['all','All school years'],...yrs.map(y=>[y,y])].map(([v,l])=>`<option value="${esc(v)}"${flt.y===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label></div>
@@ -3012,11 +3077,11 @@ function logDlg(id){
    <select data-lgadd style="margin-top:6px;max-width:100%"><option value="">+ Add a learner…</option>${rest.map(s=>`<option value="${s.id}">${esc(name(s))}</option>`).join('')}</select>
    <div class="fg" style="margin-top:10px"><label>Date<input type="date" data-f="d" value="${esc(F.d)}"></label><label><span>Time <span class="mut">(optional)</span></span><input type="time" data-f="tm" value="${esc(F.tm)}"></label></div>
    <div class="mut" style="margin:10px 0 4px">Category<button data-lgke style="margin-left:8px">Edit list</button></div><div class="lgk">${K.map(c=>`<button data-lgk="${esc(c)}" class="${c===k?'on':''}">${esc(c)}</button>`).join('')}</div>
-   <label style="display:block;margin-top:10px">What happened <span class="mut">(private: facts, not opinions; never printed)</span><textarea data-f="t" rows="3" style="width:100%">${esc(F.t)}</textarea></label>
+   <label style="display:block;margin-top:10px">What happened <span class="mut">(printed; facts, not opinions)</span><textarea data-f="sum" rows="3" style="width:100%">${esc(F.sum)}</textarea></label>
+   <label style="display:block;margin-top:8px">Private note <span class="mut">(optional, never printed)</span><textarea data-f="t" rows="2" style="width:100%">${esc(F.t)}</textarea></label>
    <label style="display:block;margin-top:8px">Action taken <span class="mut">(printed on the incident record; don’t name other learners)</span><textarea data-f="act" rows="2" style="width:100%">${esc(F.act)}</textarea></label>
    <div class="fg" style="margin-top:8px"><label>Parent or guardian informed?<select data-f="pi">${[['no','Not yet'],['yes','Yes, informed'],['na','Not needed']].map(([v,l])=>`<option value="${v}"${F.pi===v?' selected':''}>${l}</option>`).join('')}</select></label>${F.pi==='yes'?`<label>How<select data-f="pw">${LG_W.map(w=>`<option${F.pw===w?' selected':''}>${w}</option>`).join('')}</select></label><label>Date informed<input type="date" data-f="pd" value="${esc(F.pd)}"></label>`:''}</div>
-   <label style="display:block;margin-top:8px">Summary for parents <span class="mut">(neutral wording; don’t name other learners)</span><textarea data-f="sum" rows="2" style="width:100%">${esc(F.sum)}</textarea></label>
-   <label class="r" style="margin-top:8px"><input type="checkbox" data-f="sh"${F.sh?' checked':''}> Share the summary and action in this learner’s parent report</label>
+   <label class="r" style="margin-top:8px"><input type="checkbox" data-f="sh"${F.sh?' checked':''}> Share what happened and the action in this learner’s parent report</label>
    <label class="r" style="margin-top:4px"><input type="checkbox" data-f="cf"${F.cf?' checked':''}> Confidential: keep out of the all-learners list and every printout</label>
    <div class="row" style="margin-top:10px"><button class="p" data-lgsv>${eid?'Save changes':'Save entry'}</button>${eid?'<button data-lgcx>Cancel edit</button>':''}</div></div>`};
  const draw=()=>tab==='add'?drawAdd():drawList();
@@ -3033,17 +3098,18 @@ function logDlg(id){
   else if(D.lgk){F.k=D.lgk;draw()}
   else if(D.lgke!==undefined)editKinds();
   else if(D.lgcx!==undefined){eid=null;F=blank(flt.w?[flt.w]:[]);tab='list';draw()}
-  else if(D.lged){const x=ent(D.lged);if(x){eid=x.id;F={ls:[...x.ls],k:x.k,d:x.d,tm:x.tm||'',t:x.t||'',act:x.act||'',pi:x.pi||'no',pw:x.pw||LG_W[0],pd:x.pd||td(),sum:x.sum||'',sh:!!x.sh,cf:!!x.cf};tab='add';draw()}}
+  else if(D.lged){const x=ent(D.lged);if(x){eid=x.id;F={ls:[...x.ls],k:x.k,d:x.d,tm:x.tm||'',t:x.t||'',act:x.act||'',pi:x.pi||'no',pw:x.pw||LG_W[0],pd:x.pd||td(),sum:x.sum||'',sh:!!x.sh,cf:!!x.cf,ref:x.ref||''};tab='add';draw()}}
   else if(D.lgdl)confirmDlg('Delete this entry?','<p style="margin:0">It is removed from every involved learner’s log.</p>','Delete',true).then(ok=>{if(!ok)return;S.log=logAll().filter(x=>x.id!==D.lgdl);save();draw()});
-  else if(D.lgpi){const x=ent(D.lgpi);if(x){x.pi='yes';x.pd=td();x.pw=x.pw||'';save();draw()}}
+  else if(D.lgpi){const x=ent(D.lgpi);if(x){x.pi='yes';x.pd=td();x.pw=x.pw||LG_W[0];save();draw()}}
+  else if(D.lgpr&&logLeak(ent(D.lgpr)))alert(`Each learner’s parent gets a copy, and this one names “${logLeak(ent(D.lgpr))}”. Edit “What happened” or “Action taken” first (say “another learner”).`);
   else if(D.lgpr){PP.dc.lgid=D.lgpr;d.querySelector('#mx').click();setTimeout(()=>openDoc('inc'),0)}
-  else if(D.lgfu){const x=ent(D.lgfu),lid=x&&((flt.w&&x.ls.includes(flt.w))?flt.w:x.ls.find(stu));if(lid){d.querySelector('#mx').click();setTimeout(()=>intvDlg(lid),0)}}
+  else if(D.lgfu){const x=ent(D.lgfu);if(x){eid=null;F=blank(flt.w&&x.ls.includes(flt.w)?[flt.w]:x.ls.filter(stu));F.ref=x.id;F.cf=!!x.cf;F.k=logK().find(k=>/conference|parent/i.test(k))||'';tab='add';draw()}}
   else if(D.lgsv!==undefined){const K=logK(),ls=F.ls.filter(stu);
    if(!ls.length){alert('Choose at least one learner.');return}
    if(!F.t.trim()&&!F.sum.trim()){alert('Write what happened first.');return}
-   const n={id:eid||uid(),d:F.d||td(),tm:F.tm||'',ls,nm:ls.map(i=>name(stu(i))),k:F.k||K[0],t:F.t.trim(),act:F.act.trim(),pi:F.pi,pw:F.pi==='yes'?F.pw:'',pd:F.pi==='yes'?(F.pd||td()):'',sum:F.sum.trim(),sh:!!F.sh&&!F.cf,cf:!!F.cf,sy:S.sy||''};
-   if(n.sh&&!n.sum){alert('Write a summary for parents, or turn off sharing. Only the summary and action are ever shared, never your private notes.');return}
-   const lk=logLeak(n);if(lk){alert(`The summary or action taken names “${lk}”. It can be printed for the other learners’ parents, so please take the names out (say “another learner”).`);return}
+   const n={id:eid||uid(),d:F.d||td(),tm:F.tm||'',ls,nm:ls.map(i=>name(stu(i))),k:F.k||K[0],t:F.t.trim(),act:F.act.trim(),pi:F.pi,pw:F.pi==='yes'?F.pw:'',pd:F.pi==='yes'?(F.pd||td()):'',sum:F.sum.trim(),sh:!!F.sh&&!F.cf,cf:!!F.cf,sy:S.sy||'',ref:F.ref||''};
+   if(n.sh&&!n.sum){alert('Fill in “What happened”, or turn off sharing. Your private note is never shared.');return}
+   const lk=n.sh&&logLeak(n);if(lk){alert(`“What happened” or “Action taken” names “${lk}”. It can be printed for the other learners’ parents, so please take the names out (say “another learner”).`);return}
    const A=(S.log??=[]);if(eid){const i=A.findIndex(x=>x.id===eid);if(i>=0){n.sy=A[i].sy;A[i]=n}}else A.push(n);
    save();flash('Entry saved');eid=null;if(n.cf&&!flt.w)flt.w=ls[0];else if(flt.w&&!ls.includes(flt.w))flt.w='';F=blank(flt.w?[flt.w]:[]);tab='list';draw()}});
  draw()}
@@ -3052,8 +3118,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lglog]');i
 const lgrRows=D=>{const y=D.lgy==='all'?null:(S.sy||'');return logAll().filter(e=>(y===null||(e.sy||'')===y)&&(D.lgcf||!e.cf)&&(!D.lgpn||e.pi==='no')&&(!D.lgw||(e.ls||[]).includes(D.lgw))).sort((a,b)=>(a.d+(a.tm||'')).localeCompare(b.d+(b.tm||'')))};
 function lgrHtml(){const D=PP.dc,L=lgrRows(D),n=new Set(L.flatMap(e=>e.ls||[])).size,pn=L.filter(e=>e.pi==='no').length;
  return `<section class="sh port">${prHead('LEARNER LOG',prInfo(''))}<div class="tlp">${L.length} entr${L.length===1?'y':'ies'} · ${n} learner${n===1?'':'s'} · ${pn} where the parent is not yet informed${D.lgcf&&L.some(e=>e.cf)?' · includes confidential entries':''}</div>
- <table class="tlt"><thead><tr><th class="c" style="width:.85in">Date</th><th style="width:1.35in">Learner</th><th style="width:1in">Category</th><th>What happened · action taken</th><th class="c" style="width:1.05in">Parent informed</th></tr></thead><tbody>${L.map(e=>`<tr><td class="c">${esc(fdl(e.d))}${e.tm?'<br>'+esc(e.tm):''}</td><td class="nm">${esc(logNm(e).join('; '))}</td><td>${esc(e.k)}${e.cf?' (confidential)':''}</td><td class="nm">${esc(e.t||e.sum||'')}${e.act?`<div><b>Action:</b> ${esc(e.act)}</div>`:''}</td><td class="c">${e.pi==='yes'?esc((e.pw||'Yes')+(e.pd?', '+fdl(e.pd):'')):e.pi==='na'?'Not needed':'Not yet'}</td></tr>`).join('')}</tbody></table>${dcSigs('Prepared by:','Noted:')}</section>`}
-const incRows=D=>{const e=logAll().find(x=>x.id===D.lgid);if(!e||e.cf||!(e.sum||'').trim())return[];return(e.ls||[]).map(i=>S.students.find(s=>s.id===i)).filter(Boolean).map(s=>({s,e}))};
+ <table class="tlt"><thead><tr><th class="c" style="width:.85in">Date</th><th style="width:1.35in">Learner</th><th style="width:1in">Category</th><th>What happened · action taken</th><th class="c" style="width:1.05in">Parent informed</th></tr></thead><tbody>${L.map(e=>`<tr><td class="c">${esc(fdl(e.d))}${e.tm?'<br>'+esc(e.tm):''}</td><td class="nm">${esc(logNm(e).join('; '))}</td><td>${esc(e.k)}${e.cf?' (confidential)':''}</td><td class="nm">${esc(e.sum||'')}${e.act?`<div><b>Action:</b> ${esc(e.act)}</div>`:''}</td><td class="c">${e.pi==='yes'?esc((e.pw||'Yes')+(e.pd?', '+fdl(e.pd):'')):e.pi==='na'?'Not needed':'Not yet'}</td></tr>`).join('')}</tbody></table>${dcSigs('Prepared by:','Noted:')}</section>`}
+const incRows=D=>{const e=logAll().find(x=>x.id===D.lgid);if(!e||e.cf||!(e.sum||'').trim()||logLeak(e))return[];return(e.ls||[]).map(i=>S.students.find(s=>s.id===i)).filter(Boolean).map(s=>({s,e}))};
 function incHtml(){const R=incRows(PP.dc),th='style="text-align:left;width:1.6in;vertical-align:top"';
  return R.map(({s,e})=>`<section class="sh port">${prHead('INCIDENT / ANECDOTAL RECORD',prInfo(''))}<table class="tlt" style="margin-top:12px"><tbody>
   <tr><th ${th}>Learner</th><td class="nm">${esc(name(s))}</td></tr><tr><th ${th}>Date and time</th><td class="nm">${esc(fdl(e.d))}${e.tm?', '+esc(e.tm):''}</td></tr><tr><th ${th}>Category</th><td class="nm">${esc(e.k)}</td></tr>
@@ -3939,7 +4005,7 @@ window.parentReport=async function(id0){
   show()};
  const run=async mode=>{cap();const s=S.students.find(x=>x.id===id),doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
    fn=('ParentReport-'+s.last+'-'+s.first+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
-  if(window.gsPrint){const r=await gsPrint.run(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>${esc(name(s))} · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
+  if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>${esc(name(s))} · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
   else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
  for(const[bid,txt,m]of[['prSv','Save as PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.onclick=()=>run(m);ft.append(b)}
  lsKeys(d,list,()=>id,x=>{cap();id=x;draw()});
@@ -4064,7 +4130,7 @@ window.batchReport=async function(pre){
  const run=async mode=>{load(mode==='save'?'Creating the PDF…':'Opening the print window…',null);await new Promise(r=>setTimeout(r,40));try{await run0(mode)}finally{unload()}};
  const run0=async mode=>{cap();const doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
    fn=('ParentReports-'+[S.gl&&'Grade'+S.gl,S.sec].filter(Boolean).join('-')+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
-  if(window.gsPrint){const r=await gsPrint.run(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>E-Gradesheet · Parent reports · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
+  if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>E-Gradesheet · Parent reports · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
   else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
  for(const[bid,txt,m]of[['prSv','Save as one PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.disabled=true;b.onclick=()=>run(m);ft.append(b);btns.push(b)}
  d.addEventListener('close',()=>{token++;PRM=null;clearTimeout(tm)});
@@ -4117,7 +4183,7 @@ window.riskList=function(){
   const html=prtDoc(`<div class="page"><div style="text-align:center"><div style="font-weight:700;font-size:12pt">${esc((C.school||'').toUpperCase())}</div><div class="tt" style="margin-top:6px">AT-RISK LEARNERS</div><div class="tts">${esc(per)} · SY ${esc(S.sy||'')} · ${esc([S.gl&&(/^\\d+$/.test(S.gl)?'Grade '+S.gl:S.gl),S.sec].filter(Boolean).join(' – '))}</div></div>
    <table class="gt"><thead><tr><th class="l">#</th><th class="l">Learner</th><th class="r">Gen. avg</th><th class="l">Reasons</th><th class="r">Open follow-ups</th></tr></thead><tbody>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(name(r.s))}</td><td class="r">${r.gen==null?'':fmt(r.gen)}</td><td>${r.rs.map(x=>esc(x.t)).join('<br>')}</td><td class="r">${r.open||''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nobody matches.</td></tr>'}</tbody></table>
    <div class="note">Limits used: within ${RK.near} point(s) of ${S.cfg.pass}; average dropped by ${RK.drop} or more; attendance below ${RK.att}%; ${RK.streak} or more days absent in a row. Prepared ${esc(today)}${C.adviser?' by '+esc(C.adviser):''}. Confidential: for teacher use.</div></div>`,'At-risk learners','');
-  if(window.gsPrint){const r=await gsPrint.run(html,{mode:'print',fileName:'AtRisk-'+(t===3?'Year':'Term'+(t+1)),css:true,paper:PP.paper});if(r&&(r.error||r.canceled))prFail(r)}
+  if(window.gsPrint){const r=await gsRun(html,{mode:'print',fileName:'AtRisk-'+(t===3?'Year':'Term'+(t+1)),css:true,paper:PP.paper});if(r&&(r.error||r.canceled))prFail(r)}
   else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
  draw()};
 document.head.append(Object.assign(document.createElement('style'),{textContent:`.rkch{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;margin:2px 5px 2px 0;border:1px solid var(--line)}.rkch.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 9%,transparent)}.rkch.warn{border-color:#c98a0088;background:#c98a0016}.rkch.mut{color:var(--mut)}`}));
