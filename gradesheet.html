@@ -2089,8 +2089,9 @@ function prSF9One(s){
   <div class="pn"><h5>REPORT ON LEARNER’S OBSERVED VALUES</h5>${vt}<div class="lg3"><b>Marking:</b> AO – Always Observed · SO – Sometimes Observed · RO – Rarely Observed · NO – Not Observed</div><div class="cmt"><b>Teacher’s comments:</b><br>${esc(R.cm||'').replace(/\n/g,'<br>')}</div></div></div></section>`;
  return(F.side==='inner'?'':outer)+(F.side==='outer'?'':inner)}
 // the preview and the printout are built the same way: same learners, same page arrangement
-function prSF9(){const F=PP.sf,L=F.scope==='all'?sfList():[sfCur()].filter(Boolean),both=F.sides!=='front';
- const pages=L.flatMap(s=>both?[prSF9A5(s),prSF9Back(s)]:[prSF9A5(s)]);
+const sfPages=s=>PP.sf.sides==='front'?[prSF9A5(s)]:PP.sf.sides==='back'?[prSF9Back(s)]:[prSF9A5(s),prSF9Back(s)];
+function prSF9(){const F=PP.sf,L=F.scope==='all'?sfList():[sfCur()].filter(Boolean);
+ const pages=L.flatMap(sfPages);
  if(F.lay!=='a4')return pages.join('');
  let out='';for(let i=0;i<pages.length;i+=2)out+=`<div class="a4s">${pages[i]}${pages[i+1]||''}</div>`;return out}
 document.head.append(Object.assign(document.createElement('style'),{textContent:'dialog.prd .prv{position:relative}.pbusy{position:absolute;left:0;right:0;top:36px;bottom:0;display:grid;place-items:center;background:rgba(20,22,28,.30);opacity:0;visibility:hidden;pointer-events:none;z-index:5}.pbusy.on{opacity:1;visibility:visible;transition:opacity .15s .1s}.pbusy>div{display:flex;gap:11px;align-items:center;background:var(--panel);color:var(--tx,inherit);padding:11px 18px;border-radius:12px;box-shadow:0 4px 18px #0005;font-weight:600;font-size:13.5px}.pbusy i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:pspin .8s linear infinite}@keyframes pspin{to{transform:rotate(1turn)}} .swl{display:inline-flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer;position:relative}.swl input{position:absolute;opacity:0;width:0;height:0;margin:0}.sw{position:relative;flex:none;width:40px;height:23px;border-radius:999px;background:#b8bcc4;transition:background .15s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .15s}.swl input:checked+.sw{background:var(--acc)}.swl input:checked+.sw::after{left:20px}.swl input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}.ap.off{background:var(--bg)}.ap.off .bd,.ap.off .ori{opacity:.42;filter:grayscale(1);pointer-events:none}.ap.off .swl b{color:var(--mut)}.swl b{font-size:15.5px;line-height:1.25} dialog.wz{width:min(980px,96vw);max-width:none}.wz .wzs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.wz .wzs span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;font-size:12.5px;color:var(--mut)}.wz .wzs span b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px;color:var(--tx,inherit)}.wz .wzs span.on{border-color:var(--acc);color:var(--tx,inherit);font-weight:600}.wz .wzs span.on b{background:var(--acc);color:#fff}.wz .wzs span.done b{background:#1a7f37;color:#fff}dialog.wz .wzb{max-height:58vh;overflow:auto;padding-right:4px}.wz .lead{font-size:15px;line-height:1.5;margin:0 0 12px}.wz .wzl{margin:8px 0 0;padding-left:20px;line-height:1.5}.wz .wzl li{margin:4px 0}.wz .wzl.nobul{list-style:none;padding-left:2px}.wz .why{margin-top:10px;font-size:13px}.wz .why summary{cursor:pointer;color:var(--acc)}.wz .why>div{margin-top:6px;padding:8px 10px;border-left:3px solid var(--line)}.wz .agree{margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;font-weight:600}.wz .okc{border-color:#1a7f37}.wz .warnc{border-color:#c98a00;background:color-mix(in srgb,#c98a00 10%,transparent)}.wz .wzt{width:100%;border-collapse:collapse;font-size:13px}.wz .wzt th,.wz .wzt td{border:1px solid var(--line);padding:4px 8px;text-align:center}.wz .wzt .nm{text-align:left}.wz label.r{display:flex;flex-direction:row;gap:8px;align-items:center}.wz label.r input{flex:none}dialog.imp{width:min(1120px,96vw);max-width:none}.imp .drop{border:2px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;display:grid;gap:8px;justify-items:center;margin-bottom:12px}.imp .drop.on{border-color:var(--acc);background:var(--bg)}.imp .drop .big svg{width:34px;height:34px}.imp .pst{margin:10px 0}.imp .pst textarea{width:100%;margin:8px 0} .imp .sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.imp .sum span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px}.imp .sum .bad{color:#c4281c;border-color:#c4281c}.imp .sum .good{color:#1a7f37;border-color:#1a7f37} .imp .tw{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}.imp .tb{width:100%;border-collapse:collapse;font-size:12.5px}.imp .tb th{position:sticky;top:0;background:var(--bg);text-align:left;padding:6px 6px;z-index:1}.imp .tb td{padding:2px 5px;border-top:1px solid var(--line);vertical-align:middle}.imp .tb td input:not([type=checkbox]),.imp .tb td select{width:100%;min-width:0;padding:3px 5px}.imp .tb td input.lr{width:118px}.imp .tb td input:not([type=checkbox]){text-align:left}.imp .tb td select{width:62px}.imp .tb tr.er td{background:color-mix(in srgb,#c4281c 9%,transparent)}.imp .fl .e{color:#c4281c}.imp .fl .w{color:#a05a00}.imp .fl .i,.imp .fl .ok{color:#667} .ap.dz{border-color:color-mix(in srgb,#c4281c 50%,var(--line))}.dz .warn{background:color-mix(in srgb,#c4281c 10%,transparent);border-radius:8px;padding:10px 12px;margin-bottom:6px}.dz .opt{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.dz .opt.on{border-color:#c4281c}.dz .opt input{margin-top:2px;flex:none} .lgb{display:flex;gap:14px;align-items:center;padding:8px 0}.lgp{flex:none;width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden}.lgp img{max-width:76px;max-height:76px;object-fit:contain}'}));
@@ -2219,8 +2220,8 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
    ni=(a,v)=>`<input type="number" min="0" max="31" ${a} value="${esc(v??'')}" style="min-width:0;width:100%;padding:3px 2px;text-align:center">`,
    mk=[['','—'],...SF_MK.map(m=>[m,m])];
   return `<div class="ap"><b>Report card</b><div style="margin-top:8px">${seg('data-sfm',[['official','Official SF9'],['temp','Temporary SF9']],F.mode==='temp'?'temp':'official')}</div>
-   <div class="fg" style="margin-top:8px"><label>Report through${sel('data-sf="thru"',[[1,'Term 1'],[2,'Term 2'],[3,'Term 3 — with final grade']],F.thru)}</label><label>Sides${sel('data-sf="sides"',[['both','Front and back'],['front','Front only']],F.sides||'both')}</label><label>Paper${sel('data-sf="lay"',[['a5','A5 (back to back)'],['a4','A4, two side by side']],F.lay||'a5')}</label></div>
-   ${F.mode==='temp'?`<div style="margin-top:8px">${ck('data-sf="note"','Add the “Temporary copy” line',F.note!==false)}</div>`:''}<div class="mut" style="margin-top:6px">${F.lay==='a4'?(F.sides==='front'?'Two learners’ fronts per A4 sheet. Cut down the middle.':'Front and back of one learner on one side of an A4 sheet. No reversing the paper.'):(F.sides==='front'?'One A5 page per learner.':'Choose “flip on long edge” in the printer dialog.')}</div></div>
+   <div class="fg" style="margin-top:8px"><label>Report through${sel('data-sf="thru"',[[1,'Term 1'],[2,'Term 2'],[3,'Term 3 — with final grade']],F.thru)}</label><label>Sides${sel('data-sf="sides"',[['both','Front and back'],['front','Front only'],['back','Back only']],F.sides||'both')}</label><label>Paper${sel('data-sf="lay"',[['a5','A5 (back to back)'],['a4','A4, two side by side']],F.lay||'a5')}</label></div>
+   ${F.mode==='temp'?`<div style="margin-top:8px">${ck('data-sf="note"','Add the “Temporary copy” line',F.note!==false)}</div>`:''}<div class="mut" style="margin-top:6px">${F.lay==='a4'?(F.sides==='front'||F.sides==='back'?'Two learners’ '+F.sides+'s per A4 sheet. Cut down the middle.':'Front and back of one learner on one side of an A4 sheet. No reversing the paper.'):(F.sides==='front'||F.sides==='back'?'One A5 page per learner.':'Choose “flip on long edge” in the printer dialog.')}</div></div>
   <div class="ap" style="position:sticky;top:0;z-index:4;background:var(--panel)"><b>Learner</b><div class="fbx" style="flex-wrap:nowrap;margin-top:8px"><button data-sfn="-1" title="Previous learner (Alt + ←)">◀ Previous</button><select data-sfid style="flex:1;min-width:0" aria-label="Learner">${L.map((s,j)=>`<option value="${s.id}"${s===cur?' selected':''}>${j+1}. ${esc(name(s))}${sfBkN(s.id)?' · '+sfBkN(s.id)+' blank':''}</option>`).join('')}</select><button data-sfn="1" title="Next learner (Alt + →)">Next ▶</button></div>
    <div class="mut" style="margin:6px 0 8px">Learner ${i+1} of ${L.length} · the preview shows the selected learner.</div>${seg('data-sfs',[['one','This learner only'],['all','Whole class ('+L.length+' cards)']],F.scope)}</div>
   <div class="ap"><b>Marks to leave blank</b><div class="mut" style="margin:2px 0 8px">Tap a mark to leave it empty on ${esc(cur.first)}’s printed card. Only the printout changes; the gradesheet stays as it is. Tap a subject or a column title to blank the whole row or column.</div>
@@ -2302,19 +2303,59 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
    const{event,date,mode,preset,...snap}=FD,id='u'+uid();FU.push({id,n:nm,snap:structuredClone(snap)});FD.preset=id;fSave();draw()}});
  // ---- live preview: the real PDF in the desktop app (identical to Save/Print), approximate HTML pages in a browser ----
  const PDFM=!!(window.gsPrint&&gsPrint.pdf),ZL=[['w','Fit width'],['p','Fit page'],[50,'50%'],[75,'75%'],[100,'100%'],[125,'125%'],[150,'150%'],[200,'200%']];
- pv.innerHTML=`<div class="pl" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Live preview</b> <span class="mut">${PDFM?'· exactly as it will print':'· approximate — page breaks are not shown'}</span></span><span style="display:flex;align-items:center;gap:4px"><button data-open title="Open the preview in its own maximized window">⤢ Open in window</button><button data-zm="-1" aria-label="Zoom out">−</button>${sel('data-pz style="width:auto"',ZL,PP.pz)}<button data-zm="1" aria-label="Zoom in">+</button></span></div><iframe title="Print preview"></iframe><div class="pbusy" id="pbz" role="status" aria-live="polite"><div><i></i>Please wait — the preview is updating…</div></div>`;
+ pv.innerHTML=`<div class="pl" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Live preview</b></span><span style="display:flex;align-items:center;gap:4px"><button data-open title="Open the preview in its own maximized window">⤢ Open in window</button><button data-zm="-1" aria-label="Zoom out">−</button>${sel('data-pz style="width:auto"',ZL,PP.pz)}<button data-zm="1" aria-label="Zoom in">+</button></span></div><iframe title="Print preview"></iframe><div class="pbusy" id="pbz" role="status" aria-live="polite"><div><i></i>Please wait — the preview is updating…</div></div>`;
  let ifr=pv.querySelector('iframe'),tm=0,shown='',seq=0,blobUrl='',bt=0;
  const busy=on=>{const e=pv.querySelector('#pbz');if(e)e.classList.toggle('on',!!on);clearTimeout(bt);if(on)bt=setTimeout(()=>busy(false),9000)};
  const msgDoc=m=>`<!doctype html><body style="margin:0;height:100vh;display:grid;place-items:center;text-align:center;font:14px Arial;color:#fff;background:#8a8f98;padding:20px">${esc(m)}`;
  const frame=a=>{const f=document.createElement('iframe');f.title='Print preview';for(const k in a)f.setAttribute(k,a[k]);ifr.replaceWith(f);ifr=f;return f};
  const frag=()=>{const z=PP.pz;return '#toolbar=0&navpanes=0&'+(z==='p'?'view=Fit':+z?'zoom='+z:'view=FitH')};
- const fit=()=>{if(PDFM)return;try{const D=ifr.contentDocument,b=D&&D.body;if(!b)return;if(+PP.pz){b.style.zoom=PP.pz/100;return}b.style.zoom=1;let mx=0;D.querySelectorAll('.sh').forEach(x=>mx=Math.max(mx,x.offsetWidth));if(mx)b.style.zoom=Math.min(1,(ifr.clientWidth-28)/mx)}catch(e){}};
+ const fit=()=>{if(isLive()){liveZoom();return}if(PDFM)return;try{const D=ifr.contentDocument,b=D&&D.body;if(!b)return;if(+PP.pz){b.style.zoom=PP.pz/100;return}b.style.zoom=1;let mx=0;D.querySelectorAll('.sh').forEach(x=>mx=Math.max(mx,x.offsetWidth));if(mx)b.style.zoom=Math.min(1,(ifr.clientWidth-28)/mx)}catch(e){}};
  const showPdf=()=>{if(blobUrl){const f=frame({src:blobUrl+frag()});f.onload=()=>setTimeout(()=>busy(false),120)}};
+ // ---- Whole-class SF9 preview: live web pages, so scrolling picks the learner and an edit redraws only its own cards ----
+ const isLive=()=>PP.tab==='sf9'&&PP.sf.scope==='all';
+ let LV=null;
+ const lvEls=()=>[...LV.f.contentDocument.querySelectorAll('section.a5f')];
+ // Fit width / Fit page work like the PDF viewer's (they may enlarge); the current learner stays in view
+ const liveZoom=()=>{try{const D=LV.f.contentDocument,b=D.body,R=D.documentElement,sh=b.firstElementChild;b.style.zoom=1;
+  const zw=R.clientWidth/(sh.offsetWidth+28),z=+PP.pz?PP.pz/100:PP.pz==='p'?Math.min(zw,R.clientHeight/(sh.offsetHeight+28)):zw;
+  b.style.zoom=z;const cur=b.querySelector('section.a5f.cur');if(cur){LV.hold=Date.now()+300;cur.scrollIntoView({block:'start',inline:'nearest'})}}catch(e){}};
+ const lvMark=()=>lvEls().forEach(e=>e.classList.toggle('cur',e.dataset.l===LV.id));
+ const lvGo=()=>{const c=sfCur();if(!c||c.id===LV.id)return;LV.id=c.id;lvMark();const e=lvEls().find(x=>x.dataset.l===c.id);if(e){LV.hold=Date.now()+300;e.scrollIntoView({block:'start'})}};
+ const lvPick=id=>{if(!id||id===LV.id)return;const a=document.activeElement;
+  if(a&&lp.contains(a)&&a.matches('textarea,input:not([type=checkbox])'))return;   // never switch learner while typing
+  LV.id=PP.sf.id=id;prSaveP();lvMark();draw()};
+ const liveSf9=async my=>{
+  const L=sfList(),a4=PP.sf.lay==='a4',key=[L.map(x=>x.id),PP.sf.sides,a4].join('|');
+  const full=!(LV&&LV.f===ifr&&LV.key===key&&LV.ready);
+  if(full){busy(true);await new Promise(r=>setTimeout(r,300));if(my!==seq)return}   // let the spinner appear before the heavy work
+  const raw=L.flatMap(x=>sfPages(x).map(h=>h.replace('<section ',`<section data-l="${esc(x.id)}" `)));
+  shown='live';
+  if(!full){busy(false);
+   const els=lvEls(),D=LV.f.contentDocument;
+   raw.forEach((h,i)=>{if(h===LV.raw[i])return;const t=D.createElement('template');t.innerHTML=h;const n=t.content.firstElementChild;els[i].replaceWith(n);a5Fit(n)});
+   LV.raw=raw;lvMark();lvGo();return}
+  let pages=raw.join('');
+  if(a4){pages='';for(let i=0;i<raw.length;i+=2)pages+=`<div class="a4s">${raw[i]}${raw[i+1]||''}</div>`}
+  const[w,h]=PR_PAPER[prPaper()]||PR_PAPER.long;
+  const f=frame({srcdoc:`<!doctype html><meta charset="utf-8"><style>${PR_CSS(w,h)+TL_CSS(w,h)+SF9A_CSS}
+html,body{background:#8a8f98}body{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0;width:max-content;min-width:100%}
+body>.a4s,body>.a5f{flex:none;margin:0!important;background:#fff;box-shadow:0 2px 10px #0007}.a5f{background:#fff;cursor:pointer}.a5f.cur{outline:3px solid #e0a100;outline-offset:-3px}</style><body>${pages}</body>`});
+  const me=LV={f,key,raw,id:null,ready:false,hold:0};
+  f.onload=async()=>{const D=f.contentDocument;await D.fonts.ready;if(LV!==me||ifr!==f)return;
+   me.ready=true;liveZoom();lvGo();
+   let i=0;const step=()=>{if(LV!==me||ifr!==f)return;busy(true);const els=lvEls();for(const end=i+4;i<end&&i<els.length;i++)a5Fit(els[i]);if(i<els.length)setTimeout(step);else busy(false)};step();
+   let t=0;D.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(LV!==me||!isLive()||Date.now()<me.hold)return;
+    const mid=f.clientHeight/2,dist=e=>{const r=e.getBoundingClientRect();return Math.max(r.top-mid,mid-r.bottom,0)};
+    const els=lvEls(),best=Math.min(...els.map(dist)),near=els.filter(e=>dist(e)===best);
+    if(!near.some(e=>e.dataset.l===me.id))lvPick(near[0]?.dataset.l)},150)},true);
+   D.addEventListener('click',e=>{const c=e.target.closest('section.a5f');if(c)lvPick(c.dataset.l)})};
+ };
  const refresh=async()=>{
   if(!pv.offsetParent){busy(false);return}
   const my=++seq;await prLogo();if(my!==seq)return;
   const why=prWhy();
   if(why){if(shown!=='!'+why){shown='!'+why;frame({srcdoc:msgDoc(why)})}busy(false);return}
+  if(isLive()){liveSf9(my);return}
   const[w,h]=PR_PAPER[prPaper()]||PR_PAPER.long;let html;
   try{html=prDoc(true)}catch(e){shown='';frame({srcdoc:msgDoc('Preview unavailable: '+(e&&e.message||e))});busy(false);return}
   if(html===shown){busy(false);return}
@@ -2328,8 +2369,8 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
    shown=html;let y=0;try{y=ifr.contentDocument.documentElement.scrollTop}catch(e){}
    const f=frame({srcdoc:html.replace('</head>',()=>`<style>html,body{background:#8a8f98}body{display:flex;flex-direction:column;align-items:center;width:max-content;min-width:100%;padding:14px 0}.sh{background:#fff;box-shadow:0 2px 10px #0007;margin:0 0 14px;break-after:auto}.sh.land{width:${h}in;min-height:${w}in;padding:.5in .5in .6in}.sh.port{width:${w}in;min-height:${h}in;padding:.5in .6in .6in}</style></head>`)});
    f.onload=()=>{fit();try{f.contentDocument.documentElement.scrollTop=y}catch(e){}busy(false)}}};
- const upd=()=>{clearTimeout(tm);try{if(prWhy()===''&&prDoc(true)!==shown)busy(true)}catch(e){}tm=setTimeout(refresh,PDFM?400:200)};
- const setZ=z=>{PP.pz=z;prSaveP();const e=pv.querySelector('[data-pz]');if(e)e.value=String(z);PDFM?showPdf():fit()};
+ const upd=()=>{clearTimeout(tm);try{if(!isLive()&&prWhy()===''&&prDoc(true)!==shown)busy(true)}catch(e){}tm=setTimeout(refresh,PDFM&&!isLive()?400:200)};
+ const setZ=z=>{PP.pz=z;prSaveP();const e=pv.querySelector('[data-pz]');if(e)e.value=String(z);isLive()?liveZoom():PDFM?showPdf():fit()};
  pv.addEventListener('click',e=>{if(e.target.closest('[data-open]')){if(prOk())prRun('preview');return}const b=e.target.closest('[data-zm]');if(!b)return;const L=[50,75,100,125,150,200],c=+PP.pz||100;setZ(+b.dataset.zm>0?(L.find(x=>x>c)||200):([...L].reverse().find(x=>x<c)||50))});
  pv.addEventListener('change',e=>{if(e.target.hasAttribute('data-pz'))setZ(e.target.value)});
  for(const ev of['input','change','click'])lp.addEventListener(ev,e=>{if(ev!=='change'&&e.target.matches&&e.target.matches('textarea[data-dc="msg"]'))return;upd()});   // while typing the parent message the preview holds still; it refreshes when the box loses focus
