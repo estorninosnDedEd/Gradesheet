@@ -232,8 +232,8 @@ header{position:relative;isolation:isolate}
 #secDeco{position:relative;align-self:stretch;min-width:0;pointer-events:none;z-index:-1;clip-path:inset(-200px 0 0 -100vw)}
 #secDeco span{position:absolute;right:6px;bottom:-.12em;z-index:-1;white-space:nowrap;line-height:1;font-size:clamp(34px,4.4vw,58px);font-weight:800;letter-spacing:-.02em;text-transform:uppercase;color:color-mix(in srgb,var(--acc) 17%,transparent);user-select:none}
 .bkg{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,50px);gap:3px 4px;align-items:center;font-size:12px}
-.bkg .bkc{justify-content:center;padding:3px 0;font-variant-numeric:tabular-nums;min-width:0}.bkg .bkr{justify-content:flex-start;text-align:left;padding:3px 7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkg .bkh{font-weight:700;justify-content:center}
-.bkg .bkc.x{text-decoration:line-through;opacity:.5;background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(128,128,128,.3) 4px 5px)}.bkg .bkc.a{opacity:.55;font-style:italic}.bkg .bkc:disabled,.bkg .bkr:disabled{opacity:.3;cursor:default}
+.bkg .bkc{justify-content:center;padding:3px 0;font-variant-numeric:tabular-nums;min-width:0}.bkg .bkr{justify-content:flex-start;text-align:left;padding:3px 7px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}.bkg .bkh{font-weight:700;justify-content:center}
+.bkg .bkc.x{text-decoration:line-through;opacity:.5;background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(128,128,128,.3) 4px 5px)}.bkg .bkc.a{opacity:.55;font-style:italic}.bkg .bkc:disabled,.bkg .bkr:disabled{opacity:.3;cursor:default}.bkg .bkc.np{opacity:.28}
 .lgch{display:inline-flex;align-items:center;gap:4px;padding:1px 3px 1px 10px;border:1px solid var(--line);border-radius:99px;margin:2px 4px 2px 0}.lgch button{padding:0 7px;border-radius:99px;line-height:1.3}
 .lgk{display:flex;flex-wrap:wrap;gap:6px}.lgk button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
 /* term marker: T1/T2/T3/FINAL, big and quiet in the bottom-left corner, clipped by the status bar like the section name is by the header */
@@ -409,7 +409,7 @@ function fileStatus(err){if(err===FERR)return;FERR=err;let b=document.getElement
  b.querySelector('#fbS').onclick=()=>fileSaveAs()}
 async function fileSaveAs(){await flushNow();const r=await GF.saveAs(fileJson(),fileBase());
  if(r.ok){FS.path=r.path;NOSAVE=false;fileStatus('');const i=document.getElementById('fPath');if(i)i.value=r.path;flash('Saved as '+r.name,2000);return true}
- if(r.error)alert(r.error);return false}
+ if(r.error)notify(r.error,'Something went wrong');return false}
 addEventListener('beforeunload',()=>{if(GF&&wt&&!NOSAVE){clearTimeout(wt);wt=null;GF.saveSync(fileJson())}});
 // ---- updates (installed app only): downloads quietly in the background, then asks before restarting ----
 const GU=window.gsUpdate;let UPD={state:'idle'},UPD_CUR=(window.gsEnv&&gsEnv.version)||'',updManual=false,updAsked='',updUi=null;
@@ -496,7 +496,7 @@ if(GU){
   if(s.state==='ready')updAsk();
   else if(updManual&&(s.state==='none'||s.state==='error')){updManual=false;flash(updText(),3500)}})}
 
-if(GF)GF.onExternal(async name=>{await flushNow();if(confirm(`Open “${name}”?\n\nThe class you have open now is already saved.`)){const r=await GF.openExternal();if(r&&r.error)alert(r.error)}});
+if(GF)GF.onExternal(async name=>{await flushNow();if(await confirmDlg('Open this file?',`<p style="margin:0 0 8px">Open <b>${esc(name)}</b>?</p><p class="mut" style="margin:0">The class you have open now is already saved.</p>`,'Open')){const r=await GF.openExternal();if(r&&r.error)notify(r.error,'Something went wrong')}});
 function hist(){const a=$('#bUn');if(a){a.disabled=!U.length;$('#bRe').disabled=!Rr.length}}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=v=>v==null?'':v.toFixed(S.cfg.dec);
@@ -748,7 +748,7 @@ function sfTidyRow(row,tidy){for(const f of SF_TIDY){if(row.ed&&row.ed.has(f))co
 // ==== SF1-UI-BEGIN ====
 const SF_MF=[['name','Name (Last, First, Middle)'],['lrn','LRN'],['sex','Sex'],['bday','Birth date'],['mt','Mother tongue'],['ip','IP (ethnic group)'],['religion','Religion'],['addr','House # / Street'],['brgy','Barangay'],['muni','Municipality / City'],['prov','Province'],['father','Father'],['mother','Mother (maiden name)'],['guard','Guardian'],['rel','Guardian relationship'],['contact','Contact number'],['mod','Learning modality'],['rem','Remarks']];
 function sf1Import(onDone){
- if(S.students.length){alert('Import SF1 is only available for an empty class. This class already has '+S.students.length+' learner'+(S.students.length===1?'':'s')+'.\n\nTo import a different SF1, download a backup, then clear the class in Settings › Delete data.');return}
+ if(S.students.length){notify('Import SF1 is only available for an empty class. This class already has '+S.students.length+' learner'+(S.students.length===1?'':'s')+'.\n\nTo import a different SF1, download a backup, then clear the class in Settings › Delete data.');return}
  const d=modal('Import SF1 (School Register)',`<div class="drop" id="sfDrop"><div class="big">${ic('upload')}</div><b>Drop your SF1 file here</b><div class="mut">The .xls file from LIS works as it is. .xlsx and .csv are fine too.</div><button class="p" id="sfPick">Choose file…</button><input type="file" id="sfFile" accept=".xls,.xlsx,.csv,.tsv,.txt" hidden></div>
   <details class="pst"><summary>Paste from a spreadsheet instead</summary><textarea id="sfPaste" rows="5" placeholder="Copy the rows (starting from the LRN header row) and paste them here"></textarea><button id="sfPasteGo">Read pasted rows</button></details>
   <p class="mut">The file is read on this computer. Nothing is uploaded anywhere.</p><div class="err" id="sfErr"></div>`,()=>go(),'Import');
@@ -919,14 +919,14 @@ function wizard(){
   Q('[data-wtd]').forEach(x=>x.oninput=()=>{TD[+x.dataset.wtd[0]][+x.dataset.wtd[1]]=x.value});
   const tr=Q('#wzTdR')[0];if(tr)tr.onclick=()=>{TD=asDef().map(x=>[...x]);show()};
   Q('[data-lgp]').forEach(x=>x.onclick=()=>d.querySelector(`[data-lgf="${x.dataset.lgp}"]`).click());
-  Q('[data-lgf]').forEach(x=>x.onchange=async()=>{const f=x.files[0],k=x.dataset.lgf;x.value='';if(!f)return;try{W[k]=await logoFromFile(f);show()}catch(e){alert(String(e&&e.message||e))}});
+  Q('[data-lgf]').forEach(x=>x.onchange=async()=>{const f=x.files[0],k=x.dataset.lgf;x.value='';if(!f)return;try{W[k]=await logoFromFile(f);show()}catch(e){notify(String(e&&e.message||e),'Something went wrong')}});
   Q('[data-lgx]').forEach(x=>x.onclick=()=>{W[x.dataset.lgx]='';show()});
   const H=Q('#wzHon')[0];if(H)H.onchange=()=>{hon=H.checked};
   Q('[data-th]').forEach(x=>x.onclick=()=>{th=x.dataset.th;try{localStorage.setItem('gs-theme',th)}catch(e){}applyTh();Q('[data-th]').forEach(y=>y.classList.toggle('on',y===x))});
   Q('[data-col]').forEach(x=>x.onclick=()=>{col=x.dataset.col;try{localStorage.setItem('gs-color',col)}catch(e){}applyTh();Q('[data-col]').forEach(y=>y.classList.toggle('on',y===x))});
   Q('[data-sj]').forEach(x=>x.onchange=()=>{x.checked?pick.add(x.dataset.sj):pick.delete(x.dataset.sj);const mpb=Q('#wzMpB')[0];if(mpb)mpb.style.display=pick.has('MAPEH')?'':'none'});
   const ms=Q('#wzMp')[0];if(ms)ms.onchange=()=>{mp=ms.value};
-  const ca=Q('#wzCa')[0];if(ca)ca.onclick=()=>{const nm=T(Q('#wzCn')[0].value);if(!nm)return;if([...WZ_SUBJ,...cust].some(x=>x[0].toLowerCase()===nm.toLowerCase())||subjHave().has(nm.toLowerCase()))return alert('That subject is already in the list.');cust.push([nm]);pick.add(nm);show()};
+  const ca=Q('#wzCa')[0];if(ca)ca.onclick=()=>{const nm=T(Q('#wzCn')[0].value);if(!nm)return;if([...WZ_SUBJ,...cust].some(x=>x[0].toLowerCase()===nm.toLowerCase())||subjHave().has(nm.toLowerCase()))return notify('That subject is already in the list.');cust.push([nm]);pick.add(nm);show()};
   const bb=Q('#wzBk')[0];if(bb)bb.onclick=()=>downloadBackup()}
  function commit(){
   if(i===0){S.cls.terms={v:1,at:new Date().toISOString()};delete S.cls.setupSkip}
@@ -937,7 +937,7 @@ function wizard(){
     atW().terms=TD.map(x=>[...x])}}
   else if(i===5){S.cfg.hon.on=hon}
   else if(i===6){const have=subjHave(),add=[...WZ_SUBJ,...cust].filter(([nm])=>pick.has(nm)&&!have.has(nm.toLowerCase()));
-   if(S.subjects.length+add.length>15){alert('A class can have up to 15 subjects. Untick a few.');return false}
+   if(S.subjects.length+add.length>15){notify('A class can have up to 15 subjects. Untick a few.');return false}
    for(const[nm]of add)S.subjects.push(wzSubject(nm,mp))}
   save();render()}
  function next(){
@@ -963,7 +963,7 @@ function settings(t0){
  const advFmt=o=>{const T=x=>String(x||'').trim(),m=T(o.meMid);return T(o.meFirst)||T(o.meLast)?[T(o.meFirst),m&&m[0].toUpperCase()+'.',T(o.meLast)].filter(Boolean).join(' '):T(o.adviser)};   // the class adviser is the teacher from About you, unless they say they are not the adviser
  const saveClass=()=>{const{sy,gl,sec,...r}=K;if(lockResetSeq!==rs0&&!S.cls.lock)delete r.lock;for(const k in r)if(typeof r[k]==='string')r[k]=r[k].trim();if(r.meAdv!==false)r.adviser=advFmt(r);S.sy=sy.trim();S.gl=gl.trim();S.sec=sec.trim();S.cls=r};
  const d=modal('Settings','',()=>{
-  for(const k of['fTerm','fFinal','fGen']){const r=runSample(C[k],k,SM[k]);if(r.e){tab='g';draw();alert('Formula error ('+k+'): '+r.e);return false}}
+  for(const k of['fTerm','fFinal','fGen']){const r=runSample(C[k],k,SM[k]);if(r.e){tab='g';draw();notify('Formula error ('+k+'): '+r.e);return false}}
   S.cfg=C;saveClass();applySubjects();save();applyCfg();render()},'Save');
  d.classList.add('setd');
  // version + updates: left side of the footer, visible on every Settings tab
@@ -1036,8 +1036,8 @@ function settings(t0){
   <p class="mut">Backups run while the app is open and each time it starts, and older ones beyond the number to keep are removed. If the app loses access to the folder (for example after a restart), a ⚠ Allow auto-backup button appears at the top: click it to continue. Changes on this tab apply immediately, without pressing Save.</p>`)};
  const wireBackup=b=>{const q=a=>b.querySelector(a);
    if(GF&&q('#fRv')){q('#fRv').onclick=()=>GF.reveal();q('#fBk').onclick=e=>{e.preventDefault();GF.backups()};q('#fSA').onclick=()=>fileSaveAs();
-    q('#fOp').onclick=async()=>{await flushNow();const r=await GF.open();if(r&&r.error)alert(r.error)};
-    q('#fNw').onclick=async()=>{if(!confirm('Start a new, empty class file?\n\nYour current file stays where it is and can be opened again any time.'))return;await flushNow();const r=await GF.create(fileBase());if(r&&r.error)alert(r.error)}}
+    q('#fOp').onclick=async()=>{await flushNow();const r=await GF.open();if(r&&r.error)notify(r.error,'Something went wrong')};
+    q('#fNw').onclick=async()=>{if(!await confirmDlg('Start a new class file?','<p style="margin:0 0 8px">This starts a new, empty class file.</p><p class="mut" style="margin:0">Your current file stays where it is and can be opened again any time.</p>','Start new file'))return;await flushNow();const r=await GF.create(fileBase());if(r&&r.error)notify(r.error,'Something went wrong')}}
   q('#bkNow').onclick=downloadBackup;q('#bkRes').onclick=()=>q('#fRes').click();q('#fRes').onchange=e=>{restoreFile(e.target.files[0],()=>d.querySelector('#mx').click());e.target.value=''};
   q('#abPick').onclick=async()=>{if(await abPick())draw()};
   q('#abFreq').onchange=e=>{AB.cfg.freq=+e.target.value;abSaveCfg();if(+e.target.value&&!AB.h)flash('Now choose a folder');draw()};
@@ -1122,7 +1122,7 @@ const DX={o:'students',bk:false};
   q('[data-k2c]').forEach(i=>i.onchange=()=>{K[i.dataset.k2c]=i.checked;draw()});
   q('#wzOpen').forEach(x=>x.onclick=()=>{d.querySelector('#mx').click();setTimeout(wizard,200)});
   q('[data-lgpick]').forEach(x=>x.onclick=()=>b.querySelector(`[data-lgf="${x.dataset.lgpick}"]`).click());
-  q('[data-lgf]').forEach(i=>i.onchange=async()=>{const f=i.files[0],k=i.dataset.lgf;i.value='';if(!f)return;try{K[k]=await logoFromFile(f);draw()}catch(e){alert(String(e&&e.message||e))}});
+  q('[data-lgf]').forEach(i=>i.onchange=async()=>{const f=i.files[0],k=i.dataset.lgf;i.value='';if(!f)return;try{K[k]=await logoFromFile(f);draw()}catch(e){notify(String(e&&e.message||e),'Something went wrong')}});
   q('[data-lgx]').forEach(x=>x.onclick=()=>{K[x.dataset.lgx]='';draw()});
   const msg=(t,ok)=>{const m=b.querySelector('#pwMsg');if(m){m.textContent=t;m.className=ok?'ok':'err'}},cur0=()=>{const e=b.querySelector('#pw0');return e?e.value:''};
   const ps=b.querySelector('#pwSet');if(ps)ps.onclick=async()=>{const a=b.querySelector('#pw1').value,c=b.querySelector('#pw2').value;
@@ -1172,6 +1172,8 @@ function confirmDlg(title,body,okText='Continue',danger){return new Promise(res=
  const d=modal(title,body,()=>{yes=true;res(true)},okText);d.classList.add('cfm');
  const ok=d.querySelector('#mo');if(danger){ok.classList.remove('p');ok.classList.add('d')}
  d.addEventListener('close',()=>{if(!yes)res(false)});setTimeout(()=>ok.focus())})}
+// plain-text message in the app's own modal; a blank line starts a new paragraph
+function notify(msg,title='Please check'){alertDlg(title,String(msg).split('\n\n').map(x=>`<p style="margin:0 0 8px">${esc(x)}</p>`).join(''),'OK')}
 // Informational modal (replaces the native alert()): one primary Close button.
 function alertDlg(title,body,btn='Close'){const d=modal(title,body,null);d.classList.add('cfm');const x=d.querySelector('#mx');x.textContent=btn;x.classList.add('p');setTimeout(()=>x.focus());return d}
 // Result of gsRun(): a cancelled OS print/save dialog is silent; a real failure gets a proper modal.
@@ -1211,7 +1213,7 @@ function wireQ(){const i=$('#q');if(!i)return;
 function photoPick(f,st){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
  const W=240,H=300,c=document.createElement('canvas');c.width=W;c.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
  c.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);st.photo=c.toDataURL('image/jpeg',.85);data()};
- im.onerror=()=>alert('Could not read that image.');im.src=r.result};r.readAsDataURL(f)}
+ im.onerror=()=>notify('Could not read that image.');im.src=r.result};r.readAsDataURL(f)}
 // Unenroll / re-enroll / transfers all live in the Status dialog (atLearnerDlg), opened from the right-click menu → Status…
 function avgRowModal(){
  const c=S.cfg.avgRow;
@@ -1406,9 +1408,9 @@ function commitDraft(auto){
  if(!dr)return true;const D=dr.vals,neu=dr.isNew;
  if(!neu&&!dirtyNow()){dr=null;return true}
  const o=neu?null:S.students.find(x=>x.id===dr.id);if(!neu&&!o){dr=null;return true}
- if(neu&&(!String(D.last).trim()||!String(D.first).trim())){if(auto){dr=null;return true}alert('Last name and first name are required.');return false}
+ if(neu&&(!String(D.last).trim()||!String(D.first).trim())){if(auto){dr=null;return true}notify('Last name and first name are required.');return false}
  const lrn=String(D.lrn||'').trim();
- if(lrn&&(!/^\d{12}$/.test(lrn)||S.students.some(x=>x.lrn===lrn&&x.id!==dr.id))){if(auto)D.lrn=neu?'':(o.lrn||'');else{alert('LRN must be exactly 12 digits and not used by another student.');return false}}
+ if(lrn&&(!/^\d{12}$/.test(lrn)||S.students.some(x=>x.lrn===lrn&&x.id!==dr.id))){if(auto)D.lrn=neu?'':(o.lrn||'');else{notify('LRN must be exactly 12 digits and not used by another student.');return false}}
  const t=neu?{id:uid()}:o;
  for(const k of PF){const v=D[k];if(k==='fourPs'){t.fourPs=!!v;continue}if(k==='photo'){if(v)t.photo=v;else delete t.photo;continue}t[k]=typeof v==='string'?v.trim():(v??'')}
  if(neu){for(const k of NF)t[k]=String(D[k]??'').trim();t.gender=D.gender||'M';if(D.enType==='late'||D.enType==='tin'){t.enType=D.enType;t.enDate=String(D.enDate||'').trim()||todayISO();const ef=String(D.enFrom||'').trim();if(D.enType==='tin'&&ef)t.enFrom=ef}S.students.push(t);if(!auto)sel=t.id}
@@ -1460,7 +1462,7 @@ function data(){
  m.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>{sel=e.dataset.open;dv='card';data()});
  $('#srt').onchange=e=>{S.sort=e.target.value;save();data()};
  $('#addSt').onclick=()=>addGate(()=>{dv='card';sel='new';data();const f=$('#m [data-k="last"]');if(f)f.focus()});{const ib=$('#impSf1');if(ib)ib.onclick=()=>sf1Import()}wireQ();paint();
- m.querySelectorAll('[data-sk]').forEach(i=>i.onchange=()=>{const er=applySk(i,i.value);if(er)alert(er);else save()});
+ m.querySelectorAll('[data-sk]').forEach(i=>i.onchange=()=>{const er=applySk(i,i.value);if(er)notify(er);else save()});
  m.querySelectorAll('[data-tg]').forEach(td=>td.onclick=()=>tg4(td));
  if(!D)return;
  const touch=()=>{const d=dirtyNow();$('#svP').disabled=!d;$('#cxP').disabled=!d;$('#fabMsg').textContent=d&&!isNew?'Unsaved changes':''};
@@ -1669,13 +1671,13 @@ $('#bSet').onclick=()=>settings();$('#bSup').onclick=()=>donateDlg();
 function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileJson(1)],{type:'application/json'}));a.download=`gradesheet-${[S.gl,S.sec,S.sy].filter(Boolean).join('-').replace(/[^\w.-]+/g,'_')||'class'}-backup-${new Date().toISOString().slice(0,10)}.gradesheet`;a.click();try{localStorage.setItem('gs-lastdl',Date.now())}catch(e){}}
 const dataCount=()=>{let g=0;for(const a in S.grades)for(const b in S.grades[a])for(const t in S.grades[a][b])for(const c in S.grades[a][b][t]){const v=S.grades[a][b][t][c];if(v!==''&&v!=null)g++}return{n:S.students.length,g}};
 function restoreFile(f,done){if(!f)return;f.text().then(async t=>{let o;
- try{o=JSON.parse(t);if(!o.students||!o.subjects)throw 0}catch(x){alert('That file is not a valid gradesheet backup.');return}
+ try{o=JSON.parse(t);if(!o.students||!o.subjects)throw 0}catch(x){notify('That file is not a valid gradesheet backup.');return}
  const dc=dataCount();
  if(dc.n||dc.g||S.subjects.length){
   const ok=await confirmDlg('Replace everything with this backup?',`<p style="margin:0 0 8px">This app already has data: <b>${dc.n}</b> learner(s), <b>${dc.g}</b> grade(s), <b>${S.subjects.length}</b> subject(s).</p><p style="margin:0 0 8px">Restoring <b>replaces all of it</b> with the backup (${o.students.length} learner(s)). Ctrl+Z works only until the app is closed.</p><p class="mut" style="margin:0">Download a backup of the current data first if you are unsure.</p>`,'Restore backup',true);
   if(!ok)return}
  try{S=o;if(S.ui){if(GF)FILE_UI=S.ui;delete S.ui}S.sort??='mf';S.cls??={};S.cfg=Object.assign(structuredClone(DEF),S.cfg||{});migrate();dr=null;save();applyCfg();render();if(done)done()}
- catch(x){alert('That file is not a valid gradesheet backup.')}})}
+ catch(x){notify('That file is not a valid gradesheet backup.')}})}
 
 // ---- automatic backup into a folder (the app's built-in Chromium File System Access API). Device setting, not part of the data file. ----
 const AB={cfg:{},h:null,need:false,err:'',redraw:null};try{AB.cfg=JSON.parse(localStorage.getItem('gs-ab')||'{}')||{}}catch(e){}
@@ -1687,7 +1689,7 @@ const abPre=()=>`gradesheet-${[S.gl,S.sec,S.sy].filter(Boolean).join('-').replac
 const abFile=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${abPre()}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`};
 async function abPerm(h,ask){if(!h.queryPermission)return true;const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;return !!ask&&await h.requestPermission(o)==='granted'}
 function abUi(){const w=$('#abW');if(w)w.hidden=!AB.need;if(AB.redraw)AB.redraw()}
-async function abPick(){if(!window.showDirectoryPicker){alert('Choosing a backup folder is not available on this computer. Use the manual backup instead.');return false}
+async function abPick(){if(!window.showDirectoryPicker){notify('Choosing a backup folder is not available on this computer. Use the manual backup instead.');return false}
  try{const h=await showDirectoryPicker({mode:'readwrite',id:'gs-backup'});AB.h=h;AB.cfg.name=h.name;AB.need=false;AB.err='';abSaveCfg();await idbSet(h);abUi();return true}catch(e){return false}}
 // returns 'ok' | 'perm' | 'none' | 'err'
 async function abRun(ask){const h=AB.h;if(!h)return'none';
@@ -1732,13 +1734,13 @@ document.addEventListener('contextmenu',e=>{const t=e.target.closest('[data-ctx]
  if(ta){s=S.students.find(x=>x.id===ta.dataset.aid);
   if(s)items=`<div data-a="astat">${ic('chart')}Attendance statistics…</div><div data-a="stat">${ic('edit')}Status…</div><div data-a="log">${ic('edit')}Learner log…</div><div data-a="prep">${ic('print')}Parent report…</div><div data-a="prof">${ic('person')}View profile</div>`}
  const qc=ta&&s?e.target.closest('td.ok'):null;
- if(qc){const cur=atMark(s.id,qc.dataset.d);items=`<div class="cmq"><span>${atDM(qc.dataset.d)}</span>${[['A','Absent'],['L','Late comer'],['C','Cutting classes']].map(([k,l])=>`<button data-a="mk${k}" class="${cur===k?'on':''}" title="${l}${cur===k?' (click to remove)':''}" aria-label="${l}" aria-pressed="${cur===k}">${atMk(k)}</button>`).join('')}</div><div class="cmsep"></div>`+items}
+ if(qc){const cur=atMark(s.id,qc.dataset.d);items=`<div class="cmq"><span>${atDM(qc.dataset.d)}</span><button data-a="mk" title="Clear mark" aria-label="Clear mark"${cur?'':' disabled'}><svg viewBox="0 0 33 29" aria-hidden="true"><circle cx="16.5" cy="14.5" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11.5 19.5l10-10" stroke="currentColor" stroke-width="2.2"/></svg></button>${[['A','Absent'],['L','Late comer'],['C','Cutting classes']].map(([k,l])=>`<button data-a="mk${k}" class="${cur===k?'on':''}" title="${l}${cur===k?' (click to remove)':''}" aria-label="${l}" aria-pressed="${cur===k}">${atMk(k)}</button>`).join('')}</div><div class="cmsep"></div>`+items}
  if(t){s=S.students.find(x=>x.id===t.dataset.ctx);
   items=`<div data-a="gstat">${ic('chart')}Grade statistics…</div><div data-a="prep">${ic('print')}Parent report…</div><div data-a="prof">${ic('person')}View profile</div><div data-a="edit">${ic('edit')}Edit name</div><div data-a="stat">${ic('plus')}Status…</div><div data-a="log">${ic('edit')}Learner log…</div>`}
  if(w&&view==='sheet'){if(items)items+=`<div class="cmsep"></div>`;items+=`<div data-a="avgrow">${ic('table')}Average / total row…</div>`}
  cm.innerHTML=items;cm.hidden=false;{const w=cm.offsetWidth,h=cm.offsetHeight;cm.style.left=Math.max(4,Math.min(e.clientX,innerWidth-w-4))+'px';cm.style.top=Math.max(4,e.clientY+h>innerHeight-4?e.clientY-h:e.clientY)+'px'}
  cm.onclick=ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;cm.hidden=true;if(!a)return;
-  if(a.startsWith('mk')){const k=a[2];atApply(qc,atMark(s.id,qc.dataset.d)===k?'':k);save();attendance()}
+  if(a.startsWith('mk')){const k=a.slice(2);atApply(qc,atMark(s.id,qc.dataset.d)===k?'':k);save();attendance()}
   else if(a==='avgrow')avgRowModal();
   else if(a==='gstat')gradeStats(s.id);else if(a==='astat')attStats(s.id);else if(a==='stat')atLearnerDlg(s.id);else if(a==='prep')parentReport(s.id);else if(a==='log')logDlg(s.id);
   else if(a==='edit')studentModal(s.id);
@@ -2137,7 +2139,7 @@ function prSF9(pv){const F=PP.sf,L=sfAll()?sfList():[sfCur()].filter(Boolean);
  const pages=L.flatMap(x=>sfPages(x,pv));
  if(sfLay()!=='a4')return pages.join('');
  let out='';for(let i=0;i<pages.length;i+=2)out+=`<div class="a4s">${pages[i]}${pages[i+1]||''}</div>`;return out}
-document.head.append(Object.assign(document.createElement('style'),{textContent:'dialog.prd .prv{position:relative}.pbusy{position:absolute;left:0;right:0;top:36px;bottom:0;display:grid;place-items:center;background:rgba(20,22,28,.30);opacity:0;visibility:hidden;pointer-events:none;z-index:5}.pbusy.on{opacity:1;visibility:visible;transition:opacity .15s .1s}.pbusy>div{display:flex;gap:11px;align-items:center;background:var(--panel);color:var(--tx,inherit);padding:11px 18px;border-radius:12px;box-shadow:0 4px 18px #0005;font-weight:600;font-size:13.5px}.pbusy i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:pspin .8s linear infinite}@keyframes pspin{to{transform:rotate(1turn)}} .swl{display:inline-flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer;position:relative}.swl input{position:absolute;opacity:0;width:0;height:0;margin:0}.sw{position:relative;flex:none;width:40px;height:23px;border-radius:999px;background:#b8bcc4;transition:background .15s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .15s}.swl input:checked+.sw{background:var(--acc)}.swl input:checked+.sw::after{left:20px}.swl input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}.ap.off{background:var(--bg)}.ap.off .bd,.ap.off .ori{opacity:.42;filter:grayscale(1);pointer-events:none}.ap.off .swl b{color:var(--mut)}.swl b{font-size:15.5px;line-height:1.25} dialog.wz{width:min(980px,96vw);max-width:none}.wz .wzs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.wz .wzs span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;font-size:12.5px;color:var(--mut)}.wz .wzs span b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px;color:var(--tx,inherit)}.wz .wzs span.on{border-color:var(--acc);color:var(--tx,inherit);font-weight:600}.wz .wzs span.on b{background:var(--acc);color:#fff}.wz .wzs span.done b{background:#1a7f37;color:#fff}dialog.wz .wzb{max-height:58vh;overflow:auto;padding-right:4px}.wz .lead{font-size:15px;line-height:1.5;margin:0 0 12px}.wz .wzl{margin:8px 0 0;padding-left:20px;line-height:1.5}.wz .wzl li{margin:4px 0}.wz .wzl.nobul{list-style:none;padding-left:2px}.wz .why{margin-top:10px;font-size:13px}.wz .why summary{cursor:pointer;color:var(--acc)}.wz .why>div{margin-top:6px;padding:8px 10px;border-left:3px solid var(--line)}.wz .agree{margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;font-weight:600}.wz .okc{border-color:#1a7f37}.wz .warnc{border-color:#c98a00;background:color-mix(in srgb,#c98a00 10%,transparent)}.wz .wzt{width:100%;border-collapse:collapse;font-size:13px}.wz .wzt th,.wz .wzt td{border:1px solid var(--line);padding:4px 8px;text-align:center}.wz .wzt .nm{text-align:left}.wz label.r{display:flex;flex-direction:row;gap:8px;align-items:center}.wz label.r input{flex:none}dialog.imp{width:min(1120px,96vw);max-width:none}.imp .drop{border:2px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;display:grid;gap:8px;justify-items:center;margin-bottom:12px}.imp .drop.on{border-color:var(--acc);background:var(--bg)}.imp .drop .big svg{width:34px;height:34px}.imp .pst{margin:10px 0}.imp .pst textarea{width:100%;margin:8px 0} .imp .sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.imp .sum span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px}.imp .sum .bad{color:#c4281c;border-color:#c4281c}.imp .sum .good{color:#1a7f37;border-color:#1a7f37} .imp .tw{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}.imp .tb{width:100%;border-collapse:collapse;font-size:12.5px}.imp .tb th{position:sticky;top:0;background:var(--bg);text-align:left;padding:6px 6px;z-index:1}.imp .tb td{padding:2px 5px;border-top:1px solid var(--line);vertical-align:middle}.imp .tb td input:not([type=checkbox]),.imp .tb td select{width:100%;min-width:0;padding:3px 5px}.imp .tb td input.lr{width:118px}.imp .tb td input:not([type=checkbox]){text-align:left}.imp .tb td select{width:62px}.imp .tb tr.er td{background:color-mix(in srgb,#c4281c 9%,transparent)}.imp .fl .e{color:#c4281c}.imp .fl .w{color:#a05a00}.imp .fl .i,.imp .fl .ok{color:#667} .ap.dz{border-color:color-mix(in srgb,#c4281c 50%,var(--line))}.dz .warn{background:color-mix(in srgb,#c4281c 10%,transparent);border-radius:8px;padding:10px 12px;margin-bottom:6px}.dz .opt{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.dz .opt.on{border-color:#c4281c}.dz .opt input{margin-top:2px;flex:none} .lgb{display:flex;gap:14px;align-items:center;padding:8px 0}.lgp{flex:none;width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden}.lgp img{max-width:76px;max-height:76px;object-fit:contain}'}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:'dialog.prd .prv{position:relative}.pbusy{position:absolute;left:0;right:0;top:36px;bottom:0;display:grid;place-items:center;background:rgba(20,22,28,.30);opacity:0;visibility:hidden;pointer-events:none;z-index:5}.pbusy.on{opacity:1;visibility:visible;transition:opacity .15s .1s}.pbusy.soft.on{transition-delay:1.2s}.pbusy>div{display:flex;gap:11px;align-items:center;background:var(--panel);color:var(--tx,inherit);padding:11px 18px;border-radius:12px;box-shadow:0 4px 18px #0005;font-weight:600;font-size:13.5px}.pbusy i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:pspin .8s linear infinite}@keyframes pspin{to{transform:rotate(1turn)}} .swl{display:inline-flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer;position:relative}.swl input{position:absolute;opacity:0;width:0;height:0;margin:0}.sw{position:relative;flex:none;width:40px;height:23px;border-radius:999px;background:#b8bcc4;transition:background .15s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .15s}.swl input:checked+.sw{background:var(--acc)}.swl input:checked+.sw::after{left:20px}.swl input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}.ap.off{background:var(--bg)}.ap.off .bd,.ap.off .ori{opacity:.42;filter:grayscale(1);pointer-events:none}.ap.off .swl b{color:var(--mut)}.swl b{font-size:15.5px;line-height:1.25} dialog.wz{width:min(980px,96vw);max-width:none}.wz .wzs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.wz .wzs span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;font-size:12.5px;color:var(--mut)}.wz .wzs span b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px;color:var(--tx,inherit)}.wz .wzs span.on{border-color:var(--acc);color:var(--tx,inherit);font-weight:600}.wz .wzs span.on b{background:var(--acc);color:#fff}.wz .wzs span.done b{background:#1a7f37;color:#fff}dialog.wz .wzb{max-height:58vh;overflow:auto;padding-right:4px}.wz .lead{font-size:15px;line-height:1.5;margin:0 0 12px}.wz .wzl{margin:8px 0 0;padding-left:20px;line-height:1.5}.wz .wzl li{margin:4px 0}.wz .wzl.nobul{list-style:none;padding-left:2px}.wz .why{margin-top:10px;font-size:13px}.wz .why summary{cursor:pointer;color:var(--acc)}.wz .why>div{margin-top:6px;padding:8px 10px;border-left:3px solid var(--line)}.wz .agree{margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;font-weight:600}.wz .okc{border-color:#1a7f37}.wz .warnc{border-color:#c98a00;background:color-mix(in srgb,#c98a00 10%,transparent)}.wz .wzt{width:100%;border-collapse:collapse;font-size:13px}.wz .wzt th,.wz .wzt td{border:1px solid var(--line);padding:4px 8px;text-align:center}.wz .wzt .nm{text-align:left}.wz label.r{display:flex;flex-direction:row;gap:8px;align-items:center}.wz label.r input{flex:none}dialog.imp{width:min(1120px,96vw);max-width:none}.imp .drop{border:2px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;display:grid;gap:8px;justify-items:center;margin-bottom:12px}.imp .drop.on{border-color:var(--acc);background:var(--bg)}.imp .drop .big svg{width:34px;height:34px}.imp .pst{margin:10px 0}.imp .pst textarea{width:100%;margin:8px 0} .imp .sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.imp .sum span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px}.imp .sum .bad{color:#c4281c;border-color:#c4281c}.imp .sum .good{color:#1a7f37;border-color:#1a7f37} .imp .tw{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}.imp .tb{width:100%;border-collapse:collapse;font-size:12.5px}.imp .tb th{position:sticky;top:0;background:var(--bg);text-align:left;padding:6px 6px;z-index:1}.imp .tb td{padding:2px 5px;border-top:1px solid var(--line);vertical-align:middle}.imp .tb td input:not([type=checkbox]),.imp .tb td select{width:100%;min-width:0;padding:3px 5px}.imp .tb td input.lr{width:118px}.imp .tb td input:not([type=checkbox]){text-align:left}.imp .tb td select{width:62px}.imp .tb tr.er td{background:color-mix(in srgb,#c4281c 9%,transparent)}.imp .fl .e{color:#c4281c}.imp .fl .w{color:#a05a00}.imp .fl .i,.imp .fl .ok{color:#667} .ap.dz{border-color:color-mix(in srgb,#c4281c 50%,var(--line))}.dz .warn{background:color-mix(in srgb,#c4281c 10%,transparent);border-radius:8px;padding:10px 12px;margin-bottom:6px}.dz .opt{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.dz .opt.on{border-color:#c4281c}.dz .opt input{margin-top:2px;flex:none} .lgb{display:flex;gap:14px;align-items:center;padding:8px 0}.lgp{flex:none;width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden}.lgp img{max-width:76px;max-height:76px;object-fit:contain}'}));
 // ---- page + document ----
 const OR=(h,k)=>h.replace(/^<section class="sh (?:land|port)/,()=>`<section class="sh ${PP.ori[k]==='p'?'port':'land'}`); // per-report orientation
 // "Try to fit on one page": remembered per orientation (portrait on, landscape off unless changed)
@@ -2179,7 +2181,7 @@ const PCK='gs-printer';
 const pcGet=()=>{try{return JSON.parse(localStorage.getItem(PCK))}catch(e){return null}};
 // printer name shown beside the Print button, so a direct print is never a surprise
 const pcText=()=>{const c=pcGet();return c?'🖨 '+(c.label||c.device)+(c.duplexMode&&c.duplexMode!=='simplex'?' · two-sided':''):'No printer chosen yet'};
-async function printSetup(){const P=await gsPrint.printers();if(!P.length){alert('No printer found.');return null}
+async function printSetup(){const P=await gsPrint.printers();if(!P.length){notify('No printer found.');return null}
  const c={device:(P.find(p=>p.isDefault)||P[0]).name,tray:'',orient:'',duplexMode:'simplex',...pcGet()};if(!P.some(p=>p.name===c.device))c.device=P[0].name;
  const pick=(k,l,o)=>`<label>${l}<select data-pc="${k}">${o.map(([v,t])=>`<option value="${esc(v)}"${c[k]===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`,
   on=e=>{const k=e.target.dataset&&e.target.dataset.pc;if(k)c[k]=e.target.value};
@@ -2210,7 +2212,7 @@ async function prRun(mode){
 async function prRun0(mode){
  await prLogo();const html=prDoc(),cl=[S.gl,S.sec,S.sy].filter(Boolean).join('-'),fn=((PP.tab==='frm'?FD.title:PP.tab==='sf9'?'SF9'+(PP.sf.mode==='temp'?'-temp':'')+'-'+(sfAll()||!sfCur()?'all-learners':sfCur().last+'-'+sfCur().first):PP.tab==='doc'?DOCS[PP.dc.k].n:prSf2Only()?'SF2-'+prSf2Name():'Reports')+'-'+cl).replace(/[^\w.-]+/g,'_');
  if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:prPaper(),landscape:(PP.tab==='doc'&&PP.dc.ori==='l')||(PP.tab==='sf9'&&sfLay()==='a4'),...prExtra()});if(r&&(r.error||r.canceled))prFail(r);else if(r&&r.ok&&(mode==='save'||mode==='print')&&PP.tab==='rep')atMarkPrinted()}
- else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}}
+ else{const w=window.open('','_blank');if(!w){notify('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}}
 const prSaveP=()=>{try{kvSet(PRK,JSON.stringify(PP))}catch(e){}};
 function prWhy(){ // '' when printable, otherwise the reason it is not
  if(!S.students.length)return 'Add students first.';
@@ -2220,7 +2222,7 @@ function prWhy(){ // '' when printable, otherwise the reason it is not
  {const o=PP.sh,on=PP.on;if(!((on.g&&(o.g1||o.g2||o.g3))||(on.r&&(o.r1||o.r2||o.r3||o.rf))||(on.rk&&['t1','t2','t3','tf'].some(k=>PP.rk[k]))||on.sum||on.sf2))return 'Switch on a section and choose what to print — nothing is selected.'}
  if(PP.on.sf2&&PP.sf2.ym==='all'&&!atMonths().some(x=>atUsed(x.ym)))return 'No attendance has been recorded yet.';
  if(!S.subjects.length&&!(PP.on.sf2&&!PP.on.g&&!PP.on.r&&!PP.on.rk&&!PP.on.sum))return 'Add subjects first.';return ''}
-function prOk(){const m=prWhy();if(m){alert(m);return false}return true}
+function prOk(){const m=prWhy();if(m){notify(m);return false}return true}
 // ---- dialog: [Reports] [Forms], sticky tabs + footer ----
 document.head.append(Object.assign(document.createElement('style'),{textContent:'.fch{border:1px solid var(--bb);border-radius:99px;padding:3px 11px;background:var(--panel);cursor:pointer;font-size:12.5px}.fch.on{background:var(--accl);border-color:var(--acc);font-weight:600;color:var(--acct)}.fcr{display:grid;grid-template-columns:auto auto 1fr 1.1fr 92px auto;gap:6px;align-items:center;margin-bottom:6px}.fcr button{padding:3px 8px}.fcr input,.fcr select{min-width:0;width:100%}.fbx{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}'}));
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
@@ -2234,8 +2236,18 @@ dialog.prd .prv{flex:1 1 50%;min-width:0;display:flex;flex-direction:column;bord
 dialog.prd .prv .pl{flex:none;padding:7px 12px;font-size:12.5px;background:var(--hd);border-bottom:1px solid var(--line)}
 dialog.prd .prv iframe{flex:1;min-height:0;width:100%;border:0;background:#8a8f98}
 dialog.prd #mo{display:none}
+dialog.prd .ft button{transition:transform .12s ease}
+dialog.prd .ft button:hover:not(:disabled){transform:scale(1.06)}
+dialog.prd .ft button:active:not(:disabled){transform:scale(.93)}
+@media(prefers-reduced-motion:reduce){dialog.prd .ft button{transition:none}}
 @media(max-width:1100px){dialog.prd .prv{display:none}dialog.prd .prl{flex-basis:100%}dialog.prd #mo{display:block}}
 `}));
+function prPrinterUi(ft,before=null){if(!window.gsPrint)return;
+ const g=document.createElement('button');g.textContent='⚙';g.title='Printer settings';g.setAttribute('aria-label',g.title);g.onclick=()=>printSetup();
+ const n=Object.assign(document.createElement('span'),{className:'mut pcn',textContent:pcText(),title:pcText()});
+ n.style.cssText='max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;margin-right:auto';
+ if(ft.querySelector('span'))n.style.marginRight='8px';   // the footer already has a status line that takes the free space
+ ft.prepend(n);ft.insertBefore(g,before)}
 function printDlg(sf2){
  prAutoTerm();PP.sf2.full=1;/* include upcoming school days: ON by default each time the print dialog opens */ let lg='';let prevOn=null;if(sf2===true){prevOn={...PP.on};PP.tab='rep';PP.on={g:0,r:0,rk:0,sum:0,sf2:1};PP.sf2.ym=AT.ym||atDefYm()}
  const d=modal('Print','',()=>{if(prOk())prRun('preview');return false},'Preview');d.classList.add('setd','prd');if(prevOn)d.addEventListener('close',()=>{PP.on=prevOn;prSaveP()});
@@ -2246,7 +2258,7 @@ function printDlg(sf2){
  pv.innerHTML='<div class="pl"><b>Live preview</b> <span class="mut">· long tables continue onto extra pages when printed</span></div><iframe title="Print preview"></iframe>';
  d.insertBefore(wr,ft);lp.append(pt,mb);wr.append(lp,pv);d.querySelector('#mx').textContent='Close';
  for(const[id,t,m]of[['prSv','Save as PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=()=>{if(prOk())prRun(m)};ft.insertBefore(b,mo)}
-  if(window.gsPrint){const g=document.createElement('button');g.textContent='⚙';g.title='Printer settings';g.setAttribute('aria-label',g.title);g.onclick=()=>printSetup();const n=Object.assign(document.createElement('span'),{className:'mut pcn',textContent:pcText(),title:pcText()});n.style.cssText='max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center';n.style.marginRight='auto';ft.prepend(n);ft.insertBefore(g,mo)}
+  prPrinterUi(ft,mo);
  const ck=(a,l,on)=>`<label style="display:flex;flex-direction:row;gap:7px;align-items:center;white-space:nowrap"><input type="checkbox" ${a}${on?' checked':''}>${l}</label>`,sel=(a,opts,cur)=>`<select ${a}>${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('')}</select>`;
  const seg=(attr,list,cur)=>`<div class="tabs seg" style="width:max-content;max-width:100%">${list.map(([k,l])=>`<button ${attr}="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
  const blk=(n,t,x,b,k,on)=>{const off=!PP.on[on];return `<div class="ap${off?' off':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><label class="swl"><input type="checkbox" role="switch" data-on="${on}" ${off?'':'checked'} aria-label="Include “${t}” in the print"><span class="sw"></span><b>${n}. ${t}</b></label><label class="ori" ${off?'inert':''} style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)">Orientation ${sel(`data-o="${k}" style="width:auto"`,[['l','Landscape'],['p','Portrait']],PP.ori[k])}</label></div><div class="bd" ${off?'inert':''}><div class="mut" style="margin:2px 0 8px">${x}</div><div class="fbx">${b}</div></div></div>`},o=PP.sh;
@@ -2309,9 +2321,9 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
    <div class="mut" style="margin:6px 0 8px">Learner ${i+1} of ${L.length} · the preview shows the selected learner.</div>${seg('data-sfs',[['one','This learner only'],['all','Whole class ('+L.length+' cards)']],sfAll()?'all':'one').replace('data-sfs="all"',P==='fill'?'data-sfs="all" disabled style="opacity:.4;cursor:not-allowed"':'data-sfs="all"')}${P==='fill'?'<div class="mut" style="margin-top:6px">Adding to printed cards is one learner at a time, so each sheet matches its card.</div>':''}</div>
   <div class="ap"${F.sides==='back'?' style="display:none"':''}><b>What prints for this learner</b><div class="mut" style="margin:2px 0 8px">Tap a mark to leave it empty on ${esc(cur.first)}’s printed card. Only the printout changes; the gradesheet stays as it is. Tap a subject or a column title to blank the whole row or column.</div>
    <div class="mut" style="margin:2px 0 4px">Learner details (untick to leave blank)</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px">${[['name','Name'],['age','Age'],['sex','Sex'],['lrn','LRN'],['grade','Grade'],['sec','Section']].map(([k,l])=>ck(`data-sfdb="${k}"`,l,!(sfRd(cur.id).bk||{})['d|'+k])).join('')}</div>
-   ${(()=>{const B=sfBkFns(cur.id),thru=F.off?3:+F.thru||3,fin=thru===3,cell=(st,v,a,dis)=>`<button class="bkc ${st}" ${a}${dis?' disabled':''}>${v===''||v==null?'·':v}</button>`;
-    const rows=S.subjects.map(sb=>`<button class="bkr" data-sfbr="${esc(sb.id)}" title="Blank or restore this whole subject">${esc(sb.name||sn(sb))}</button>${[0,1,2].map(k=>cell(B.tb(sb,k)?'x':'',fmt(subGrade(cur.id,sb,k)),`data-sfb="${esc(sb.id)}|${k}"`,k>=thru)).join('')}${cell(B.bk[sb.id+'|f']?'x':B.fb(sb)?'a':'',fmt(subGrade(cur.id,sb,3)),`data-sfb="${esc(sb.id)}|f"`,!fin)}`).join('');
-    return `<div class="bkg"><span></span>${[0,1,2].map(k=>`<button class="bkc bkh" data-sfbc="${k}" ${k>=thru?'disabled':''} title="Blank or restore Term ${k+1} for this learner">T${k+1}</button>`).join('')}<button class="bkc bkh" data-sfbc="f" ${fin?'':'disabled'} title="Blank or restore the Final Grade column">Final</button>${rows}<span class="bkr mut" style="font-style:italic;text-align:right;padding-right:7px">General Average</span><span></span><span></span><span></span>${cell(B.bk.ga?'x':B.gb()?'a':'',fmt(genAvg(cur.id,3)),'data-sfb="ga"',!fin)}</div>`})()}
+   ${(()=>{const B=sfBkFns(cur.id),thru=F.off?3:+F.thru||3,fin=thru===3,np=k=>P==='fill'&&!IK[k]?' np':'',anyNp=['t0','t1','t2','fin'].some(k=>np(k)),cell=(st,v,a,dis)=>`<button class="bkc ${st}" ${a}${dis?' disabled':''}>${v===''||v==null?'·':v}</button>`;
+    const rows=S.subjects.map(sb=>`<button class="bkr" data-sfbr="${esc(sb.id)}" title="Blank or restore this whole subject">${esc(fullN(sb))}</button>${[0,1,2].map(k=>cell((B.tb(sb,k)?'x':'')+np('t'+k),fmt(subGrade(cur.id,sb,k)),`data-sfb="${esc(sb.id)}|${k}"`,k>=thru)).join('')}${cell((B.bk[sb.id+'|f']?'x':B.fb(sb)?'a':'')+np('fin'),fmt(subGrade(cur.id,sb,3)),`data-sfb="${esc(sb.id)}|f"`,!fin)}`).join('');
+    return `<div class="bkg"><span></span>${[0,1,2].map(k=>`<button class="bkc bkh${np('t'+k)}" data-sfbc="${k}" ${k>=thru?'disabled':''} title="Blank or restore Term ${k+1} for this learner">T${k+1}</button>`).join('')}<button class="bkc bkh${np('fin')}" data-sfbc="f" ${fin?'':'disabled'} title="Blank or restore the Final Grade column">Final</button>${rows}<span class="bkr mut" style="font-style:italic;text-align:right;padding-right:7px">General Average</span><span></span><span></span><span></span>${cell((B.bk.ga?'x':B.gb()?'a':'')+np('fin'),fmt(genAvg(cur.id,3)),'data-sfb="ga"',!fin)}</div>${anyNp?'<div class="mut" style="margin-top:6px">Faded columns are not in this print. Tick them under <b>Print</b> to include them.</div>':''}`})()}
    <div style="margin-top:8px">${ck('data-sf="casc"','Also blank Final Grade and Remarks when a term mark is blanked (and the General Average when a Final is blanked)',F.casc!==false)}</div>
    <div class="fbx" style="margin-top:8px"><button data-sfbx ${sfBkN(cur.id)?'':'disabled'}>Restore all for ${esc(cur.first)}</button><button data-sfbcls title="Copy this learner’s blanks to every learner">Apply to whole class</button></div>
    <div class="mut" style="margin-top:6px">${sfBkN(cur.id)?`${sfBkN(cur.id)} mark${sfBkN(cur.id)>1?'s':''} blanked for ${esc(cur.first)}. `:''}${(()=>{const n=L.filter(x=>sfBkN(x.id)).length;return n?`${n} of ${L.length} learner${n>1?'s have':' has'} marks left blank.`:'No learner has marks left blank.'})()} Crossed-out marks print empty; faded italic ones are blanked automatically.</div></div>
@@ -2383,23 +2395,33 @@ const sfHtml=()=>{const L=sfList(),cur=sfCur(),F=PP.sf;
   else if(D.sfs){PP.sf.scope=D.sfs;prSaveP();draw()}
   else if(D.sfm){PP.sf.mode=D.sfm;prSaveP();draw()}
   else if(D.sfcls!==undefined){const k=+lp.querySelector('[data-sfct]').value,v=lp.querySelector('[data-sfcv]').value;
-   if(confirm(`Fill every blank Term ${k+1} mark of all ${sfList().length} learners with ${v}? Marks already entered are kept.`)){for(const s of sfList()){const r=sfL(s.id);for(let j=0;j<SF_ST.length;j++)if(!r.val[k+'_'+j])r.val[k+'_'+j]=v}save();draw();flash('Blank marks filled')}}
+   confirmDlg('Fill blank marks',`<p style="margin:0">Fill every blank Term ${k+1} mark of all ${sfList().length} learners with <b>${esc(v)}</b>? Marks already entered are kept.</p>`,'Fill marks').then(ok=>{if(!ok)return;for(const s of sfList()){const r=sfL(s.id);for(let j=0;j<SF_ST.length;j++)if(!r.val[k+'_'+j])r.val[k+'_'+j]=v}save();draw();upd();flash('Blank marks filled')})}
   else if(D.chip){fToggle(D.chip);FD.preset='';fSave();draw()}
   else if(D.mv){const[i,dx]=D.mv.split('|').map(Number),a=FD.cols,j=i+dx;if(a[j]){[a[i],a[j]]=[a[j],a[i]];fSave();draw()}}
   else if(D.rm!==undefined){FD.cols.splice(+D.rm,1);fSave();draw()}
   else if(D.delp){FU=FU.filter(u=>u.id!==D.delp);if(FD.preset===D.delp)FD.preset='';fSave();draw()}
-  else if(b.hasAttribute('data-savep')){const nm=(mb.querySelector('#fpn').value||'').trim();if(!nm){alert('Type a name for this form first.');return}
+  else if(b.hasAttribute('data-savep')){const nm=(mb.querySelector('#fpn').value||'').trim();if(!nm){notify('Type a name for this form first.');return}
    const{event,date,mode,preset,...snap}=FD,id='u'+uid();FU.push({id,n:nm,snap:structuredClone(snap)});FD.preset=id;fSave();draw()}});
  // ---- live preview: the real PDF in the desktop app (identical to Save/Print), approximate HTML pages in a browser ----
  const PDFM=!!(window.gsPrint&&gsPrint.pdf),ZL=[['w','Fit width'],['p','Fit page'],[50,'50%'],[75,'75%'],[100,'100%'],[125,'125%'],[150,'150%'],[200,'200%']];
  pv.innerHTML=`<div class="pl" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Live preview</b></span><span style="display:flex;align-items:center;gap:4px"><button data-open title="Open the preview in its own maximized window">⤢ Open in window</button><button data-zm="-1" aria-label="Zoom out">−</button>${sel('data-pz style="width:auto"',ZL,PP.pz)}<button data-zm="1" aria-label="Zoom in">+</button></span></div><iframe title="Print preview"></iframe><div class="pbusy" id="pbz" role="status" aria-live="polite"><div><i></i>Please wait — the preview is updating…</div></div>`;
  let ifr=pv.querySelector('iframe'),tm=0,shown='',seq=0,blobUrl='',bt=0;
- const busy=on=>{const e=pv.querySelector('#pbz');if(e)e.classList.toggle('on',!!on);clearTimeout(bt);if(on)bt=setTimeout(()=>busy(false),9000)};
+ const busy=on=>{const e=pv.querySelector('#pbz');if(e){if(on)e.classList.toggle('soft',PDFM&&!isLive()&&ifr.src.startsWith('blob:'));e.classList.toggle('on',!!on)}clearTimeout(bt);if(on)bt=setTimeout(()=>busy(false),9000)};
  const msgDoc=m=>`<!doctype html><body style="margin:0;height:100vh;display:grid;place-items:center;text-align:center;font:14px Arial;color:#fff;background:#8a8f98;padding:20px">${esc(m)}`;
- const frame=a=>{const f=document.createElement('iframe');f.title='Print preview';for(const k in a)f.setAttribute(k,a[k]);ifr.replaceWith(f);ifr=f;return f};
+ let nxt=null;
+ const drop=()=>{if(nxt){nxt.remove();nxt=null}};
+ const frame=a=>{drop();const f=document.createElement('iframe');f.title='Print preview';for(const k in a)f.setAttribute(k,a[k]);ifr.replaceWith(f);ifr=f;return f};
  const frag=()=>{const z=PP.pz;return '#toolbar=0&navpanes=0&'+(z==='p'?'view=Fit':+z?'zoom='+z:'view=FitH')};
  const fit=()=>{if(isLive()){liveZoom();return}if(PDFM)return;try{const D=ifr.contentDocument,b=D&&D.body;if(!b)return;if(+PP.pz){b.style.zoom=PP.pz/100;return}b.style.zoom=1;let mx=0;D.querySelectorAll('.sh').forEach(x=>mx=Math.max(mx,x.offsetWidth));if(mx)b.style.zoom=Math.min(1,(ifr.clientWidth-28)/mx)}catch(e){}};
- const showPdf=()=>{if(blobUrl){const f=frame({src:blobUrl+frag()});f.onload=()=>setTimeout(()=>busy(false),120)}};
+ const showPdf=()=>{if(!blobUrl)return;drop();const old=ifr,src=blobUrl+frag();
+  if(!old.src.startsWith('blob:')){const f=frame({src});f.onload=()=>setTimeout(()=>busy(false),120);return}
+  // load the new PDF underneath the current one, so the viewer's jump to Fit page / zoom happens out of sight
+  const f=nxt=document.createElement('iframe');f.title='Print preview';
+  f.style.cssText=`position:absolute;left:0;top:${old.offsetTop}px;width:100%;height:${old.offsetHeight}px;z-index:0`;
+  old.style.position='relative';old.style.zIndex='1';
+  const swap=()=>{if(nxt!==f)return;nxt=null;ifr.remove();ifr=f;f.style.cssText='';busy(false)};
+  f.onload=()=>setTimeout(swap,500);setTimeout(swap,4000);   // the second timer covers a viewer that never reports load
+  f.src=src;pv.insertBefore(f,old)};
  // ---- Whole-class SF9 preview: live web pages, so scrolling picks the learner and an edit redraws only its own cards ----
  const isLive=()=>PP.tab==='sf9'&&sfAll();
  let LV=null;
@@ -2634,7 +2656,7 @@ function atDayDlg(d){const wd=new Date(d+'T12:00:00').toLocaleDateString('en',{w
   <label style="margin-top:10px">Reason (optional)<input id="adWhy" value="${esc(why)}" placeholder="e.g. Holiday, class suspension, typhoon"></label>
   <p class="mut">A day without classes is left out of school days, daily attendance and streaks.</p>${marks?`<button class="d" id="adClr">${ic('trash')}Clear all ${marks} mark${marks===1?'':'s'} on this day</button>`:''}`,
   dd=>{const on=dd.querySelector('#adNc').checked,A=atW();if(on)A.nc[d]=val(dd,'adWhy');else delete A.nc[d];A.m[d.slice(0,7)]=Object.assign(A.m[d.slice(0,7)]||{},{used:1});save();render()},'Save');
- const c=dlg.querySelector('#adClr');if(c)c.onclick=()=>{if(!confirm('Clear every mark on this day?'))return;for(const s of S.students)atSet(s.id,d,'');save();dlg.querySelector('#mx').click();render()}}
+ const c=dlg.querySelector('#adClr');if(c)c.onclick=async()=>{if(!await confirmDlg('Clear every mark?','<p style="margin:0">Clear every attendance mark on this day, for all learners?</p>','Clear marks',true))return;for(const s of S.students)atSet(s.id,d,'');save();dlg.querySelector('#mx').click();render()}}
 // ---- all days without classes this school year
 function atNcDlg(){const mm=atMonths(),y0=mm[0].ym+'-01',y1=mm[mm.length-1].ym+'-31';
  const list=()=>Object.keys((S.att&&S.att.nc)||{}).filter(d=>d>=y0&&d<=y1).sort();
@@ -2649,7 +2671,7 @@ function atSetDlg(){const f=atFri(),a=atEnr1(),o=(S.att&&S.att.enr)||{},fl=new D
  modal('SF2 setup',`<p class="mut" style="margin-top:0">The SF2 compares each month’s registered learners with the enrolment on the <b>1st Friday of June</b> (${esc(fl)}). It is worked out from your class list; type numbers here only if your school’s official count differs.</p>
   <div class="fg"><label>Enrolment, boys<input type="number" min="0" id="enM" value="${o.M!=null&&o.M!==''?esc(o.M):''}" placeholder="auto: ${a.manual?'':a.M}"></label><label>Enrolment, girls<input type="number" min="0" id="enF" value="${o.F!=null&&o.F!==''?esc(o.F):''}" placeholder="auto: ${a.manual?'':a.F}"></label></div>
   <p class="mut">Leave both empty to use the automatic count. Learners who transferred in, enrolled late, dropped out or transferred out are set on each learner’s record (right-click a learner → Status…).</p>`,
-  d=>{const m=d.querySelector('#enM').value.trim(),g=d.querySelector('#enF').value.trim();if(!m&&!g){if(S.att)delete S.att.enr}else if(m===''||g===''){alert('Fill in both boys and girls, or leave both empty.');return false}else atW().enr={M:Math.max(0,Math.round(+m)),F:Math.max(0,Math.round(+g))};save();if(view==='att')attendance()},'Save')}
+  d=>{const m=d.querySelector('#enM').value.trim(),g=d.querySelector('#enF').value.trim();if(!m&&!g){if(S.att)delete S.att.enr}else if(m===''||g===''){notify('Fill in both boys and girls, or leave both empty.');return false}else atW().enr={M:Math.max(0,Math.round(+m)),F:Math.max(0,Math.round(+g))};save();if(view==='att')attendance()},'Save')}
 // ---- one learner: totals + SF2 status
 function atLearnerDlg(id){const s=S.students.find(x=>x.id===id);if(!s)return;
  const cd=atClassDays(),y=atYtd(s),sk=atStreak(s,cd),mx=atMaxStreak(s,cd),M=atMonth(AT.ym||atDefYm()),r=M.st[id]||{A:0,L:0,C:0},
@@ -2674,9 +2696,9 @@ function atLearnerDlg(id){const s=S.students.find(x=>x.id===id);if(!s)return;
  const T=dlg.querySelector('#asT'),sync=()=>{const t=T.value;dlg.querySelector('#asDl').textContent=t==='to'||t==='do'?'Last day in school':'Date enrolled (first day)';dlg.querySelector('#asDw').hidden=!t;dlg.querySelector('#asSw').hidden=!(t==='tin'||t==='to');dlg.querySelector('#asRw').hidden=t!=='do';dlg.querySelector('#asXw').hidden=t!=='un';{const D=dlg.querySelector('#asD');if(!D.value&&(t==='to'||t==='do'||t==='un'))D.value=todayISO()}dlg.querySelector('#asHn').hidden=t!=='un'};T.onchange=sync;sync();
  {const P=dlg.querySelector('#asP');if(P)P.onclick=()=>{dlg.querySelector('#mx').click();sel=id;dv='card';view='data';render()}}}
 // ---- copy the month into the report cards (SF9 keeps its own school-days / days-present boxes)
-function atToSF9(){const ym=AT.ym,M=atMonth(ym),mi=atMonths().findIndex(x=>x.ym===ym),ab=AT_MN[mi].slice(0,3);
- if(!M.n){alert('No school days have been counted for this month yet.');return}
- if(!confirm(`Copy ${AT_MN[mi]} into the report cards (SF9)?\n\nSchool days: ${M.n}. Days present are filled in for every learner listed this month. This replaces whatever is typed under ${ab} in SF9’s attendance.`))return;
+async function atToSF9(){const ym=AT.ym,M=atMonth(ym),mi=atMonths().findIndex(x=>x.ym===ym),ab=AT_MN[mi].slice(0,3);
+ if(!M.n){notify('No school days have been counted for this month yet.');return}
+ if(!await confirmDlg(`Copy ${AT_MN[mi]} to SF9?`,`<p style="margin:0 0 8px"><b>School days: ${M.n}</b>. Days present are filled in for every learner listed this month.</p><p class="mut" style="margin:0">This replaces whatever is typed under ${ab} in SF9’s attendance.</p>`,'Copy to SF9'))return;
  sfD().days[ab]=String(M.n);let n=0;for(const[,list]of M.rows)for(const s of list){const r=M.st[s.id];sfL(s.id).pres[ab]=String(Math.max(0,r.act-r.A));n++}
  save();flash(`${AT_MN[mi]} copied to SF9 · ${n} learners`,2600)}
 
@@ -2948,7 +2970,7 @@ async function printCustom(body,fn,paper){
  await prLogo();const[w,h]=PR_PAPER[paper||PP.paper]||PR_PAPER.long,nm=(fn+'-'+[S.gl,S.sec,S.sy].filter(Boolean).join('-')).replace(/[^\w.-]+/g,'_'),
   html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(fn)}</title><style>${PR_CSS(w,h)}${TL_CSS(w,h)}</style></head><body>${body}</body></html>`;
  if(window.gsPrint){const r=await gsRun(html,{mode:'preview',fileName:nm,css:true,paper:paper||PP.paper,landscape:false});if(r&&(r.error||r.canceled))prFail(r)}
- else{const w2=window.open('','_blank');if(!w2){alert('Allow pop-ups to print.');return}w2.document.write(html);w2.document.close();setTimeout(()=>w2.print(),400)}}
+ else{const w2=window.open('','_blank');if(!w2){notify('Allow pop-ups to print.');return}w2.document.write(html);w2.document.close();setTimeout(()=>w2.print(),400)}}
 const openProfile=id=>{view='data';sel=id;dv='card';render()};
 function tlDlg(title,body,ok,okText,wide){const d=modal(title,body,ok,okText);if(wide)d.classList.add('hu');if(!ok){const mx=d.querySelector('#mx');mx.textContent='Close';mx.classList.add('p')}return d}
 
@@ -3055,7 +3077,7 @@ const logK=()=>S.cfg.logK&&S.cfg.logK.length?S.cfg.logK:LG_K,logAll=()=>S.log||[
 const logLeak=e=>{if((e.ls||[]).length<2)return '';const tx=((e.sum||'')+' '+(e.act||'')).toLowerCase();
  for(const id of e.ls){const s=S.students.find(x=>x.id===id);if(!s)continue;for(const w of[s.first,s.last].join(' ').toLowerCase().split(/[^\p{L}\p{N}]+/u))if(w.length>=3&&new RegExp('(^|[^\\p{L}])'+w+'($|[^\\p{L}])','u').test(tx))return name(s)}return ''};
 function logDlg(id){
- const en=enrolled();if(!en.length){alert('Add learners first.');return}
+ const en=enrolled();if(!en.length){notify('Add learners first.');return}
  const d=tlDlg('Learner log','',null,'',true),mb=d.querySelector('#mb'),stu=i=>S.students.find(s=>s.id===i),td=todayISO,
   blank=ls=>({ls,k:'',d:td(),tm:'',t:'',act:'',pi:'no',pw:LG_W[0],pd:td(),sum:'',sh:false,cf:false});
  let tab='list',flt={w:id&&stu(id)?id:'',k:'',y:'cur',pn:false,cf:false},F=blank(flt.w?[flt.w]:[]),eid=null;
@@ -3101,15 +3123,15 @@ function logDlg(id){
   else if(D.lged){const x=ent(D.lged);if(x){eid=x.id;F={ls:[...x.ls],k:x.k,d:x.d,tm:x.tm||'',t:x.t||'',act:x.act||'',pi:x.pi||'no',pw:x.pw||LG_W[0],pd:x.pd||td(),sum:x.sum||'',sh:!!x.sh,cf:!!x.cf,ref:x.ref||''};tab='add';draw()}}
   else if(D.lgdl)confirmDlg('Delete this entry?','<p style="margin:0">It is removed from every involved learner’s log.</p>','Delete',true).then(ok=>{if(!ok)return;S.log=logAll().filter(x=>x.id!==D.lgdl);save();draw()});
   else if(D.lgpi){const x=ent(D.lgpi);if(x){x.pi='yes';x.pd=td();x.pw=x.pw||LG_W[0];save();draw()}}
-  else if(D.lgpr&&logLeak(ent(D.lgpr)))alert(`Each learner’s parent gets a copy, and this one names “${logLeak(ent(D.lgpr))}”. Edit “What happened” or “Action taken” first (say “another learner”).`);
+  else if(D.lgpr&&logLeak(ent(D.lgpr)))notify(`Each learner’s parent gets a copy, and this one names “${logLeak(ent(D.lgpr))}”. Edit “What happened” or “Action taken” first (say “another learner”).`);
   else if(D.lgpr){PP.dc.lgid=D.lgpr;d.querySelector('#mx').click();setTimeout(()=>openDoc('inc'),0)}
   else if(D.lgfu){const x=ent(D.lgfu);if(x){eid=null;F=blank(flt.w&&x.ls.includes(flt.w)?[flt.w]:x.ls.filter(stu));F.ref=x.id;F.cf=!!x.cf;F.k=logK().find(k=>/conference|parent/i.test(k))||'';tab='add';draw()}}
   else if(D.lgsv!==undefined){const K=logK(),ls=F.ls.filter(stu);
-   if(!ls.length){alert('Choose at least one learner.');return}
-   if(!F.t.trim()&&!F.sum.trim()){alert('Write what happened first.');return}
+   if(!ls.length){notify('Choose at least one learner.');return}
+   if(!F.t.trim()&&!F.sum.trim()){notify('Write what happened first.');return}
    const n={id:eid||uid(),d:F.d||td(),tm:F.tm||'',ls,nm:ls.map(i=>name(stu(i))),k:F.k||K[0],t:F.t.trim(),act:F.act.trim(),pi:F.pi,pw:F.pi==='yes'?F.pw:'',pd:F.pi==='yes'?(F.pd||td()):'',sum:F.sum.trim(),sh:!!F.sh&&!F.cf,cf:!!F.cf,sy:S.sy||'',ref:F.ref||''};
-   if(n.sh&&!n.sum){alert('Fill in “What happened”, or turn off sharing. Your private note is never shared.');return}
-   const lk=n.sh&&logLeak(n);if(lk){alert(`“What happened” or “Action taken” names “${lk}”. It can be printed for the other learners’ parents, so please take the names out (say “another learner”).`);return}
+   if(n.sh&&!n.sum){notify('Fill in “What happened”, or turn off sharing. Your private note is never shared.');return}
+   const lk=n.sh&&logLeak(n);if(lk){notify(`“What happened” or “Action taken” names “${lk}”. It can be printed for the other learners’ parents, so please take the names out (say “another learner”).`);return}
    const A=(S.log??=[]);if(eid){const i=A.findIndex(x=>x.id===eid);if(i>=0){n.sy=A[i].sy;A[i]=n}}else A.push(n);
    save();flash('Entry saved');eid=null;if(n.cf&&!flt.w)flt.w=ls[0];else if(flt.w&&!ls.includes(flt.w))flt.w='';F=blank(flt.w?[flt.w]:[]);tab='list';draw()}});
  draw()}
@@ -3132,7 +3154,7 @@ const ivX=e=>`${e.att?`<div class="mut">Attended: ${esc(e.att)}</div>`:''}${e.ag
 const ivAll=()=>{const o=[];for(const id in S.intv||{}){const s=S.students.find(x=>x.id===id);if(s)for(const e of S.intv[id])o.push({s,e})}return o};
 function intvDlg(id){
  const en=enrolled(),lt=lastTerm(),low=new Set(en.filter(s=>S.subjects.some(sb=>{const v=subGrade(s.id,sb,lt);return v!=null&&v<S.cfg.pass})).map(s=>s.id));
- let cur=id||en.find(s=>low.has(s.id))?.id||en[0]?.id;if(!cur){alert('Add learners first.');return}
+ let cur=id||en.find(s=>low.has(s.id))?.id||en[0]?.id;if(!cur){notify('Add learners first.');return}
  const d=tlDlg('Intervention notes','',null,'',true),mb=d.querySelector('#mb'),td=()=>new Date().toISOString().slice(0,10);
  let tab='one',flt='all';
  const tabsH=()=>`<div class="tabs seg" style="width:max-content;margin-bottom:10px">${[['one','Per learner'],['all','All learners']].map(([k,l])=>`<button data-ivt="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`;
@@ -3157,7 +3179,7 @@ function intvDlg(id){
   mb.querySelector('#ivA').onclick=()=>{const t=mb.querySelector('#ivT').value.trim(),k=mb.querySelector('#ivK').value;(S.intv??={})[cur]??=[];S.intv[cur].push({id:uid(),d:mb.querySelector('#ivD').value||td(),k,t,done:false,att:mb.querySelector('#ivW').value.trim(),agr:mb.querySelector('#ivG').value.trim(),due:mb.querySelector('#ivU').value||'',sh:mb.querySelector('#ivS').checked});save();draw()};
   mb.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const e=S.intv[cur].find(x=>x.id===b.dataset.dn);e.done=!e.done;save();draw()});
   mb.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const e=S.intv[cur].find(x=>x.id===b.dataset.sh);e.sh=!e.sh;save();draw()});
-  mb.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){S.intv[cur]=S.intv[cur].filter(x=>x.id!==b.dataset.dx);save();draw()}})};
+  mb.querySelectorAll('[data-dx]').forEach(b=>b.onclick=async()=>{if(await confirmDlg('Delete this entry?','<p style="margin:0">This entry will be removed.</p>','Delete',true)){S.intv[cur]=S.intv[cur].filter(x=>x.id!==b.dataset.dx);save();draw()}})};
  draw()}
 
 // ---------- paste grades ----------
@@ -3188,7 +3210,7 @@ function parsePaste(txt,mode,sb,key,over){
  return out}
 let tmSel=0;
 function pasteDlg(){
- if(!S.subjects.length||!enrolled().length){alert('Add learners and subjects first.');return}
+ if(!S.subjects.length||!enrolled().length){notify('Add learners and subjects first.');return}
  const P={sub:S.subjects[0].id,comp:'',t:Math.min(+term||0,2),mode:'auto',over:false,txt:''};tmSel=P.t;
  const d=tlDlg('Paste grades from Excel','',()=>{const sb=S.subjects.find(x=>x.id===P.sub),R=parsePaste(P.txt,P.mode,sb,key(),P.over).filter(r=>r.st==='ok'||r.st==='ow');if(!R.length)return false;
   R.forEach(r=>setG(r.s.id,sb.id,P.t,key(),String(r.v)));HG={};flash(R.length+' grade'+(R.length===1?'':'s')+' added to '+sn(sb)+', '+TERMS[P.t]);render()},'Apply grades',true),mb=d.querySelector('#mb'),mo=d.querySelector('#mo');
@@ -3514,7 +3536,7 @@ function tbSpec(m,ty){const ch=m.chart,n=ch.cats.length;let cats=ch.cats,ser=ch.
 async function tbCopy(o,msg){
  try{if(window.gsClip){const r=await gsClip.write(o);if(r&&r.error)throw new Error(r.error)}
   else{const it={};if(o.html)it['text/html']=new Blob([o.html],{type:'text/html'});if(o.text)it['text/plain']=new Blob([o.text],{type:'text/plain'});if(o.png)it['image/png']=await(await fetch(o.png)).blob();await navigator.clipboard.write([new ClipboardItem(it)])}
-  flash(msg,1800)}catch(e){alert('Could not copy: '+(e&&e.message||e))}}
+  flash(msg,1800)}catch(e){notify('Could not copy: '+(e&&e.message||e))}}
 
 // ---- the tab ----
 function tables(){
@@ -3547,7 +3569,7 @@ function tables(){
  </div><div class="tb-bar" style="padding:8px 12px"><button class="p" id="tbCT" ${mod?'':'disabled'}>${ic('list')}Copy table</button><button id="tbCC" ${mod?'':'disabled'}>Copy chart as picture</button><button id="tbCE" ${mod?'':'disabled'} title="Saves a PowerPoint, Excel or Word file with a real chart you can edit (Edit Data), then copy it into any Office document">Export editable chart…</button><button id="tbCX" ${mod?'':'disabled'} title="Tab-separated text, for pasting into Excel cells">Copy for Excel</button><div class="sp"></div><button id="tbSV">Save setup…</button></div>${out}</section></div>`;
  M.querySelectorAll('[data-tp]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-tx]'))return;const id=e.dataset.tp;
   if(id.startsWith('u:')){const u=mine.find(x=>'u:'+x.id===id);if(u)TB={src:id,name:u.name,c:{...TB_DEF,...u.c}}}else tbLoad(TB_PRE.find(p=>p.id===id));tables()});
- M.querySelectorAll('[data-tx]').forEach(e=>e.onclick=()=>{const u=mine.find(x=>x.id===e.dataset.tx);if(u&&confirm(`Delete the setup “${u.name}”?`)){S.tbl=mine.filter(x=>x!==u);if(TB.src==='u:'+u.id)TB.src=null;save();tables()}});
+ M.querySelectorAll('[data-tx]').forEach(e=>e.onclick=async()=>{const u=mine.find(x=>x.id===e.dataset.tx);if(u&&await confirmDlg('Delete this setup?',`<p style="margin:0">Delete the setup <b>${esc(u.name)}</b>?</p>`,'Delete',true)){S.tbl=mine.filter(x=>x!==u);if(TB.src==='u:'+u.id)TB.src=null;save();tables()}});
  M.querySelectorAll('[data-tc]').forEach(e=>e.onchange=()=>{const k=e.dataset.tc;let v=e.type==='checkbox'?e.checked:e.value;if(k==='t')v=+v;c[k]=v;TB.src=TB.src&&TB.src.startsWith('u:')?TB.src:null;
   if(k==='rows'&&v==='sex')c.split='';tables()});
  M.querySelectorAll('[data-tv]').forEach(e=>e.onclick=()=>{if(e.disabled)return;c.view=e.dataset.tv;tables()});
@@ -3555,12 +3577,12 @@ function tables(){
  if(mod){
   g('#tbCT').onclick=()=>tbCopy({html:tbHtml(mod,true),text:tbTsv(mod)},'Table copied. Paste it into Word or PowerPoint');
   g('#tbCX').onclick=()=>tbCopy({text:tbTsv(mod)},'Copied for Excel');
-  g('#tbCE').onclick=async()=>{try{if(!window.gsChart){alert('Exporting an editable chart needs the desktop app.');return}const ty=c.view==='pie'&&mod.canPie?'pie':'bar',r=await gsChart.export(tbSpec(mod,ty));if(r&&r.error)throw new Error(r.error);if(r&&r.ok)flash('Saved '+r.name+'. Open it, then copy the chart into Word, Excel or PowerPoint',3600)}catch(e){alert('Could not export: '+(e&&e.message||e))}};
-  g('#tbCC').onclick=async()=>{try{const ty=c.view==='table'?'bar':c.view,png=await tbPng(tbChart(mod,ty==='pie'&&!mod.canPie?'bar':ty,true));await tbCopy({png},'Chart copied. Paste it into Word or PowerPoint')}catch(e){alert(e.message)}}}
+  g('#tbCE').onclick=async()=>{try{if(!window.gsChart){notify('Exporting an editable chart needs the desktop app.');return}const ty=c.view==='pie'&&mod.canPie?'pie':'bar',r=await gsChart.export(tbSpec(mod,ty));if(r&&r.error)throw new Error(r.error);if(r&&r.ok)flash('Saved '+r.name+'. Open it, then copy the chart into Word, Excel or PowerPoint',3600)}catch(e){notify('Could not export: '+(e&&e.message||e))}};
+  g('#tbCC').onclick=async()=>{try{const ty=c.view==='table'?'bar':c.view,png=await tbPng(tbChart(mod,ty==='pie'&&!mod.canPie?'bar':ty,true));await tbCopy({png},'Chart copied. Paste it into Word or PowerPoint')}catch(e){notify(e.message,'Something went wrong')}}}
  g('#tbSV').onclick=()=>{const d=modal('Save this setup',`<label>Name<input id="sn" value="${esc(TB.name||mod&&mod.title||'')}" maxlength="60"></label><p class="mut" style="margin-bottom:0">Saved with your class file. It keeps the rows, split, measure, term and view.</p><p class="err" id="e"></p>`,dd=>{
    const nm=val(dd,'sn');if(!nm){dd.querySelector('#e').textContent='Give the setup a name.';return false}
    const arr=S.tbl??=[],ex=arr.find(x=>x.name.toLowerCase()===nm.toLowerCase());
-   if(ex){if(!confirm(`Replace the existing setup “${ex.name}”?`))return false;ex.c={...c};TB={src:'u:'+ex.id,name:ex.name,c:{...c}}}
+   if(ex){confirmDlg('Replace this setup?',`<p style="margin:0">A setup named <b>${esc(ex.name)}</b> already exists. Replace it?</p>`,'Replace').then(ok=>{if(!ok)return;ex.c={...c};TB={src:'u:'+ex.id,name:ex.name,c:{...c}};save();tables();flash('Setup saved');dd.querySelector('#mx').click()});return false}
    else{const u={id:uid(),name:nm,c:{...c}};arr.push(u);TB={src:'u:'+u.id,name:nm,c:{...c}}}
    save();tables();flash('Setup saved')},'Save');d.querySelector('#sn').select()}}
 
@@ -3655,7 +3677,7 @@ function lsWire(dlg,list,getId,setId,setT){
  dlg.querySelector('.lsS').onchange=e=>setId(e.target.value);
  dlg.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setT(+b.dataset.p));
  dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(b.classList.contains('on'))return;
-  if(m==='g'&&!S.subjects.length){alert('Set up your subjects first (Settings → Subjects).');return}
+  if(m==='g'&&!S.subjects.length){notify('Set up your subjects first (Settings → Subjects).');return}
   const id=getId(),t=m==='a'?GS.t:AS.t;dlg.close();dlg.remove();(m==='a'?attStats:gradeStats)(id,t)})}
 function lsKeys(dlg,list,getId,setId){dlg.addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
  const i=list.findIndex(s=>s.id===getId());if(e.key==='ArrowLeft'&&i>0){e.preventDefault();setId(list[i-1].id)}else if(e.key==='ArrowRight'&&i<list.length-1){e.preventDefault();setId(list[i+1].id)}})}
@@ -3667,7 +3689,7 @@ const lsTr=d=>d==null?'':Math.abs(d)<0.005?'<span class="mut">–</span>':d>0?`<
 
 window.gradeStats=function(id0,t0){
  const list=lsList();if(!list.length)return;
- if(!S.subjects.length){alert('Set up your subjects first (Settings → Subjects).');return}
+ if(!S.subjects.length){notify('Set up your subjects first (Settings → Subjects).');return}
  let id=list.some(s=>s.id===id0)?id0:list[0].id,t=t0==null?GS.t:t0;const K={};
  const enr=()=>S.students.filter(s=>s.status!=='out');
  const cg=k=>K['g'+k]||(K['g'+k]=enr().map(s=>genAvg(s.id,k)).filter(v=>v!=null));
@@ -4006,8 +4028,9 @@ window.parentReport=async function(id0){
  const run=async mode=>{cap();const s=S.students.find(x=>x.id===id),doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
    fn=('ParentReport-'+s.last+'-'+s.first+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
   if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>${esc(name(s))} · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
-  else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
+  else{const w=window.open('','_blank');if(!w){notify('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
  for(const[bid,txt,m]of[['prSv','Save as PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.onclick=()=>run(m);ft.append(b)}
+ prPrinterUi(ft);
  lsKeys(d,list,()=>id,x=>{cap();id=x;draw()});
  draw()};
 
@@ -4082,7 +4105,7 @@ window.remarksBank=function(){
 // ---- Parent reports for the whole class: one PDF, one report per page set.
 window.batchReport=async function(pre){
  const list=lsList().filter(s=>s.status!=='out');
- if(!list.length){alert('There are no enrolled learners yet.');return}
+ if(!list.length){notify('There are no enrolled learners yet.');return}
  await prLogo();
  const P=+S.cfg.pass;let t=pre&&pre.t!=null?+pre.t:Math.max(0,Math.min(3,+term||0)),sel=new Set(pre&&pre.ids&&pre.ids.length?list.filter(s=>pre.ids.includes(s.id)).map(s=>s.id):list.map(s=>s.id)),token=0,used={},tm=0;
  const d=modal('Parent reports for the class','',null);d.classList.add('setd','prd','prt');d.querySelector('#mx').textContent='Close';
@@ -4131,8 +4154,9 @@ window.batchReport=async function(pre){
  const run0=async mode=>{cap();const doc=fr.contentDocument,html='<!DOCTYPE html>'+doc.documentElement.outerHTML.replace(/ contenteditable="true"/g,''),
    fn=('ParentReports-'+[S.gl&&'Grade'+S.gl,S.sec].filter(Boolean).join('-')+'-'+(t===3?'Year':'Term'+(t+1))+(S.sy?'-'+S.sy:'')).replace(/[^\w.-]+/g,'_');
   if(window.gsPrint){const r=await gsRun(html,{mode,fileName:fn,css:true,paper:PP.paper,footerHtml:`<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 .6in;display:flex;justify-content:space-between"><span>Adviser’s Desk · Parent reports · ${esc(t===3?'Entire year':TERMS[t])}${S.sy?' · SY '+esc(S.sy):''}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`});if(r&&(r.error||r.canceled))prFail(r)}
-  else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
+  else{const w=window.open('','_blank');if(!w){notify('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
  for(const[bid,txt,m]of[['prSv','Save as one PDF…','save'],['prPr','Print…','print']]){const b=document.createElement('button');b.id=bid;b.textContent=txt;b.disabled=true;b.onclick=()=>run(m);ft.append(b);btns.push(b)}
+ prPrinterUi(ft);
  d.addEventListener('close',()=>{token++;PRM=null;clearTimeout(tm)});
  draw();build()};
 
@@ -4155,7 +4179,7 @@ function riskRows(t){
   if(rs.length)out.push({s,gen:tg[t],rs,score,open})}
  return out.sort((a,b)=>b.score-a.score||name(a.s).localeCompare(name(b.s)))}
 window.riskList=function(){
- const en=S.students.filter(s=>s.status!=='out');if(!en.length){alert('Add learners first.');return}
+ const en=S.students.filter(s=>s.status!=='out');if(!en.length){notify('Add learners first.');return}
  let t=Math.max(0,Math.min(3,+term||0)),flt='all',sel=new Set(),rows=[];
  const d=modal('At-risk learners','',null);d.classList.add('setd');const mx=d.querySelector('#mx');mx.textContent='Close';
  const mb=d.querySelector('#mb'),ft=d.querySelector('.ft'),bP=document.createElement('button'),bL=document.createElement('button');
@@ -4184,7 +4208,7 @@ window.riskList=function(){
    <table class="gt"><thead><tr><th class="l">#</th><th class="l">Learner</th><th class="r">Gen. avg</th><th class="l">Reasons</th><th class="r">Open follow-ups</th></tr></thead><tbody>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(name(r.s))}</td><td class="r">${r.gen==null?'':fmt(r.gen)}</td><td>${r.rs.map(x=>esc(x.t)).join('<br>')}</td><td class="r">${r.open||''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nobody matches.</td></tr>'}</tbody></table>
    <div class="note">Limits used: within ${RK.near} point(s) of ${S.cfg.pass}; average dropped by ${RK.drop} or more; attendance below ${RK.att}%; ${RK.streak} or more days absent in a row. Prepared ${esc(today)}${C.adviser?' by '+esc(C.adviser):''}. Confidential: for teacher use.</div></div>`,'At-risk learners','');
   if(window.gsPrint){const r=await gsRun(html,{mode:'print',fileName:'AtRisk-'+(t===3?'Year':'Term'+(t+1)),css:true,paper:PP.paper});if(r&&(r.error||r.canceled))prFail(r)}
-  else{const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
+  else{const w=window.open('','_blank');if(!w){notify('Allow pop-ups to print.');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}};
  draw()};
 document.head.append(Object.assign(document.createElement('style'),{textContent:`.rkch{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;margin:2px 5px 2px 0;border:1px solid var(--line)}.rkch.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 9%,transparent)}.rkch.warn{border-color:#c98a0088;background:#c98a0016}.rkch.mut{color:var(--mut)}`}));
 })();
