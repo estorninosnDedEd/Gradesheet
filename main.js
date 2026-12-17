@@ -13,7 +13,7 @@ let win, splash;
 // electron-builder config, see package.json). icon.ico sits in the project root and is packed with the app.
 const ICON = path.join(__dirname, 'icon.ico');
 // Windows groups taskbar icons / pins by this id: keep it identical to "appId" in package.json "build".
-if (process.platform === 'win32') app.setAppUserModelId('com.gradesheet.app');
+if (process.platform === 'win32') app.setAppUserModelId('com.electronic.gradesheet');
 const SPLASH_MS = 5000;   // how long the splash stays up
 
 // Splash: frameless card shown while the main window loads (and for at least SPLASH_MS).
@@ -324,16 +324,21 @@ const FILTERS = [{ name: 'Adviser’s Desk file', extensions: ['gradesheet'] }];
 const writeAtomic = (p, text) => { const tmp = p + '.tmp'; fs.writeFileSync(tmp, text, 'utf8'); fs.renameSync(tmp, p); };
 
 // First write of each day: keep what the file held before, newest 30 copies overall.
+// "Day" is the computer's local date. A copy already made today is never overwritten, even after the app is restarted.
 function dailyBackup(p) {
   try {
-    const day = new Date().toISOString().slice(0, 10);
-    if (lastBackupDay === day || !fs.existsSync(p)) return;
+    const now = new Date(), day = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const key = day + '|' + p;
+    if (lastBackupDay === key || !fs.existsSync(p)) return;
     const old = fs.readFileSync(p, 'utf8');
     if (old.length < 40) return;                                        // an empty "new class" shell isn't worth keeping
     const dir = BACKUP_DIR(); fs.mkdirSync(dir, { recursive: true });
     const base = path.basename(p).replace(/\.gradesheet$/i, '').replace(/[^\w.\- ]+/g, '_');
-    fs.writeFileSync(path.join(dir, `${base}-${day}.gradesheet`), old, 'utf8');
-    lastBackupDay = day;
+    // the short tag keeps two class files with the same name (in different folders) from sharing one backup
+    const tag = require('crypto').createHash('sha1').update(path.resolve(p).toLowerCase()).digest('hex').slice(0, 6);
+    const dest = path.join(dir, `${base}-${day}-${tag}.gradesheet`);
+    if (!fs.existsSync(dest)) writeAtomic(dest, old);
+    lastBackupDay = key;
     fs.readdirSync(dir).filter(f => /\.gradesheet$/i.test(f))
       .map(f => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t)
       .slice(30).forEach(x => fs.unlink(path.join(dir, x.f), () => {}));

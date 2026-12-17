@@ -737,7 +737,7 @@ function sf1Rows(grid,loc,map,tidy){
   sfTidyRow(row,tidy);
   if(/\bT\/O\b|transfer+ed out/i.test(rem)){row.status='out';row.unReason='Transferred out'}
   else if(/\bDRP\b|dropped/i.test(rem)){row.status='out';row.unReason='Dropped'}
-  if(row.status){const d=(/(\d{4}-\d{2}-\d{2})/.exec(rem)||[])[1]||sfDate((/(\d{1,2}[-\/]\d{1,2}[-\/]\d{4})/.exec(rem)||[])[1]);row.unDate=d||new Date().toISOString().slice(0,10)}
+  if(row.status){const d=(/(\d{4}-\d{2}-\d{2})/.exec(rem)||[])[1]||sfDate((/(\d{1,2}[-\/]\d{1,2}[-\/]\d{4})/.exec(rem)||[])[1]);row.unDate=d||todayISO()}
   out.push(row)}
  return out}
 const SF_TIDY=['last','first','mid','religion','mt','ip','addr','brgy','muni','prov','father','mother','guardian','rel','contact'];
@@ -1250,7 +1250,7 @@ let HG={};const unl=new Set();
 // unlock mode per subject|term: absent = fix entry errors (quiet), 'why' = record changes with a reason
 const umode=new Map();let HR=null;
 const WHY=['Teacher updated the grade','Remediation','Makeup exam / late submission','Computation error','Grade verified','Other'];
-const todayISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function todayISO(){const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}   // today on this computer's clock, not UTC
 function hasGrades(sub,t){for(const st in S.grades){const g=S.grades[st]?.[sub.id]?.[t];if(g&&Object.values(g).some(v=>v!==''&&v!=null))return true}return false}
 const hgf=(sub,t)=>{const k=sub.id+'|'+t;return k in HG?HG[k]:(HG[k]=t<3&&hasGrades(sub,t))};
 const lst=(sub,t=term)=>!hgf(sub,t)?'empty':unl.has(sub.id+'|'+t)?'edit':'locked';
@@ -1438,7 +1438,7 @@ function data(){
   const list=rows.map(r=>(r.fo?'<div class="h">Unenrolled</div>':'')+`<div class="${r.s.id===sel?'on':''}${r.out?' out':''}${r.gb?' gb':''}" data-s="${r.s.id}" data-ctx="${r.s.id}">${who(r)}</div>`).join('')||`<div class="h">${q.trim()?'No match':'No students yet'}</div>`;
   let right=`<div class="card mut">Select a student, or add one.</div>`;
   if(D){
-   const today=new Date().toISOString().slice(0,10);
+   const today=todayISO();
    const f=(k,l,t='text',c='',x='')=>`<label class="${c}">${l}<input type="${t}" data-k="${k}" value="${esc(D[k])}" autocomplete="off"${x}${t==='date'?` min="1900-01-01" max="${today}"`:''}></label>`;
    const fc=(k,l)=>`<label class="r"><input type="checkbox" data-k="${k}" ${D[k]?'checked':''}> ${l}</label>`;
    const dirty=isNew||dirtyNow();
@@ -1495,7 +1495,7 @@ function parseDate(v){v=String(v||'').trim();if(!v)return'';let y,m,d,x;
  else if(x=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/)){m=+x[1];d=+x[2];y=+x[3];if(m>12&&d<=12)[m,d]=[d,m]}
  else{const t=new Date(v);if(isNaN(t))return'';y=t.getFullYear();m=t.getMonth()+1;d=t.getDate()}
  const t=new Date(Date.UTC(y,m-1,d));if(t.getUTCFullYear()!==y||t.getUTCMonth()!==m-1||t.getUTCDate()!==d)return'';
- const iso=`${y}-${p2(m)}-${p2(d)}`;return y<1900||iso>new Date().toISOString().slice(0,10)?'':iso}
+ const iso=`${y}-${p2(m)}-${p2(d)}`;return y<1900||iso>todayISO()?'':iso}
 // returns '' on success, or an error message (the cell is reverted)
 function applySk(i,raw){
  const[id,k]=i.dataset.sk.split('|'),s=S.students.find(x=>x.id===id);if(!s)return'';
@@ -1668,7 +1668,7 @@ function initNav(){const M=$('#m');
 $('#tS').onclick=()=>{view='sheet';cur=null;$('#m').innerHTML='';render()};$('#tD').onclick=()=>{view='data';cur=null;$('#m').innerHTML='';render()};$('#tA').onclick=()=>{view='att';cur=null;$('#m').innerHTML='';render()};$('#tT').onclick=()=>{view='tables';cur=null;$('#m').innerHTML='';render()};
 
 $('#bSet').onclick=()=>settings();$('#bSup').onclick=()=>donateDlg();
-function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileJson(1)],{type:'application/json'}));a.download=`gradesheet-${[S.gl,S.sec,S.sy].filter(Boolean).join('-').replace(/[^\w.-]+/g,'_')||'class'}-backup-${new Date().toISOString().slice(0,10)}.gradesheet`;a.click();try{localStorage.setItem('gs-lastdl',Date.now())}catch(e){}}
+function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileJson(1)],{type:'application/json'}));a.download=`gradesheet-${[S.gl,S.sec,S.sy].filter(Boolean).join('-').replace(/[^\w.-]+/g,'_')||'class'}-backup-${todayISO()}.gradesheet`;a.click();try{localStorage.setItem('gs-lastdl',Date.now())}catch(e){}}
 const dataCount=()=>{let g=0;for(const a in S.grades)for(const b in S.grades[a])for(const t in S.grades[a][b])for(const c in S.grades[a][b][t]){const v=S.grades[a][b][t][c];if(v!==''&&v!=null)g++}return{n:S.students.length,g}};
 function restoreFile(f,done){if(!f)return;f.text().then(async t=>{let o;
  try{o=JSON.parse(t);if(!o.students||!o.subjects)throw 0}catch(x){notify('That file is not a valid gradesheet backup.');return}
@@ -3155,7 +3155,7 @@ const ivAll=()=>{const o=[];for(const id in S.intv||{}){const s=S.students.find(
 function intvDlg(id){
  const en=enrolled(),lt=lastTerm(),low=new Set(en.filter(s=>S.subjects.some(sb=>{const v=subGrade(s.id,sb,lt);return v!=null&&v<S.cfg.pass})).map(s=>s.id));
  let cur=id||en.find(s=>low.has(s.id))?.id||en[0]?.id;if(!cur){notify('Add learners first.');return}
- const d=tlDlg('Intervention notes','',null,'',true),mb=d.querySelector('#mb'),td=()=>new Date().toISOString().slice(0,10);
+ const d=tlDlg('Intervention notes','',null,'',true),mb=d.querySelector('#mb'),td=()=>todayISO();
  let tab='one',flt='all';
  const tabsH=()=>`<div class="tabs seg" style="width:max-content;margin-bottom:10px">${[['one','Per learner'],['all','All learners']].map(([k,l])=>`<button data-ivt="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`;
  const wireT=()=>mb.querySelectorAll('[data-ivt]').forEach(b=>b.onclick=()=>{tab=b.dataset.ivt;draw()});
@@ -3321,7 +3321,7 @@ const dcOthSig=lb=>{const c=S.cls,o=PP.dc.oth;return[lb,...(o==='c'?[c.custom,c.
 // adviser, then lines the document always needs (mid), then the other signatory; the adviser and the other signatory only when switched on
 const dcSigs=(la,lo,mid)=>{const D=PP.dc,c=S.cls;return prSigs([D.sigA&&[la,c.adviser,c.adviserDesig||'Adviser'],...(mid||[]),D.sigO&&dcOthSig(lo)].filter(Boolean))};
 const dcT=()=>PP.dc.t<0?lastTerm():PP.dc.t;
-const todayIso=()=>new Date().toISOString().slice(0,10);
+const todayIso=()=>todayISO();
 function slipTool(){const D=PP.dc,pk=D.k;D.k='slip';const w=docWhy();D.k=pk;if(w){flash((w.startsWith('Every subject')?'Nothing to request. ':'')+w,4500);return}openDoc('slip')}
 function openDoc(k){PP.tab='doc';if(PP.dc.k!==k)dcPreset(k);PP.dc.k=k;try{kvSet(PRK,JSON.stringify(PP))}catch(e){}printDlg()}
 function docOpts(h){const D=PP.dc,k=D.k,{sel,ck,paperSel,docOth}=h,T=dcT(),en=clsOrder(),tl=(key,lbl,fin,cur)=>`<label>${lbl}${sel(`data-dc="${key}" data-n`,[[0,'Term 1'],[1,'Term 2'],[2,'Term 3'],...(fin?[[3,'Final (whole year)']]:[])],cur)}</label>`;
