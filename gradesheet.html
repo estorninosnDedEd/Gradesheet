@@ -1533,8 +1533,15 @@ function paint(){
 function go(r,c){const w=$('#m .wrap'),t=w&&w.querySelector('table');if(!t)return;const R=rowsEl(t);if(!R.length)return;
  r=Math.max(0,Math.min(R.length-1,r));c=Math.max(0,Math.min(R[0].cells.length-1,c));cur={r,c};
  const cell=R[r].cells[c],inp=cell.querySelector('input');paint();
- if(inp){inp.focus();inp.select()}else w.focus({preventScroll:true});
- cell.scrollIntoView({block:'nearest',inline:'nearest'})}
+ if(inp){inp.focus({preventScroll:true});inp.select()}else w.focus({preventScroll:true});
+ reveal(w,cell)}
+/* Scrolls ONLY the table's own scroller (never the window), keeping the cell clear of the sticky header row and sticky Student column. */
+function reveal(w,cell){const t=w.querySelector('table'),R=rowsEl(t);if(!R.length)return;
+ const wr=w.getBoundingClientRect(),cr=cell.getBoundingClientRect(),
+  top=wr.top+w.clientTop+(R[0].getBoundingClientRect().top-t.getBoundingClientRect().top),bottom=wr.top+w.clientTop+w.clientHeight;
+ if(cr.top<top)w.scrollTop-=top-cr.top;else if(cr.bottom>bottom)w.scrollTop+=cr.bottom-bottom;
+ if(cell.cellIndex>0){const left=wr.left+w.clientLeft+R[0].cells[0].offsetWidth,right=wr.left+w.clientLeft+w.clientWidth;
+  if(cr.left<left)w.scrollLeft-=left-cr.left;else if(cr.right>right)w.scrollLeft+=cr.right-right}}
 function jumpFind(b){const rows=ordered(),x=fold(b).trim();if(!x)return null;
  return rows.find(r=>{const w=fold(`${r.s.last} ${r.s.first}`);return w.startsWith(x)||w.split(/[\s,.\-]+/).some(y=>y.startsWith(x))})||rows.find(r=>matchT(r.s,b))||null}
 function jumpTo(id){
