@@ -15,7 +15,7 @@
 :root[data-color=sage]{--bg:#f1f5f2;--panel:#ffffff;--ink:#1b2420;--mut:#5a6b61;--line:#d2ddd5;--acc:#217346;--acct:#185c37;--accl:#e1f0e6;--bad:#c4281c;--hd:#f6f9f7;--inb:#7c8d83;--ib:#ffffff;--bb:#a9b8ae;--onacc:#ffffff}
 @media(prefers-color-scheme:dark){:root[data-color=sage]:not([data-theme=light]){--bg:#111813;--panel:#19211b;--ink:#e6efe8;--mut:#97a89c;--line:#2a352d;--acc:#4fb37a;--acct:#7fcf9f;--accl:#1c3325;--bad:#ff8a80;--hd:#1f2a22;--inb:#6b7d71;--ib:var(--bg);--bb:#3b4a3f;--onacc:#0b1c11;color-scheme:dark}}
 :root[data-color=sage][data-theme=dark]{--bg:#111813;--panel:#19211b;--ink:#e6efe8;--mut:#97a89c;--line:#2a352d;--acc:#4fb37a;--acct:#7fcf9f;--accl:#1c3325;--bad:#ff8a80;--hd:#1f2a22;--inb:#6b7d71;--ib:var(--bg);--bb:#3b4a3f;--onacc:#0b1c11;color-scheme:dark}
-*{box-sizing:border-box}html{height:100%}body{margin:0;font:14px/1.4 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100%;display:flex;flex-direction:column;overflow:hidden}
+*{box-sizing:border-box}html{height:100%}body{margin:0;font:14px/1.4 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100%;display:flex;flex-direction:column;overflow:hidden;overflow:clip}
 header{flex:none;display:flex;gap:10px;align-items:flex-end;padding:8px 16px 0;background:var(--panel);border-bottom:1px solid var(--line)}
 header h1{font-size:17px;margin:0 8px 0 0}
 .meta input{width:130px}
@@ -33,7 +33,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .tabs{display:flex;gap:4px}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
 .tabs button.on{border-color:var(--acc);font-weight:600;color:var(--acct)}
 .sp{flex:1}
-main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px 16px 8px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;overflow:clip;padding:12px 16px 8px}
 .bar{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
 .wrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:0}
 table{border-collapse:collapse;width:100%}
@@ -1242,7 +1242,7 @@ function ordered(){
 const who=r=>`<span class="wh"><span class="no">${r.i}</span><span class="bd ${r.s.gender}">${r.s.gender}</span><span class="nm" style="font-weight:600" data-open="${r.s.id}">${esc(name(r.s))}</span>${r.out?`<span class="ni" role="button" aria-label="Unenrollment note" data-note="${r.s.id}">${ic('info')}</span>`:''}</span>`;
 const sortSel=()=>`<label class="r">Sort <select id="srt">${MODES.map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select></label>`;
 const low=g=>g!=null&&g<S.cfg.pass?' low':'';
-function refocus(fn){fn();setTimeout(()=>{const q=()=>[...$('#m').querySelectorAll('[data-g]')],k=q().indexOf(document.activeElement);sheet();if(k>=0)q()[k]?.focus()})}
+function refocus(fn){fn();setTimeout(()=>{const q=()=>[...$('#m').querySelectorAll('[data-g]')],k=q().indexOf(document.activeElement);sheet();if(k>=0)q()[k]?.focus({preventScroll:true})})}
 const gv=(id,sub,k,t=term)=>S.grades[id]?.[sub.id]?.[t]?.[k]??'';
 // ---- subject locks (per term; session only, relock on leaving the term) ----
 // empty = no grades yet (nothing to protect) · locked = has grades, protected · edit = has grades, unlocked
@@ -1279,7 +1279,7 @@ function askUnlock(inp,p){
  d.addEventListener('keydown',e=>{if(p.cmd==='insertText'&&/^[\d.,]$/.test(e.key)){p.text+=e.key;e.preventDefault()}});
 }
 function resume(key,p){
- sheet();const el=$(`#m [data-g="${key}"]`);if(!el)return;el.focus();
+ sheet();const el=$(`#m [data-g="${key}"]`);if(!el)return;el.focus({preventScroll:true});
  setTimeout(()=>{el.select();
   if(p.cmd==='insertText'){if(!document.execCommand('insertText',false,p.text)){el.value=p.text;el.addEventListener('blur',()=>el.dispatchEvent(new Event('change',{bubbles:true})),{once:true})}}
   else if(!document.execCommand(p.cmd,false)){el.value='';el.addEventListener('blur',()=>el.dispatchEvent(new Event('change',{bubbles:true})),{once:true})}
@@ -1574,7 +1574,7 @@ function navKey(e){
  }else if(t.matches('[data-g]')){
   const d=k==='ArrowDown'||(k==='Enter'&&!e.shiftKey)?1:k==='ArrowUp'||(k==='Enter'&&e.shiftKey)?-1:0;if(!d)return;
   const[id,...rest]=t.dataset.g.split('|'),col=rest.join('|'),rows=ordered(),i=rows.findIndex(r=>r.s.id===id),n=rows[i+d],el=n&&$(`#m [data-g="${n.s.id}|${col}"]`);
-  e.preventDefault();if(el){el.focus();el.select();el.scrollIntoView({block:'center'})}}
+  e.preventDefault();if(el){el.focus({preventScroll:true});el.select();el.scrollIntoView({block:'nearest'})}}
 }
 function listKey(e){
  if(view!=='data'||dv!=='card'||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;
@@ -1663,7 +1663,7 @@ function initNav(){const M=$('#m');
  M.addEventListener('focusin',e=>{if(isTc(e.target))gsFitCell(e.target)});
  M.addEventListener('input',e=>{if(isTc(e.target))gsFitCell(e.target)});
  M.addEventListener('focusout',e=>{if(isTc(e.target))e.target.style.width=''});
- M.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('[data-g],[data-sk]')){setTimeout(()=>t.select());const td=t.closest('td');if(td){cur=locate(td);paint()}}});
+ M.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('[data-g],[data-sk]')){setTimeout(()=>{if(document.activeElement===t)t.select()});const td=t.closest('td');if(td){cur=locate(td);paint()}}});
  M.addEventListener('click',e=>{const td=e.target.closest&&e.target.closest('td'),w=td&&td.closest('.wrap');if(!w||!td.parentElement.dataset.ctx)return;
   cur=locate(td);paint();if(!td.querySelector('input')&&!e.target.closest('[data-open]'))w.focus({preventScroll:true})});
  lockGuard(M);dataGuard(M);

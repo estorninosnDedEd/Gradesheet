@@ -80,6 +80,7 @@ npm run build      # make the Windows installer (Gradesheet-Setup.exe) in the di
 ```
 
 Automatic updates only work in the installed app, never when running from source.
+Press **Ctrl+Shift+I** in the app to toggle docked Developer Tools.
 
 The project is three files that matter most:
 

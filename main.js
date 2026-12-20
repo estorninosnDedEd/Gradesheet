@@ -71,6 +71,22 @@ function createWindow() {
     },
   });
   Menu.setApplicationMenu(null);
+  const toggleDevTools = (event, input) => {
+    if (input.type !== 'keyDown' || input.isAutoRepeat || !input.control || !input.shift ||
+        typeof input.key !== 'string' || input.key.toLowerCase() !== 'i') return;
+    event.preventDefault();
+    if (win.webContents.isDevToolsOpened()) win.webContents.closeDevTools();
+    else win.webContents.openDevTools({ mode: 'bottom' });
+  };
+  const hookedDevtools = new WeakSet();
+  win.webContents.on('before-input-event', toggleDevTools);
+  win.webContents.on('devtools-opened', () => {
+    const devtools = win.webContents.devToolsWebContents;
+    if (devtools && !hookedDevtools.has(devtools)) {
+      hookedDevtools.add(devtools);
+      devtools.on('before-input-event', toggleDevTools);
+    }
+  });
   win.on('page-title-updated', e => e.preventDefault());               // keep our "Adviser’s Desk - file name" title
   win.webContents.on('did-finish-load', titleFor);
   win.webContents.on('did-finish-load', applyUiZoom);                  // the page reloads when a file is opened: re-apply
