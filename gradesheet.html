@@ -158,7 +158,7 @@ tr.avgrow td{font-weight:700;background:var(--hd);border-top:2px solid var(--inb
 .sbc button[data-cp]{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:9.5em}
 
 /* ---- Heads up ---- */
-dialog.hu{width:min(1040px,96vw);max-width:none;max-height:92vh}dialog.hu[open]{display:flex;flex-direction:column}dialog.hu #mb{flex:1;min-height:0;overflow:auto;padding:2px 4px 6px}
+dialog.hu{width:min(1040px,96vw);max-width:none;max-height:92vh}dialog.hu[open]{display:flex;flex-direction:column}dialog.hu #mb{flex:1;min-height:0;overflow:auto;padding:2px 4px 6px}dialog.hu #mb:focus{outline:none}
 .hu .ft{align-items:center}.hu .hu-auto{margin-right:auto;font-size:13px;color:var(--mut)}.hu .hu-auto input{width:auto}.hu .hu-ver{margin-right:auto;font-size:12px;color:var(--mut)}
 .hu-hero{border-radius:16px;padding:16px 20px;margin-bottom:12px;border:1px solid var(--line);background:radial-gradient(380px 160px at 95% -20%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 70%),var(--accl)}
 .hu-hi{font-size:26px;font-weight:700;letter-spacing:-.4px;color:var(--ink)}
@@ -250,7 +250,7 @@ header{position:relative;isolation:isolate}
 .atl{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--mut);margin-left:8px}.atl span{display:inline-flex;align-items:center;gap:5px}
 .atx{display:inline-block;width:16px;height:16px;border:1px solid var(--bb);border-radius:3px;text-align:center;line-height:14px;font-style:normal;font-weight:700;font-size:11px;color:var(--bad);background:var(--panel)}
 .atx.nc{font-size:8px;color:var(--mut);background-image:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--ink) 14%,transparent) 4px 5px)}.atx.lt{background:linear-gradient(to bottom right,var(--atL) 50%,var(--panel) 50%)}.atx.cu{background:linear-gradient(to bottom right,var(--panel) 50%,var(--atC) 50%)}
-.atw{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(60,40,0,.06),0 4px 14px rgba(60,40,0,.04)}.atw:focus{outline:none}.atw:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.atw{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(60,40,0,.06),0 4px 14px rgba(60,40,0,.04)}.atw:focus{outline:none}.atw:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}#atG.has-banner::after{content:"";display:block;height:var(--at-clearance,0px);pointer-events:none}
 table.att{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:100%;font-size:var(--fs,13px)}
 .att th,.att td{padding:0;border-right:1px solid var(--gc);border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;background:var(--panel)}
 .att thead th{position:sticky;top:0;z-index:3;background:var(--hd);font-weight:600}
@@ -2588,7 +2588,12 @@ function atApply(td,k){const id=td.parentElement.dataset.aid,d=td.dataset.d;if(a
  td.className=td.className.replace(/ ?c-[ALC]/g,'')+(k?' c-'+k:'');td.innerHTML=atMk(k);k?td.title=AT_LBL[k]:td.removeAttribute('title');return true}
 function atEnd(){const d=AT.drag;AT.drag=null;if(d&&d.n){save();attendance()}}
 function atPaintCur(scroll){const g=$('#atG');if(!g)return;g.querySelectorAll('td.cur').forEach(e=>e.classList.remove('cur'));if(!AT.cur)return;
- const td=g.querySelector(`td.ac[data-r="${AT.cur.r}"][data-c="${AT.cur.c}"]`);if(td){td.classList.add('cur');if(scroll)td.scrollIntoView({block:'nearest',inline:'nearest'})}}
+ const td=g.querySelector(`td.ac[data-r="${AT.cur.r}"][data-c="${AT.cur.c}"]`);if(td){td.classList.add('cur');if(scroll){
+  const h=g.querySelector('thead'),hh=h?h.getBoundingClientRect().height:0;g.style.scrollPaddingTop=(hh+8)+'px';
+  td.scrollIntoView({block:'nearest',inline:'nearest'});
+  const group=td.parentElement.previousElementSibling;
+  if(group&&group.classList.contains('grp')){const top=g.getBoundingClientRect().top+g.clientTop+hh+8,gr=group.getBoundingClientRect();if(gr.top<top)g.scrollTop=Math.max(0,g.scrollTop-(top-gr.top))}
+ }}}
 function attendance(){
  const m=$('#m'),old=$('#m .atw'),sc=old?[old.scrollTop,old.scrollLeft]:null,had=!!old&&document.activeElement===old;
  const mons=atMonths();if(!AT.ym||!mons.some(x=>x.ym===AT.ym))AT.ym=atDefYm();
@@ -2621,8 +2626,15 @@ function attendance(){
 }
 // ---- attendance: pick a row first; marking stays locked until unlocked from the banner that slides up from the bottom
 function atSelRow(id){AT.sel=id;const g=$('#atG');if(g)g.querySelectorAll('tr.ar').forEach(r=>r.classList.toggle('hr',r.dataset.aid===id))}
+function atBannerSpace(){const g=$('#atG'),b=$('#atBn');if(!g)return;
+ if(!b||!b.classList.contains('on')){g.classList.remove('has-banner');g.style.removeProperty('--at-clearance');return}
+ const bottom=parseFloat(getComputedStyle(b).bottom)||0,top=innerHeight-bottom-b.offsetHeight,gr=g.getBoundingClientRect();
+ g.style.setProperty('--at-clearance',Math.max(0,Math.ceil(gr.bottom-top+12))+'px');g.classList.add('has-banner');
+ const row=AT.sel&&[...g.querySelectorAll('tr.ar')].find(x=>x.dataset.aid===AT.sel);
+ if(row){const visibleBottom=Math.min(gr.bottom,top)-8,rr=row.getBoundingClientRect();if(rr.bottom>visibleBottom)g.scrollTop+=rr.bottom-visibleBottom}}
+window.addEventListener('resize',atBannerSpace);
 function atBanner(pulse){let b=document.getElementById('atBn');
- if(view!=='att'||(!AT.sel&&!AT.unl)){if(b)b.classList.remove('on');return}
+ if(view!=='att'||(!AT.sel&&!AT.unl)){if(b)b.classList.remove('on');atBannerSpace();return}
  const fresh=!b;
  if(!b){b=document.createElement('div');b.id='atBn';document.body.append(b);
   b.addEventListener('click',ev=>{const a=ev.target.closest('[data-b]');if(!a)return;const k=a.dataset.b,g=$('#atG');
@@ -2631,7 +2643,7 @@ function atBanner(pulse){let b=document.getElementById('atBn');
  b.innerHTML=AT.unl
   ?`<div class="bi">${ic('edit')}</div><div class="bt"><b>Marking is on</b><span>Click a day to cycle absent → late → cutting classes → present. Drag across days to repeat it.</span></div><button data-b="lk">${ic('lock')}Lock</button>`
   :`<div class="bi">${ic('lock')}</div><div class="bt"><b>${s?esc(name(s)):'Learner selected'}</b><span>Marking is locked, so a stray click can’t change attendance.</span></div><button class="p" data-b="unl">Unlock marking</button><button data-b="x" title="Dismiss (Esc)">${ic('x')}</button>`;
- if(fresh)void b.offsetWidth;b.classList.add('on');
+ if(fresh)void b.offsetWidth;b.classList.add('on');atBannerSpace();
  if(pulse){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}}
 function atRelease(){AT.sel=null;AT.unl=false;const g=$('#atG');if(g){g.classList.remove('unl');g.querySelectorAll('tr.ar.hr').forEach(r=>r.classList.remove('hr'))}atBanner()}
 function atWire(){const g=$('#atG'),mons=atMonths(),go=ym=>{AT.ym=ym;AT.cur=null;attendance()};
@@ -2955,7 +2967,7 @@ function headsUp(auto){
   // ---- subjects
   h+=sec('How each subject is going',NEU,'class average · bar starts at 50, the marker is the passing grade');
   h+=`<div class="hu-g">`+card('Subjects · '+TERMS[t],NEU,D.subs.map(x=>`<div class="hu-r"><span class="hu-sn">${esc(x.sub.name)}</span><div class="hu-bar" style="--pm:${W(P)}"><i style="--w:${x.avg==null?0:W(x.avg)}"></i><u></u></div><b class="hu-av2">${x.avg==null?'–':r1(x.avg)}</b><span class="mut hu-ent">${x.n}/${N}</span><span class="hu-fs">${x.fail?`<span class="hu-ch" style="--sc:${WARN}">${x.fail} below ${P}</span>`:''}</span></div>`).join(''),true)+`</div>`}
- const d=modal('Heads up',h,null);d.classList.add('hu');
+ const d=modal('Heads up',h,null);d.classList.add('hu');{const b=d.querySelector('#mb');b.tabIndex=-1;b.focus({preventScroll:true})}
  const mx=d.querySelector('#mx');mx.textContent='Close';mx.classList.add('p');
  const ft=d.querySelector('.ft'),lb=document.createElement('label');lb.className='r hu-auto';lb.innerHTML=`<input type="checkbox" ${huOn()?'checked':''}> Show this when the app opens`;
  lb.querySelector('input').onchange=e=>{try{localStorage.setItem('gs-hu',e.target.checked?'1':'0')}catch(x){}};ft.prepend(lb);
