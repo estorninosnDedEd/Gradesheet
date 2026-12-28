@@ -65,7 +65,6 @@ The app looks for these files in an `assets` folder, either next to the app or i
 | `deped-seal.png` | DepEd seal in report headers |
 | `deped-wordmark.png` | DepEd wordmark |
 | `school-logo.png` | Your school logo (or set it in *Settings → Class → Logos*) |
-| `gcash-qr.png` | The QR code shown in *Settings → Donate* |
 
 PNG with a transparent background works best. Built-in DepEd copies are used if the files are missing.
 
